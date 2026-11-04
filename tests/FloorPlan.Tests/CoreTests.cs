@@ -1,0 +1,250 @@
+using FloorPlan.Core;
+using Xunit;
+
+namespace FloorPlan.Tests;
+
+/// <summary>The three homes, their layouts and the layout files they are saved in.</summary>
+public class LayoutTests
+{
+    [Fact]
+    public void Each_of_the_three_characters_has_their_own_home_and_layout_file()
+    {
+        Assert.Equal(Homes.WageSlave, Homes.Find(1));
+        Assert.Equal(Homes.Student, Homes.Find(2));
+        Assert.Equal(Homes.WarehouseManager, Homes.Find(3));
+        Assert.Null(Homes.Find(4));
+        Assert.Equal(3, Homes.All.Select(home => home.FileName).Distinct().Count());
+    }
+
+    [Fact]
+    public void New_spot_names_carry_the_home_so_the_three_homes_never_share_one()
+    {
+        var wage = new FloorLayout(Homes.WageSlave);
+        var student = new FloorLayout(Homes.Student);
+
+        Assert.Equal("FloorPlan_wage-slave_01", wage.Add(SlotTypes.Small, Floors.Ground, 1, default));
+        Assert.Equal("FloorPlan_wage-slave_02", wage.Add(SlotTypes.Small, Floors.Ground, 1, default));
+        Assert.Equal("FloorPlan_student_01", student.Add(SlotTypes.Small, Floors.Ground, 1, default));
+    }
+
+    [Fact]
+    public void A_deleted_spot_s_name_is_used_again_for_the_next_one()
+    {
+        var layout = new FloorLayout(Homes.Student);
+
+        layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
+        layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
+        layout.Remove("FloorPlan_student_01");
+
+        Assert.Equal("FloorPlan_student_01", layout.NextName());
+    }
+
+    [Fact]
+    public void Undo_keeps_at_most_its_limit_of_steps()
+    {
+        var layout = new FloorLayout(Homes.Student);
+
+        for (var i = 0; i < FloorLayout.MaxUndo + 5; i++) layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
+
+        var undone = 0;
+
+        while (layout.Undo()) undone++;
+
+        Assert.Equal(FloorLayout.MaxUndo, undone);
+        Assert.Equal(5, layout.Spots.Count);
+    }
+
+    [Fact]
+    public void A_layout_file_reads_back_as_it_was_written()
+    {
+        var layout = new FloorLayout(Homes.WarehouseManager);
+
+        layout.Add(SlotTypes.Bed, Floors.Upstairs, 2, new Pose(1.23456, 3, -4.5, 0, 271.257, 0));
+        layout.Put(new EditedSpot("Map1_Small_1", false, SlotTypes.Large, Floors.Basement, 4, new Pose(1, 2, 3, 0, 90, 0)));
+
+        var read = LayoutFile.Read(LayoutFile.Write(layout));
+
+        Assert.Null(read.Error);
+        Assert.Equal(0, read.Skipped);
+        Assert.Equal(new[]
+        {
+            new EditedSpot("FloorPlan_warehouse-manager_01", true, SlotTypes.Bed, Floors.Upstairs, 2, new Pose(1.2346, 3, -4.5, 0, 271.26, 0)),
+            new EditedSpot("Map1_Small_1", false, SlotTypes.Large, Floors.Basement, 4, new Pose(1, 2, 3, 0, 90, 0)),
+        }, read.Spots);
+        Assert.Contains("\"home\": \"warehouse-manager\"", LayoutFile.Write(layout));
+    }
+
+    [Fact]
+    public void Entries_that_cannot_be_used_are_left_out_and_counted()
+    {
+        const string text = """
+        {"format": 1, "spots": [
+          {"name": "ok", "type": 1, "map": 1, "room": 1, "position": [0, 0, 0], "rotation": [0, 0, 0]},
+          {"name": "door", "type": 8, "map": 1, "room": 1, "position": [0, 0, 0], "rotation": [0, 0, 0]},
+          {"name": "yard", "type": 1, "map": 5, "room": 1, "position": [0, 0, 0], "rotation": [0, 0, 0]},
+          {"name": "short", "type": 1, "map": 1, "room": 1, "position": [0, 0], "rotation": [0, 0, 0]},
+          {"name": "renamed", "original": "other", "type": 1, "map": 1, "room": 1, "position": [0, 0, 0], "rotation": [0, 0, 0]},
+          {"name": "ok", "type": 2, "map": 1, "room": 1, "position": [0, 0, 0], "rotation": [0, 0, 0]},
+          "not a spot"
+        ]}
+        """;
+
+        var read = LayoutFile.Read(text);
+
+        Assert.Null(read.Error);
+        Assert.Equal("ok", Assert.Single(read.Spots).Name);
+        Assert.Equal(SlotTypes.Small, read.Spots[0].Type);
+        Assert.Equal(6, read.Skipped);
+    }
+
+    [Theory]
+    [InlineData("{", "not valid JSON")]
+    [InlineData("[]", "not a layout file")]
+    [InlineData("{\"format\": 2, \"spots\": []}", "unknown format")]
+    public void A_file_that_cannot_be_read_says_why(string text, string error)
+    {
+        var read = LayoutFile.Read(text);
+
+        Assert.StartsWith(error, read.Error);
+        Assert.Empty(read.Spots);
+    }
+
+    [Fact]
+    public void The_home_s_floors_are_known_by_their_ground_colliders()
+    {
+        Assert.Equal(Floors.Ground, Floors.OfGroundBox("GroudBox_F1"));
+        Assert.Equal(Floors.Basement, Floors.OfGroundBox("GroudBox_B1"));
+        Assert.Equal(Floors.Upstairs, Floors.OfGroundBox("GroudBox_F2"));
+        Assert.Equal(0, Floors.OfGroundBox("Terrain"));
+        Assert.Equal(0, Floors.OfGroundBox(null));
+    }
+
+    [Fact]
+    public void Angles_stay_within_a_full_turn()
+    {
+        Assert.Equal(350, Pose.Angle(-10));
+        Assert.Equal(0, Pose.Angle(359.99999));
+        Assert.Equal(10, Pose.Angle(730));
+    }
+}
+
+/// <summary>What the panel may ask for, and what it sends that is ignored.</summary>
+public class PageCommandTests
+{
+    [Theory]
+    [InlineData("toggle")]
+    [InlineData("move")]
+    [InlineData("cancel")]
+    [InlineData("delete")]
+    [InlineData("undo")]
+    [InlineData("deselect")]
+    public void Plain_verbs_parse(string verb)
+    {
+        Assert.IsNotType<PageCommand.Unknown>(PageCommand.Parse(PageCommand.Prefix + verb));
+    }
+
+    [Fact]
+    public void Verbs_with_an_argument_parse_it()
+    {
+        Assert.Equal(new PageCommand.Add(SlotTypes.Bed), PageCommand.Parse("slmod|floorplan|add|7"));
+        Assert.Equal(new PageCommand.Step(2), PageCommand.Parse("slmod|floorplan|step|2"));
+        Assert.Equal(new PageCommand.Nudge(NudgeDirection.Back), PageCommand.Parse("slmod|floorplan|nudge|back"));
+        Assert.Equal(new PageCommand.Turn(-1), PageCommand.Parse("slmod|floorplan|turn|-1"));
+        Assert.Equal(new PageCommand.Size(SlotTypes.Large), PageCommand.Parse("slmod|floorplan|size|3"));
+    }
+
+    [Theory]
+    [InlineData("slmod|floorplan|add|8")]
+    [InlineData("slmod|floorplan|add|10")]
+    [InlineData("slmod|floorplan|add|-1")]
+    [InlineData("slmod|floorplan|step|3")]
+    [InlineData("slmod|floorplan|nudge|sideways")]
+    [InlineData("slmod|floorplan|turn|2")]
+    [InlineData("slmod|floorplan|size|4")]
+    [InlineData("slmod|floorplan|toggle|now")]
+    [InlineData("slmod|floorplan|diag|panel placed")]
+    [InlineData("slmod|pkgbank|toggle")]
+    public void Anything_else_is_unknown_and_not_acted_on(string message)
+    {
+        Assert.IsType<PageCommand.Unknown>(PageCommand.Parse(message));
+    }
+}
+
+/// <summary>Every editor key is unbound by default and stays quiet while the player types.</summary>
+public class HotkeyTests
+{
+    [Fact]
+    public void Keys_start_unbound()
+    {
+        Assert.Equal("None", Hotkey.DefaultKey);
+    }
+
+    [Fact]
+    public void A_bound_key_fires_on_its_press_unless_the_player_is_typing()
+    {
+        Assert.True(Hotkey.Fires(true, () => true, () => false));
+        Assert.False(Hotkey.Fires(true, () => true, () => true));
+        Assert.False(Hotkey.Fires(true, () => false, () => false));
+    }
+
+    [Fact]
+    public void An_unbound_key_asks_nothing()
+    {
+        Assert.False(Hotkey.Fires(false, () => throw new InvalidOperationException("asked for a press"), () => throw new InvalidOperationException("asked about typing")));
+    }
+}
+
+/// <summary>The panel's view: every word in the game's language, the selection described, the counts and the file named.</summary>
+public class EditorViewTests
+{
+    private static readonly GameSpot SmallSpot = new("Map1_Small_1", SlotTypes.Small, Floors.Ground, 1, new Pose(0.5, 0, -2.25, 0, 90, 0));
+
+    [Fact]
+    public void A_moved_game_spot_reads_as_changed_with_its_floor_room_and_place()
+    {
+        var editor = new Editor(new FloorLayout(Homes.WageSlave), new[] { SmallSpot });
+
+        editor.ClickSpot(SmallSpot.Name);
+        editor.Nudge(NudgeDirection.Up, 0, 1);
+
+        using var view = System.Text.Json.JsonDocument.Parse(EditorView.Json(new EditorScreen(Homes.WageSlave, editor, Texts.Keys.Moved, "BepInEx/config/FloorPlan/wage-slave.json", false)));
+        var root = view.RootElement;
+        var sel = root.GetProperty("sel");
+
+        Assert.Equal("Wage Slave's home", root.GetProperty("home").GetString());
+        Assert.Equal("Spot moved.", root.GetProperty("note").GetString());
+        Assert.Equal("changed", sel.GetProperty("state").GetString());
+        Assert.Equal("1F, room 1", sel.GetProperty("where").GetString());
+        Assert.Equal("x 0.50  y 0.10  z -2.25", sel.GetProperty("pos").GetString());
+        Assert.Equal("Reset", sel.GetProperty("del").GetString());
+        Assert.True(sel.GetProperty("canDel").GetBoolean());
+        Assert.Equal(3, sel.GetProperty("sizes").GetArrayLength());
+        Assert.Equal("0 new, 1 changed. Saved to BepInEx/config/FloorPlan/wage-slave.json", root.GetProperty("summary").GetString());
+        Assert.True(root.GetProperty("canUndo").GetBoolean());
+    }
+
+    [Fact]
+    public void In_Chinese_every_word_is_Chinese()
+    {
+        var editor = new Editor(new FloorLayout(Homes.Student), new[] { SmallSpot });
+
+        using var view = System.Text.Json.JsonDocument.Parse(EditorView.Json(new EditorScreen(Homes.Student, editor, Texts.Keys.ClickToSelect, "x", true)));
+        var root = view.RootElement;
+
+        Assert.Equal("大学生的家", root.GetProperty("home").GetString());
+        Assert.Equal("户型规划", root.GetProperty("words").GetProperty("title").GetString());
+        Assert.Equal("小", root.GetProperty("types")[0].GetProperty("label").GetString());
+        Assert.Equal(JsonNull, root.GetProperty("sel").ValueKind);
+    }
+
+    [Fact]
+    public void The_closed_editor_sends_only_the_title_and_the_home()
+    {
+        using var view = System.Text.Json.JsonDocument.Parse(EditorView.Json(new EditorScreen(Homes.Student, null, Texts.Keys.ClickToSelect, "x", false)));
+
+        Assert.False(view.RootElement.GetProperty("open").GetBoolean());
+        Assert.False(view.RootElement.TryGetProperty("types", out _));
+    }
+
+    private const System.Text.Json.JsonValueKind JsonNull = System.Text.Json.JsonValueKind.Null;
+}

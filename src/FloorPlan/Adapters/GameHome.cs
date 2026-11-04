@@ -1,0 +1,152 @@
+using System;
+using System.Collections.Generic;
+using FloorPlan.Core;
+using GameCore.HotUpdate;
+using GameCore.HotUpdate.Battle.Logic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Pose = FloorPlan.Core.Pose;
+
+namespace FloorPlan.Adapters;
+
+/// <summary>
+/// Reads the loaded home from the game: whether its Layout screen is up, whose home it is, which floor is in view, and
+/// its spots. Each spot is a child of the scene node "BuildingPos", named like its MapSlot row; the node is there,
+/// switched off, whenever a home is loaded. Every read fails soft and is reported once.
+/// </summary>
+internal sealed class GameHome
+{
+    public const string SpotRootName = "BuildingPos";
+
+    private readonly Action<string> _log;
+    private readonly HashSet<string> _reported = new();
+    private BattleLogicWorld? _world;
+
+    public GameHome(Action<string> log)
+    {
+        _log = log;
+    }
+
+    public bool IsInLayout() => World()?._IsPlanMode_k__BackingField == true;
+
+    /// <summary>The floor the Layout screen shows, as the game counts it, or 0 when it cannot be read.</summary>
+    public int ViewFloor() => World()?._CurrentViewFloorId_k__BackingField ?? 0;
+
+    /// <summary>The character being played, by PlayerSelect id, or 0 before the game has its configs.</summary>
+    public int PlayerSelectId()
+    {
+        try
+        {
+            return GameSingleton.IsCreated<ConfigManager>() ? ConfigManager.GetCurrentPlayerSelectId() : 0;
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("character check", ex);
+
+            return 0;
+        }
+    }
+
+    /// <summary>The home's spots as the game has them, or null when no scene has a BuildingPos node.</summary>
+    public List<GameSpot>? ReadSpots()
+    {
+        try
+        {
+            if (SpotRoot() is not { } root) return null;
+
+            var slots = GameSingleton.Existing<ConfigManager>()?._mapSlotByName;
+            var spots = new List<GameSpot>();
+
+            for (var i = 0; i < root.childCount; i++)
+            {
+                var child = root.GetChild(i);
+                var name = child.name;
+
+                if (slots == null || !slots.TryGetValue(name, out var slot) || slot == null) continue;
+
+                spots.Add(new GameSpot(name, slot.Type, slot.MapID, slot.Room, PoseOf(child)));
+            }
+
+            return spots;
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("spot read", ex);
+
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The map root is a scene's root object or sits one level down; BuildingPos is its child. Transform.Find also finds
+    /// switched-off children.
+    /// </summary>
+    public static Transform? SpotRoot()
+    {
+        for (var s = 0; s < SceneManager.sceneCount; s++)
+        {
+            var scene = SceneManager.GetSceneAt(s);
+
+            if (!scene.isLoaded) continue;
+
+            foreach (var top in scene.GetRootGameObjects())
+            {
+                var transform = top.transform;
+
+                if (transform.Find(SpotRootName) is { } direct) return direct;
+
+                for (var c = 0; c < transform.childCount; c++)
+                {
+                    if (transform.GetChild(c).Find(SpotRootName) is { } nested) return nested;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public static Pose PoseOf(Transform transform)
+    {
+        var position = transform.position;
+        var angles = transform.rotation.eulerAngles;
+
+        return new Pose(position.x, position.y, position.z, Pose.Angle(angles.x), Pose.Angle(angles.y), Pose.Angle(angles.z));
+    }
+
+    /// <summary>The camera's facing on the ground, for nudges; the world's forward when there is no camera.</summary>
+    public static (double X, double Z) CameraForward()
+    {
+        var camera = Camera.main;
+
+        if (camera == null) return (0, 1);
+
+        var forward = camera.transform.forward;
+
+        return (forward.x, forward.z);
+    }
+
+    /// <summary>The world, read through its field so the per-frame Layout check allocates nothing.</summary>
+    private BattleLogicWorld? World()
+    {
+        try
+        {
+            var pointer = GameSingleton.Pointer<BattleLogicWorld>();
+
+            if (pointer == IntPtr.Zero) return _world = null;
+            if (_world is not { } world || world.Pointer != pointer) _world = world = BaseSingleton<BattleLogicWorld>.Instance;
+
+            return world;
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("Layout check", ex);
+
+            return null;
+        }
+    }
+
+    private void ReportOnce(string what, Exception ex)
+    {
+        if (_reported.Add(what)) _log($"{what} failed (reported once): {ex}");
+    }
+}

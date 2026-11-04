@@ -1,0 +1,57 @@
+using System;
+using System.IO;
+using BepInEx;
+using BepInEx.Configuration;
+using BepInEx.Unity.IL2CPP;
+using FloorPlan.Adapters;
+using FloorPlan.Core;
+using HarmonyLib;
+using UnityEngine;
+
+namespace FloorPlan;
+
+[BepInPlugin(Guid, "Floor Plan", Version)]
+[BepInDependency(OptionalLive.ToolkitGuid, OptionalLive.ToolkitVersion)]
+public sealed class Plugin : BasePlugin
+{
+    private const string Guid = "com.dev.survivallog.floorplan";
+    private const string Version = "0.1.0";
+
+    public override void Load()
+    {
+        var enabled = Config.Bind("Editor", "Enabled", true,
+            "Show the Floor Plan panel on the right of the game's Layout screen. Its Edit spots button opens the spot editor. Set to false to hide the panel.\n" +
+            "在游戏「布局」界面右侧显示户型规划面板，点「编辑家具槽位」打开家具槽位编辑器。设为 false 则隐藏面板。");
+        var left = Key("NudgeLeft", "Moves the selected spot left, as the camera looks.", "将选中的家具槽位向左移动（以镜头方向为准）。");
+        var right = Key("NudgeRight", "Moves the selected spot right, as the camera looks.", "将选中的家具槽位向右移动（以镜头方向为准）。");
+        var away = Key("NudgeAway", "Moves the selected spot away from the camera.", "将选中的家具槽位向远离镜头的方向移动。");
+        var near = Key("NudgeNear", "Moves the selected spot toward the camera.", "将选中的家具槽位向靠近镜头的方向移动。");
+        var up = Key("NudgeUp", "Moves the selected spot up.", "将选中的家具槽位向上移动。");
+        var down = Key("NudgeDown", "Moves the selected spot down.", "将选中的家具槽位向下移动。");
+        var turnLeft = Key("TurnLeft", "Turns the selected spot to the left.", "将选中的家具槽位向左旋转。");
+        var turnRight = Key("TurnRight", "Turns the selected spot to the right.", "将选中的家具槽位向右旋转。");
+        var undo = Key("Undo", "Undoes the last change in the spot editor.", "撤销家具槽位编辑器中的上一步更改。");
+        var log = new FloorPlanLog(Log, Path.Combine(Paths.BepInExRootPath, "floor-plan.log"));
+        var harmony = new Harmony(Guid);
+        var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
+        var session = new EditorSession(new GameHome(log.Write), new WebPage(log.Write), store, new Ghosts(log.Write), log.Write);
+
+        log.Write($"===== Floor Plan {Version} started");
+        PageMessages.Apply(harmony, log.Write);
+        ClickCatcher.Apply(harmony, log.Write);
+
+        OptionalLive.Watch(enabled, session.UseEnabled);
+        OptionalLive.Watch(
+            () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value)),
+            left, right, away, near, up, down, turnLeft, turnRight, undo);
+
+        Ticker.Session = session;
+        Ticker.Log = log.Write;
+        AddComponent<Ticker>();
+    }
+
+    private ConfigEntry<KeyCode> Key(string name, string english, string chinese) =>
+        Config.Bind("Keys", name, Enum.Parse<KeyCode>(Hotkey.DefaultKey),
+            english + " Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.\n" +
+            chinese + "仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。");
+}

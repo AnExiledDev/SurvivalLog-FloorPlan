@@ -1,0 +1,186 @@
+using FloorPlan.Core;
+using Xunit;
+
+namespace FloorPlan.Tests;
+
+/// <summary>page.js fed the real EditorView the way the plugin feeds it: the editor panel on the game's Layout screen.</summary>
+public class PageScriptTests
+{
+    private static readonly GameSpot SmallSpot = new("Map1_Small_1", SlotTypes.Small, Floors.Ground, 1, new Pose(0, 0, 0, 0, 90, 0));
+    private static readonly GameSpot WallSpot = new("Map1_Wall_1", SlotTypes.Wall, Floors.Ground, 1, new Pose(5, 1.5, 0, 0, 180, 0));
+
+    private static Editor NewEditor() => new(new FloorLayout(Homes.Student), new[] { SmallSpot, WallSpot });
+
+    private static string ViewOf(Editor? editor, string note = Texts.Keys.ClickToSelect, Home? home = null) =>
+        EditorView.Json(new EditorScreen(home ?? Homes.Student, editor, note, "BepInEx/config/FloorPlan/student.json", false));
+
+    /// <summary>The Layout screen up, the view sent and one page check run.</summary>
+    private static PageScript OnLayout(string view)
+    {
+        var page = new PageScript();
+
+        page.OpenLayout();
+        page.Show(view);
+        page.Poll();
+
+        return page;
+    }
+
+    [Fact]
+    public void The_closed_panel_names_the_home_and_its_button_opens_the_editor()
+    {
+        var page = OnLayout(ViewOf(null));
+
+        Assert.Contains("Student's home", page.Text("panel().textContent"));
+        Assert.Equal("Edit spots", page.Text("panelButton('toggle').textContent"));
+        Assert.False(page.Is("panelButton('add|1')"));
+
+        page.Click("panelButton('toggle')");
+
+        Assert.IsType<PageCommand.Toggle>(Assert.Single(page.Sent));
+    }
+
+    [Fact]
+    public void A_home_the_mod_does_not_know_gets_a_note_and_no_editor_button()
+    {
+        var page = new PageScript();
+
+        page.OpenLayout();
+        page.Show(EditorView.Json(new EditorScreen(null, null, Texts.Keys.ClickToSelect, "", false)));
+        page.Poll();
+
+        Assert.Contains("not known to Floor Plan", page.Text("panel().textContent"));
+        Assert.False(page.Is("panelButton('toggle')"));
+    }
+
+    [Fact]
+    public void The_whole_panel_is_marked_for_the_game_so_a_click_on_it_never_reaches_the_world()
+    {
+        var page = OnLayout(ViewOf(NewEditor()));
+
+        Assert.True(page.Is("isCoveredForClicks(panel())"));
+        Assert.True(page.Is("isCoveredForClicks(panel().querySelector('.fp-note'))"));
+    }
+
+    [Fact]
+    public void The_open_editor_offers_every_placeable_type_and_no_door_window_or_defense()
+    {
+        var page = OnLayout(ViewOf(NewEditor()));
+
+        foreach (var type in SlotTypes.Placeable) Assert.True(page.Is($"panelButton('add|{type}')"), "no button for type " + type);
+
+        foreach (var type in new[] { SlotTypes.Door, SlotTypes.Window, SlotTypes.Defense }) Assert.False(page.Is($"panelButton('add|{type}')"));
+
+        page.Click("panelButton('add|3')");
+
+        Assert.Equal(new PageCommand.Add(SlotTypes.Large), Assert.Single(page.Sent));
+    }
+
+    [Fact]
+    public void A_selected_spot_shows_where_it_is_and_its_buttons_send_the_edits()
+    {
+        var editor = NewEditor();
+
+        editor.ClickSpot(SmallSpot.Name);
+
+        var page = OnLayout(ViewOf(editor, Texts.Keys.Selected));
+
+        Assert.Contains("Map1_Small_1", page.Text("panel().textContent"));
+        Assert.Contains("x 0.00  y 0.00  z 0.00", page.Text("panel().textContent"));
+        Assert.Contains("turned 90 deg", page.Text("panel().textContent"));
+
+        page.Click("panelButton('nudge|up')");
+        page.Click("panelButton('turn|-1')");
+        page.Click("panelButton('size|2')");
+        page.Click("panelButton('step|0')");
+        page.Click("panelButton('move')");
+
+        Assert.Equal(new PageCommand[] { new PageCommand.Nudge(NudgeDirection.Up), new PageCommand.Turn(-1), new PageCommand.Size(SlotTypes.Medium), new PageCommand.Step(0), new PageCommand.Move() }, page.Sent);
+    }
+
+    [Fact]
+    public void A_click_on_a_button_s_corner_mark_counts_as_a_click_on_the_button()
+    {
+        var page = OnLayout(ViewOf(NewEditor()));
+
+        page.Click("panelButton('add|1').querySelector('.corner')");
+
+        Assert.Equal(new PageCommand.Add(SlotTypes.Small), Assert.Single(page.Sent));
+    }
+
+    [Fact]
+    public void Greyed_buttons_send_nothing()
+    {
+        var editor = NewEditor();
+
+        editor.ClickSpot(SmallSpot.Name);
+
+        var page = OnLayout(ViewOf(editor));
+
+        Assert.True(page.Is("panelButton('delete').disabled"));
+        Assert.True(page.Is("panelButton('undo').disabled"));
+
+        page.Click("panelButton('delete')");
+        page.Click("panelButton('undo')");
+
+        Assert.Empty(page.Sent);
+    }
+
+    [Fact]
+    public void A_wall_spot_offers_no_sizes()
+    {
+        var editor = NewEditor();
+
+        editor.ClickSpot(WallSpot.Name);
+
+        var page = OnLayout(ViewOf(editor));
+
+        Assert.True(page.Is("panelButton('nudge|left')"));
+        Assert.False(page.Is("panelButton('size|1')"));
+    }
+
+    [Fact]
+    public void The_panel_goes_when_the_view_does_and_comes_back_on_a_new_Layout_screen()
+    {
+        var page = OnLayout(ViewOf(NewEditor()));
+
+        page.Show(null);
+        Assert.False(page.Is("panel()"));
+
+        page.Run("document.body.removeChild(document.querySelector('iframe'))");
+        page.OpenLayout();
+        page.Show(ViewOf(null));
+        page.Poll();
+
+        Assert.True(page.Is("panel()"));
+    }
+
+    [Fact]
+    public void The_panel_is_drawn_again_only_when_a_new_view_comes()
+    {
+        var page = OnLayout(ViewOf(null));
+
+        page.Run("var first = panel()");
+        page.Poll();
+        page.Poll();
+
+        Assert.True(page.Is("panel() === first"));
+
+        page.Show(ViewOf(NewEditor()));
+
+        Assert.False(page.Is("panel() === first"));
+        Assert.True(page.Is("panelButton('add|1')"));
+    }
+
+    [Fact]
+    public void Nothing_is_drawn_outside_the_Layout_screen()
+    {
+        var page = new PageScript();
+
+        page.Show(ViewOf(null));
+        page.Poll();
+
+        Assert.Equal(0, page.Count("document.querySelectorAll('.fp-btn')"));
+        Assert.Contains("slmod|floorplan|ready", page.Messages);
+    }
+}

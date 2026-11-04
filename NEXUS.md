@@ -1,0 +1,123 @@
+Name: Floor Plan
+Summary: Add new furniture spots to your home, and move or resize the game's own spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. This first version saves layouts; the spots start working in a later version.
+
+Description (BBCode):
+Every home in Survival Log comes with a fixed set of furniture spots. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's own spots by the centimeter.
+
+[b]This first version is the editor.[/b] It saves your layout, but new and changed spots do not appear in the game yet. A later version makes them real spots you can build on.
+
+[size=5]Main features[/size]
+[list]
+[*][b]Floor Plan panel[/b]: on the right of the Layout screen, styled like Layout's own buttons. [b]Edit spots[/b] opens the editor, [b]Done[/b] closes it.[/*]
+[*][b]Three homes, three layouts[/b]: Wage Slave's, Student's and Warehouse Manager's homes each have their own layout file.[/*]
+[*][b]Add a spot[/b]: pick Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed, then click the floor where it goes. It faces the same way as the nearest spot of its type.[/*]
+[*][b]Select a spot[/b]: click its box in the world to see its type, floor, room, position to the centimeter and turn.[/*]
+[*][b]Move to[/b]: click it, then click the floor where the selected spot should go.[/*]
+[*][b]Nudge and turn[/b]: arrow buttons move the selected spot left, right, away, near, up or down, as the camera looks. Steps of 1 cm and 1 degree, 10 cm and 15 degrees, or 1 m and 90 degrees.[/*]
+[*][b]Size[/b]: change a small, medium or large spot to either of the other two sizes.[/*]
+[*][b]Delete, Reset and Undo[/b]: delete a spot you added, put one of the game's spots back where the game has it, or undo the last change.[/*]
+[*][b]Saved as you go[/b]: every change is saved at once to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
+[/list]
+
+Doors, windows and tower defense spots cannot be changed.
+
+[size=5]Hotkeys[/size]
+Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font] and [font=Courier New]Undo[/font] in the config to use the keyboard while the editor is open. Keys do nothing while you type in a text box.
+
+[size=5]Known issues[/size]
+[list]
+[*]New and changed spots are saved but do not work in the game yet.[/*]
+[*]While you edit one of the game's own spots, its original box stays where the game has it. The editor's box shows the new place.[/*]
+[/list]
+
+[center][img]https://sldb.core-directive.com/img/mods-banner.jpg[/img]
+[size=4][url=https://www.nexusmods.com/survivallog/mods/73]Get Mod Manager[/url] to set up all your mods in game  |  [url=https://sldb.core-directive.com/en/]Open the Survival Log wiki[/url] for items, recipes and maps[/size][/center]
+
+[size=5]Requirements[/size]
+[list]
+[*]Survival Log 1.1.20151. A game update can break it until the mod is updated.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.12.0 or newer. Floor Plan does not load without it. It keeps the editor keys quiet while you type and applies settings changed on the Mod Manager's Mods screen without a restart.[/*]
+[/list]
+
+[size=5]Installation[/size]
+[list=1]
+[*]Install [url=https://www.nexusmods.com/survivallog/mods/12]BepInEx[/url] [i](if no other mods were installed before, start the game once so BepInEx finishes setup, then quit)[/i].[/*]
+[*]Install Exiled's Toolkit the same way. Download its zip and extract it into the game folder.[/*]
+[*]Download the zip from the Files tab.[/*]
+[*]Extract it into the game folder (the folder with [font=Courier New]SurvivalLog.exe[/font]). The zip holds a BepInEx folder, so the DLL lands in the right place. When asked, merge the folders. The result should be:
+[code]C:\Program Files (x86)\Steam\steamapps\common\Survival Log\BepInEx\plugins\FloorPlan.dll[/code][/*]
+[/list]
+
+[size=5]Uninstall[/size]
+Delete [font=Courier New]FloorPlan.dll[/font] from the [font=Courier New]BepInEx\plugins[/font] folder. This version changes nothing in your save.
+
+[size=5]Configuration[/size]
+Edit [font=Courier New]BepInEx\config\com.dev.survivallog.floorplan.cfg[/font] while the game is closed, or change it in game on the Mod Manager's Mods screen, where changes take effect at once (see [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan/blob/main/CONFIG.md]CONFIG.md[/url]; the cfg file explains each setting in English and Chinese).
+
+[size=5]Feedback[/size]
+Found a bug or have an idea? Come say hi on the [url=https://discord.gg/trTsyxUFqg]Core Directive Discord[/url], or post in this page's Posts tab. For bugs, please include [font=Courier New]BepInEx\LogOutput.log[/font] and [font=Courier New]BepInEx\floor-plan.log[/font].
+To reach me directly, message [b]exiled.dev[/b] on Discord; you can find me in the [url=https://discord.gg/MZGg4gQAUe]official Survival Log Discord[/url]. I'm also on X as [url=https://x.com/AnExiledDev]@AnExiledDev[/url].
+
+[size=5]Source and license[/size]
+Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan]github.com/AnExiledDev/SurvivalLog-FloorPlan[/url]
+
+[line]
+[size=5]简体中文[/size]
+
+Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏的「布局」界面中加入家具槽位编辑器，可以把新的家具槽位放在你想要的位置，也可以按厘米精确移动游戏原有的家具槽位。
+
+[b]这是第一个版本，只有编辑器。[/b]它会保存你的布局，但新增和更改的家具槽位暂时不会出现在游戏中。后续版本会让它们成为可以摆放家具的真正槽位。
+
+[size=5]主要功能[/size]
+[list]
+[*][b]户型规划面板[/b]：位于「布局」界面右侧，样式与「布局」自带的按钮一致。点「编辑家具槽位」打开编辑器，点「完成」关闭。[/*]
+[*][b]三个家，三份布局[/b]：打工仔、大学生和仓库管理员的家各有自己的布局文件。[/*]
+[*][b]添加家具槽位[/b]：选择小、中、大、挂壁、中央、桌上或床，再点击地面放置。新槽位的朝向与最近的同类槽位一致。[/*]
+[*][b]选中家具槽位[/b]：在场景中点击它的方框，查看类型、楼层、房间、精确到厘米的位置和旋转角度。[/*]
+[*][b]移到[/b]：点「移到」，再点击地面，把选中的槽位移过去。[/*]
+[*][b]微调和旋转[/b]：方向按钮按镜头方向把选中的槽位向左、右、远、近、上、下移动。步长可选 1 厘米/1 度、10 厘米/15 度或 1 米/90 度。[/*]
+[*][b]尺寸[/b]：小、中、大槽位可以改成另外两种尺寸。[/*]
+[*][b]删除、恢复和撤销[/b]：删除你添加的槽位，把游戏原有的槽位恢复原样，或撤销上一步更改。[/*]
+[*][b]随改随存[/b]：每次更改都会立即保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]。[/*]
+[/list]
+
+门、窗和塔防装置槽位无法更改。
+
+[size=5]快捷键[/size]
+编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font] 和 [font=Courier New]Undo[/font]，在编辑器打开时用键盘操作。输入文字时按键不响应。
+
+[size=5]已知问题[/size]
+[list]
+[*]新增和更改的家具槽位会被保存，但暂时不会在游戏中生效。[/*]
+[*]编辑游戏原有的槽位时，它原来的方框仍留在原处，编辑器的方框显示新位置。[/*]
+[/list]
+
+[size=5]前置要求[/size]
+[list]
+[*]Survival Log 1.1.20151。游戏更新后，在模组更新之前可能无法使用。[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.12.0 或更新版本。没有它户型规划不会加载。它让编辑器按键在输入文字时不响应，并让在 Mod Manager「模组」界面修改的设置无需重启即可生效。[/*]
+[/list]
+
+[size=5]安装[/size]
+[list=1]
+[*]安装 [url=https://www.nexusmods.com/survivallog/mods/12]BepInEx[/url] [i]（如果之前没有装过其他模组，先启动一次游戏，让 BepInEx 完成初始化，然后退出）[/i]。[/*]
+[*]用同样的方式安装 Exiled's Toolkit，下载它的压缩包并解压到游戏目录。[/*]
+[*]在「文件」页下载压缩包。[/*]
+[*]把压缩包解压到游戏目录（[font=Courier New]SurvivalLog.exe[/font] 所在的文件夹）。压缩包里带有 BepInEx 文件夹，DLL 会自动放到正确位置。如果提示合并文件夹，选择合并。解压后应为：
+[code]C:\Program Files (x86)\Steam\steamapps\common\Survival Log\BepInEx\plugins\FloorPlan.dll[/code][/*]
+[/list]
+
+[size=5]卸载[/size]
+从 [font=Courier New]BepInEx\plugins[/font] 文件夹中删除 [font=Courier New]FloorPlan.dll[/font]。此版本不会改动你的存档。
+
+[size=5]配置[/size]
+可以在游戏内 Mod Manager 的「模组」界面修改（立即生效），也可以在游戏关闭时编辑 [font=Courier New]BepInEx\config\com.dev.survivallog.floorplan.cfg[/font]。配置文件中每项设置都有中文说明，完整说明见 [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan/blob/main/CONFIG.md]CONFIG.md[/url]（英文）。
+
+[size=5]反馈[/size]
+发现 bug 或有好点子？欢迎来 [url=https://discord.gg/trTsyxUFqg]Core Directive Discord[/url] 打个招呼，或在本页的「Posts」标签里发帖。报告 bug 时，请附上 [font=Courier New]BepInEx\LogOutput.log[/font] 和 [font=Courier New]BepInEx\floor-plan.log[/font]。
+想直接联系我，可以在 Discord 上给 [b]exiled.dev[/b] 发消息，我在 [url=https://discord.gg/MZGg4gQAUe]Survival Log 官方 Discord[/url] 里。也可以在 X 上找我：[url=https://x.com/AnExiledDev]@AnExiledDev[/url]。
+
+[size=5]源代码与许可[/size]
+基于 MIT 许可开源：[url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan]github.com/AnExiledDev/SurvivalLog-FloorPlan[/url]

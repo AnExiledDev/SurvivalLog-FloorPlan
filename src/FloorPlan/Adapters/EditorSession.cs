@@ -1,0 +1,291 @@
+using System;
+using System.Collections.Generic;
+using FloorPlan.Core;
+using UnityEngine;
+
+namespace FloorPlan.Adapters;
+
+/// <summary>The editor's keys, each KeyCode.None when unbound.</summary>
+internal sealed record EditorKeys(KeyCode Left, KeyCode Right, KeyCode Forward, KeyCode Back, KeyCode Up, KeyCode Down, KeyCode TurnLeft, KeyCode TurnRight, KeyCode Undo)
+{
+    public static readonly EditorKeys None = new(KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None);
+}
+
+/// <summary>
+/// Runs the editor frame by frame: the panel on the Layout screen, the clicks the editor catches, its keys, the spot
+/// boxes it draws and the layout files it saves. Each home keeps its layout, with its undo steps, for as long as the
+/// game runs.
+/// </summary>
+internal sealed class EditorSession
+{
+    /// <summary>How often a change of the game's language is looked for while the panel is up.</summary>
+    private const float LanguageCheckSeconds = 1f;
+
+    private static readonly Func<bool> IsTyping = () => ExiledToolkit.Typing.IsActive;
+
+    private readonly GameHome _game;
+    private readonly WebPage _page;
+    private readonly LayoutStore _store;
+    private readonly Ghosts _ghosts;
+    private readonly Action<string> _log;
+    private readonly Dictionary<string, FloorLayout> _layouts = new();
+    private readonly HashSet<int> _seenViewFloors = new();
+
+    private bool _isEnabled = true;
+    private EditorKeys _keys = EditorKeys.None;
+    private bool _wasInLayout;
+    private Home? _home;
+    private Editor? _editor;
+    private string _note = Texts.Keys.ClickToSelect;
+    private int _viewFloor = -1;
+    private bool _isViewDirty;
+    private bool _areBoxesDirty;
+    private bool _wasChinese;
+    private float _nextLanguageCheck;
+
+    public EditorSession(GameHome game, WebPage page, LayoutStore store, Ghosts ghosts, Action<string> log)
+    {
+        _game = game;
+        _page = page;
+        _store = store;
+        _ghosts = ghosts;
+        _log = log;
+    }
+
+    /// <summary>Called on the main thread at start and after each change of the Enabled setting.</summary>
+    public void UseEnabled(bool isEnabled)
+    {
+        _isEnabled = isEnabled;
+        _isViewDirty = true;
+    }
+
+    public void UseKeys(EditorKeys keys) => _keys = keys;
+
+    public void Update()
+    {
+        while (PageMessages.TryTake(out var command)) Handle(command);
+
+        var isInLayout = _isEnabled && _game.IsInLayout();
+
+        if (!isInLayout)
+        {
+            if (_wasInLayout) LeaveLayout();
+        }
+        else
+        {
+            if (!_wasInLayout) EnterLayout();
+
+            WatchViewFloor();
+
+            while (ClickCatcher.TryTake(out var click)) Click(click);
+
+            if (_editor != null) Keys();
+            if (Time.unscaledTime >= _nextLanguageCheck) CheckLanguage();
+            if (_isViewDirty) ShowPanel();
+            if (_areBoxesDirty) DrawBoxes();
+        }
+
+        _page.KeepInstalled(Time.unscaledTime);
+    }
+
+    private void EnterLayout()
+    {
+        _wasInLayout = true;
+        _home = Homes.Find(_game.PlayerSelectId());
+        _isViewDirty = true;
+
+        if (_home == null) _log($"Layout opened for a character Floor Plan does not know (PlayerSelect id {_game.PlayerSelectId()})");
+    }
+
+    private void LeaveLayout()
+    {
+        _wasInLayout = false;
+        CloseEditor();
+        _page.Show(null);
+    }
+
+    private void Handle(PageCommand command)
+    {
+        if (command is PageCommand.NoScript)
+        {
+            _page.Install();
+
+            return;
+        }
+
+        if (command is PageCommand.Ready)
+        {
+            _isViewDirty = true;
+
+            return;
+        }
+
+        if (command is PageCommand.Unknown unknown)
+        {
+            if (unknown.Text.Length > 0) _log("page: " + unknown.Text.Replace(PageCommand.Prefix, ""));
+
+            return;
+        }
+
+        if (!_wasInLayout) return;
+
+        if (command is PageCommand.Toggle)
+        {
+            if (_editor == null) OpenEditor();
+            else CloseEditor();
+
+            _isViewDirty = true;
+
+            return;
+        }
+
+        if (_editor is not { } editor) return;
+
+        var (x, z) = GameHome.CameraForward();
+
+        Apply(command switch
+        {
+            PageCommand.Add add => editor.Add(add.Type),
+            PageCommand.Move => editor.Move(),
+            PageCommand.Cancel => editor.Cancel(),
+            PageCommand.Step step => Stepped(editor, step.Index),
+            PageCommand.Nudge nudge => editor.Nudge(nudge.Direction, x, z),
+            PageCommand.Turn turn => editor.Turn(turn.Direction),
+            PageCommand.Size size => editor.Resize(size.Type),
+            PageCommand.Delete => editor.Delete(),
+            PageCommand.Undo => editor.Undo(),
+            PageCommand.Deselect => editor.Deselect(),
+            _ => Outcome.Unchanged(_note),
+        });
+    }
+
+    private static Outcome Stepped(Editor editor, int index)
+    {
+        editor.ChangeStep(index);
+
+        return Outcome.Unchanged(Texts.Keys.Selected);
+    }
+
+    private void OpenEditor()
+    {
+        if (_home is not { } home) return;
+
+        var spots = _game.ReadSpots();
+
+        if (spots == null)
+        {
+            _log("the editor could not open: no spots found in the loaded home");
+
+            return;
+        }
+
+        if (!_layouts.TryGetValue(home.Key, out var layout)) _layouts[home.Key] = layout = _store.Load(home);
+
+        _editor = new Editor(layout, spots);
+        _note = Texts.Keys.ClickToSelect;
+        _areBoxesDirty = true;
+        ClickCatcher.Clear();
+        ClickCatcher.IsCatching = true;
+        _log($"editor opened for {home.English}: {spots.Count} game spots, {layout.NewCount} new and {layout.ChangedCount} changed in the layout");
+    }
+
+    private void CloseEditor()
+    {
+        if (_editor == null) return;
+
+        _editor = null;
+        ClickCatcher.IsCatching = false;
+        ClickCatcher.Clear();
+        _ghosts.Clear();
+        _isViewDirty = true;
+    }
+
+    private void Click(WorldClick click)
+    {
+        if (_editor is not { } editor) return;
+
+        if (editor.Mode is ClickMode.Placing)
+        {
+            Apply(click.Floor == 0 ? Outcome.Unchanged(Texts.Keys.NotAFloor) : editor.ClickFloor(click.FloorPoint.x, click.FloorPoint.y, click.FloorPoint.z, click.Floor));
+
+            return;
+        }
+
+        Apply(click.Spot == null ? editor.Deselect() : editor.ClickSpot(click.Spot));
+    }
+
+    private void Keys()
+    {
+        var keys = _keys;
+
+        if (Pressed(keys.Left)) Handle(new PageCommand.Nudge(NudgeDirection.Left));
+        if (Pressed(keys.Right)) Handle(new PageCommand.Nudge(NudgeDirection.Right));
+        if (Pressed(keys.Forward)) Handle(new PageCommand.Nudge(NudgeDirection.Forward));
+        if (Pressed(keys.Back)) Handle(new PageCommand.Nudge(NudgeDirection.Back));
+        if (Pressed(keys.Up)) Handle(new PageCommand.Nudge(NudgeDirection.Up));
+        if (Pressed(keys.Down)) Handle(new PageCommand.Nudge(NudgeDirection.Down));
+        if (Pressed(keys.TurnLeft)) Handle(new PageCommand.Turn(-1));
+        if (Pressed(keys.TurnRight)) Handle(new PageCommand.Turn(1));
+        if (Pressed(keys.Undo)) Handle(new PageCommand.Undo());
+    }
+
+    private static bool Pressed(KeyCode key) => Hotkey.Fires(key != KeyCode.None, () => Input.GetKeyDown(key), IsTyping);
+
+    private void Apply(Outcome outcome)
+    {
+        _note = outcome.Note;
+        _isViewDirty = true;
+        _areBoxesDirty = true;
+
+        if (!outcome.IsChanged || _editor == null) return;
+
+        if (!_store.Save(_editor.Layout)) _note = Texts.Keys.NotSaved;
+    }
+
+    /// <summary>The floor in view decides which boxes show. Its values are logged once each, so a floor the mod reads wrong shows in the log.</summary>
+    private void WatchViewFloor()
+    {
+        var floor = _game.ViewFloor();
+
+        if (floor == _viewFloor) return;
+
+        _viewFloor = floor;
+        ClickCatcher.ViewFloor = floor;
+        _areBoxesDirty = true;
+
+        if (_seenViewFloors.Add(floor)) _log($"Layout shows floor {floor} ({Floors.Label(floor)})");
+    }
+
+    private void CheckLanguage()
+    {
+        _nextLanguageCheck = Time.unscaledTime + LanguageCheckSeconds;
+
+        if (GameLanguage.IsChinese() != _wasChinese) _isViewDirty = true;
+    }
+
+    private void ShowPanel()
+    {
+        _isViewDirty = false;
+        _wasChinese = GameLanguage.IsChinese();
+        _nextLanguageCheck = Time.unscaledTime + LanguageCheckSeconds;
+
+        if (!_isEnabled)
+        {
+            _page.Show(null);
+
+            return;
+        }
+
+        var path = _home == null ? "" : LayoutStore.ShownPath(_home);
+
+        _page.Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese)));
+    }
+
+    private void DrawBoxes()
+    {
+        _areBoxesDirty = false;
+
+        if (_editor == null) _ghosts.Clear();
+        else _ghosts.Show(_editor, _viewFloor);
+    }
+}

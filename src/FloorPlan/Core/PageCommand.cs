@@ -1,0 +1,82 @@
+using System;
+using System.Globalization;
+
+namespace FloorPlan.Core;
+
+/// <summary>
+/// What the editor panel on the Layout screen asks for. It sends "slmod|floorplan|" followed by a verb and its argument;
+/// anything else parses to Unknown so it can be logged rather than acted on (the script's "diag|..." notes land there on
+/// purpose).
+/// </summary>
+public abstract record PageCommand
+{
+    public const string Prefix = "slmod|floorplan|";
+
+    private PageCommand()
+    {
+    }
+
+    /// <summary>The panel's title button: opens the editor, or closes it when it is open.</summary>
+    public sealed record Toggle : PageCommand;
+
+    /// <summary>The next click on the floor puts a new spot of this type there.</summary>
+    public sealed record Add(int Type) : PageCommand;
+
+    /// <summary>The next click on the floor moves the selected spot there.</summary>
+    public sealed record Move : PageCommand;
+
+    public sealed record Cancel : PageCommand;
+
+    public sealed record Step(int Index) : PageCommand;
+
+    public sealed record Nudge(NudgeDirection Direction) : PageCommand;
+
+    /// <summary>Turn the selected spot: 1 clockwise seen from above, -1 the other way.</summary>
+    public sealed record Turn(int Direction) : PageCommand;
+
+    public sealed record Size(int Type) : PageCommand;
+
+    public sealed record Delete : PageCommand;
+
+    public sealed record Undo : PageCommand;
+
+    public sealed record Deselect : PageCommand;
+
+    /// <summary>The page script just installed itself.</summary>
+    public sealed record Ready : PageCommand;
+
+    /// <summary>The page has no script, usually because the web view reloaded.</summary>
+    public sealed record NoScript : PageCommand;
+
+    public sealed record Unknown(string Text) : PageCommand;
+
+    public static bool IsOurs(string? message) => message is not null && message.StartsWith(Prefix, StringComparison.Ordinal);
+
+    /// <summary>Parses a whole message, prefix included.</summary>
+    public static PageCommand Parse(string message)
+    {
+        if (!IsOurs(message)) return new Unknown(message);
+
+        var parts = message.Substring(Prefix.Length).Split('|');
+
+        return (parts[0], parts.Length) switch
+        {
+            ("toggle", 1) => new Toggle(),
+            ("add", 2) when TryNumber(parts[1], out var type) && SlotTypes.IsEditable(type) => new Add(type),
+            ("move", 1) => new Move(),
+            ("cancel", 1) => new Cancel(),
+            ("step", 2) when TryNumber(parts[1], out var index) && index < Core.Nudge.Distances.Length => new Step(index),
+            ("nudge", 2) when Core.Nudge.Parse(parts[1]) is { } direction => new Nudge(direction),
+            ("turn", 2) when parts[1] is "1" or "-1" => new Turn(parts[1] == "1" ? 1 : -1),
+            ("size", 2) when TryNumber(parts[1], out var size) && SlotTypes.IsSize(size) => new Size(size),
+            ("delete", 1) => new Delete(),
+            ("undo", 1) => new Undo(),
+            ("deselect", 1) => new Deselect(),
+            ("ready", 1) => new Ready(),
+            ("noscript", 1) => new NoScript(),
+            _ => new Unknown(message),
+        };
+    }
+
+    private static bool TryNumber(string text, out int number) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number);
+}

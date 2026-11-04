@@ -1,0 +1,115 @@
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace FloorPlan.Core;
+
+/// <summary>One piece of on-screen text in the two languages the game ships. {0}, {1} are filled in by Say.</summary>
+public readonly record struct Phrase(string En, string Zh)
+{
+    public string Pick(bool isChinese) => isChinese ? Zh : En;
+
+    public string Say(bool isChinese, params object[] args) => string.Format(CultureInfo.InvariantCulture, Pick(isChinese), args);
+}
+
+/// <summary>The words the editor bar shows. Slot type names are the game's own (Config_SlotType).</summary>
+public static class Texts
+{
+    /// <summary>The notes an editor action leaves on the bar, by key.</summary>
+    public static class Keys
+    {
+        public const string ClickToSelect = "clickToSelect";
+        public const string ClickToPlace = "clickToPlace";
+        public const string ClickToMove = "clickToMove";
+        public const string ClickTheFloor = "clickTheFloor";
+        public const string NotAFloor = "notAFloor";
+        public const string SelectFirst = "selectFirst";
+        public const string CannotEdit = "cannotEdit";
+        public const string OnlySizes = "onlySizes";
+        public const string Selected = "selected";
+        public const string Added = "added";
+        public const string Moved = "moved";
+        public const string Turned = "turned";
+        public const string Resized = "resized";
+        public const string Deleted = "deleted";
+        public const string Reset = "reset";
+        public const string NothingToReset = "nothingToReset";
+        public const string Undone = "undone";
+        public const string NothingToUndo = "nothingToUndo";
+        public const string NotSaved = "notSaved";
+    }
+
+    public static readonly IReadOnlyDictionary<string, Phrase> Notes = new Dictionary<string, Phrase>
+    {
+        [Keys.ClickToSelect] = new("Click a spot to select it, or add a new one.", "点击一个家具槽位将其选中，或添加新的家具槽位。"),
+        [Keys.ClickToPlace] = new("Click the floor where the new spot goes.", "点击地面，选择新家具槽位的位置。"),
+        [Keys.ClickToMove] = new("Click the floor where the spot goes.", "点击地面，选择家具槽位的新位置。"),
+        [Keys.ClickTheFloor] = new("Click the floor, or Cancel.", "请点击地面，或点「取消」。"),
+        [Keys.NotAFloor] = new("That is not a floor of your home. Click the floor inside.", "那里不是家中的地面，请点击屋内地面。"),
+        [Keys.SelectFirst] = new("Select a spot first.", "请先选中一个家具槽位。"),
+        [Keys.CannotEdit] = new("Doors, windows and defenses can't be changed.", "门、窗和塔防装置无法更改。"),
+        [Keys.OnlySizes] = new("Only small, medium and large spots change size.", "只有小、中、大家具槽位可以更改尺寸。"),
+        [Keys.Selected] = new("Selected. Move it with the arrows or Move to, or change its size.", "已选中。可用方向按钮或「移到」调整位置，或更改尺寸。"),
+        [Keys.Added] = new("Spot added.", "已添加家具槽位。"),
+        [Keys.Moved] = new("Spot moved.", "已移动家具槽位。"),
+        [Keys.Turned] = new("Spot turned.", "已旋转家具槽位。"),
+        [Keys.Resized] = new("Size changed.", "已更改尺寸。"),
+        [Keys.Deleted] = new("Spot deleted.", "已删除家具槽位。"),
+        [Keys.Reset] = new("Spot put back as the game has it.", "家具槽位已恢复为游戏原样。"),
+        [Keys.NothingToReset] = new("This spot has no changes.", "这个家具槽位没有更改。"),
+        [Keys.Undone] = new("Undone.", "已撤销。"),
+        [Keys.NothingToUndo] = new("Nothing to undo.", "没有可撤销的操作。"),
+        [Keys.NotSaved] = new("Could not save the layout file. See BepInEx/floor-plan.log.", "无法保存布局文件，详见 BepInEx/floor-plan.log。"),
+    };
+
+    public static readonly IReadOnlyDictionary<int, Phrase> SlotTypeNames = new Dictionary<int, Phrase>
+    {
+        [SlotTypes.Small] = new("Small", "小"),
+        [SlotTypes.Medium] = new("Medium", "中"),
+        [SlotTypes.Large] = new("Large", "大"),
+        [SlotTypes.Wall] = new("Wall-Hanging", "挂壁"),
+        [SlotTypes.Center] = new("Central", "中央"),
+        [SlotTypes.Tabletop] = new("Tabletop", "桌上"),
+        [SlotTypes.Bed] = new("Bed", "床"),
+        [SlotTypes.Door] = new("Door", "门"),
+        [SlotTypes.Window] = new("Window", "窗"),
+        [SlotTypes.Defense] = new("Tower Defense Device", "塔防装置"),
+    };
+
+    public static readonly Phrase Title = new("Floor Plan", "户型规划");
+    public static readonly Phrase OpenEditor = new("Edit spots", "编辑家具槽位");
+    public static readonly Phrase CloseEditor = new("Done", "完成");
+    public static readonly Phrase UnknownHome = new("This character's home is not known to Floor Plan.", "户型规划无法识别这个角色的家。");
+    public static readonly Phrase AddNew = new("Add a spot", "添加家具槽位");
+    public static readonly Phrase Selection = new("Selected spot", "选中的家具槽位");
+    public static readonly Phrase NoneSelected = new("None selected", "未选中");
+    public static readonly Phrase NewSpot = new("new", "新增");
+    public static readonly Phrase ChangedSpot = new("changed", "已更改");
+    public static readonly Phrase GameSpot = new("as the game has it", "游戏原样");
+    public static readonly Phrase Where = new("{0}, room {1}", "{0}，房间 {1}");
+    public static readonly Phrase Position = new("x {0}  y {1}  z {2}", "x {0}  y {1}  z {2}");
+    public static readonly Phrase Turn = new("turned {0} deg", "旋转 {0} 度");
+    public static readonly Phrase Step = new("Step", "步长");
+    public static readonly Phrase Left = new("Left", "左");
+    public static readonly Phrase Right = new("Right", "右");
+    public static readonly Phrase Forward = new("Away", "远");
+    public static readonly Phrase Back = new("Near", "近");
+    public static readonly Phrase Up = new("Up", "上");
+    public static readonly Phrase Down = new("Down", "下");
+    public static readonly Phrase TurnLeft = new("Turn left", "左转");
+    public static readonly Phrase TurnRight = new("Turn right", "右转");
+    public static readonly Phrase MoveTo = new("Move to", "移到");
+    public static readonly Phrase Cancel = new("Cancel", "取消");
+    public static readonly Phrase Size = new("Size", "尺寸");
+    public static readonly Phrase Delete = new("Delete", "删除");
+    public static readonly Phrase ResetSpot = new("Reset", "恢复");
+    public static readonly Phrase Undo = new("Undo", "撤销");
+    public static readonly Phrase Deselect = new("Deselect", "取消选中");
+    public static readonly Phrase Summary = new("{0} new, {1} changed. Saved to {2}", "新增 {0} 个，更改 {1} 个。已保存到 {2}");
+    public static readonly Phrase NotLive = new("Saved for later: new and changed spots start working in a later version of Floor Plan.", "已保存：新增和更改的家具槽位将在户型规划的后续版本中生效。");
+
+    public static readonly string[] StepLabels = { "1 cm / 1 deg", "10 cm / 15 deg", "1 m / 90 deg" };
+
+    public static string Note(string key, bool isChinese) => Notes.TryGetValue(key, out var phrase) ? phrase.Pick(isChinese) : "";
+
+    public static string SlotType(int type, bool isChinese) => SlotTypeNames.TryGetValue(type, out var phrase) ? phrase.Pick(isChinese) : type.ToString(CultureInfo.InvariantCulture);
+}
