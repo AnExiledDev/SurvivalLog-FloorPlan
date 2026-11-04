@@ -39,15 +39,15 @@ public readonly record struct Footprint(double MinX, double MinZ, double MaxX, d
     }
 }
 
-/// <summary>A spot's box on the floor: whether the player made or changed it, the floor height it stands at and the area it covers.</summary>
-public sealed record WalkBox(string Name, bool IsEdited, double Y, FloorRect Area);
+/// <summary>A spot's box on the floor: the floor height it stands at and the area it covers.</summary>
+public sealed record WalkBox(string Name, double Y, FloorRect Area);
 
 /// <summary>A strip of floor between two boxes that is too narrow to walk through, drawn at height Y.</summary>
 public readonly record struct NarrowGap(FloorRect Area, double Y);
 
 /// <summary>
-/// Where spots stand too close for a character to walk between them. Only pairs with a new or changed spot count: the
-/// game's own layout is left as the game made it. Walls are not known here, so a spot close to a wall is not caught.
+/// Where spots stand too close for a character to walk between them, the game's own spots included, since any of them
+/// can be moved. Walls are not known here, so a spot close to a wall is not caught.
 /// </summary>
 public static class WalkGaps
 {
@@ -67,13 +67,13 @@ public static class WalkGaps
             if (spot.Map != map || !SlotTypes.StandsOnFloor(spot.Type)) continue;
             if (footprintOf(spot.Type) is not { } footprint) continue;
 
-            boxes.Add(new WalkBox(spot.Name, editor.Layout.Find(spot.Name) != null, spot.Pose.Y, footprint.Around(spot.Pose)));
+            boxes.Add(new WalkBox(spot.Name, spot.Pose.Y, footprint.Around(spot.Pose)));
         }
 
         return boxes;
     }
 
-    /// <summary>Every gap between two boxes, one of them edited, that is wider than nothing and narrower than minGap.</summary>
+    /// <summary>Every gap between two boxes that is wider than nothing and narrower than minGap.</summary>
     public static List<NarrowGap> Narrow(IReadOnlyList<WalkBox> boxes, double minGap)
     {
         var gaps = new List<NarrowGap>();
@@ -85,7 +85,6 @@ public static class WalkGaps
                 var a = boxes[i];
                 var b = boxes[j];
 
-                if (!a.IsEdited && !b.IsEdited) continue;
                 if (Between(a.Area, b.Area, minGap) is { } area) gaps.Add(new NarrowGap(area, Math.Min(a.Y, b.Y)));
             }
         }

@@ -8,7 +8,7 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | --- | --- | --- |
 | `Enabled` | `true` | Shows the Floor Plan panel on the right of the game's Layout screen. Its Edit spots button opens the spot editor. `false` hides the panel. |
 | `ShowGrid` | `true` | While a spot is selected in the spot editor, draws a grid on the floor around it. One square is one 10 cm step; every fifth line is stronger. |
-| `MinWalkGap` | `0.5` | Floor between a new or changed spot and its neighbour shows red in the spot editor when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. `0` turns the red off. |
+| `MinWalkGap` | `0.5` | Floor between two spots shows red in the spot editor when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. `0` turns the red off. |
 
 ## Keys
 

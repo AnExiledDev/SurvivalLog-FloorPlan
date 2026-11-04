@@ -6,22 +6,21 @@ using Xunit;
 namespace FloorPlan.Tests;
 
 /// <summary>
-/// A character needs about five 10 cm steps of floor to walk between two spots. The editor paints the floor between a
-/// new or changed spot and its neighbour red when the gap is narrower, so a spot nobody can reach shows before it is
-/// built on.
+/// A character needs about five 10 cm steps of floor to walk between two spots. The editor paints the floor between
+/// any two spots red when the gap is narrower, so a spot nobody can reach shows before it is built on.
 /// </summary>
 public class WalkGapsTests
 {
     private static readonly Footprint Large = new(-1, -1, 1, 1);
 
-    private static WalkBox Box(string name, bool isEdited, double x, double z, Footprint? footprint = null) =>
-        new(name, isEdited, 5, (footprint ?? Large).Around(new Pose(x, 5, z, 0, 0, 0)));
+    private static WalkBox Box(string name, double x, double z, Footprint? footprint = null) =>
+        new(name, 5, (footprint ?? Large).Around(new Pose(x, 5, z, 0, 0, 0)));
 
     [Fact]
     public void Two_large_spots_14_cm_apart_block_the_way_between_them()
     {
         // The two new large spots on the Wage Slave's upstairs that left the Electrical Transformer out of reach.
-        var gaps = WalkGaps.Narrow(new[] { Box("FloorPlan_05", true, -26.66, 10.19), Box("FloorPlan_06", true, -28.80, 10.20) }, 0.5);
+        var gaps = WalkGaps.Narrow(new[] { Box("FloorPlan_05", -26.66, 10.19), Box("FloorPlan_06", -28.80, 10.20) }, 0.5);
         var gap = Assert.Single(gaps).Area;
 
         Assert.Equal(-27.80, gap.MinX, 3);
@@ -37,21 +36,27 @@ public class WalkGapsTests
         // Positions read back from the game's floats land a hair off the step they were nudged to.
         var x = 2.5 - 1e-6;
 
-        Assert.Empty(WalkGaps.Narrow(new[] { Box("a", true, 0, 0), Box("b", true, x, 0) }, 0.5));
-        Assert.Single(WalkGaps.Narrow(new[] { Box("a", true, 0, 0), Box("b", true, x - 0.1, 0) }, 0.5));
+        Assert.Empty(WalkGaps.Narrow(new[] { Box("a", 0, 0), Box("b", x, 0) }, 0.5));
+        Assert.Single(WalkGaps.Narrow(new[] { Box("a", 0, 0), Box("b", x - 0.1, 0) }, 0.5));
     }
 
     [Fact]
-    public void Two_of_the_game_s_own_spots_are_left_as_the_game_made_them()
+    public void Two_of_the_game_s_own_spots_too_close_show_red_too_since_either_can_be_moved()
     {
-        Assert.Empty(WalkGaps.Narrow(new[] { Box("a", false, 0, 0), Box("b", false, 2.2, 0) }, 0.5));
-        Assert.Single(WalkGaps.Narrow(new[] { Box("a", false, 0, 0), Box("b", true, 2.2, 0) }, 0.5));
+        var small = new GameSpot("Map1_Small_1", SlotTypes.Small, Floors.Ground, 1, new Pose(0, 0, 0, 0, 0, 0));
+        var other = new GameSpot("Map1_Small_2", SlotTypes.Small, Floors.Ground, 1, new Pose(1.2, 0, 0, 0, 0, 0));
+        var editor = new Editor(new FloorLayout(Homes.WageSlave), new[] { small, other });
+
+        var boxes = WalkGaps.Boxes(editor, Floors.Ground, _ => new Footprint(-0.5, -0.5, 0.5, 0.5));
+        var gap = Assert.Single(WalkGaps.Narrow(boxes, 0.5)).Area;
+
+        Assert.Equal(new FloorRect(0.5, -0.5, 0.7, 0.5), Round(gap));
     }
 
     [Fact]
     public void Spots_apart_along_z_get_the_strip_where_they_face_each_other()
     {
-        var gap = Assert.Single(WalkGaps.Narrow(new[] { Box("a", true, 0, 0), Box("b", false, 0.5, 2.3) }, 0.5)).Area;
+        var gap = Assert.Single(WalkGaps.Narrow(new[] { Box("a", 0, 0), Box("b", 0.5, 2.3) }, 0.5)).Area;
 
         Assert.Equal(new FloorRect(-0.5, 1, 1, 1.3), Round(gap));
     }
@@ -60,10 +65,10 @@ public class WalkGapsTests
     public void Corner_to_corner_counts_the_straight_line_between_the_corners()
     {
         // 30 cm apart each way is 42 cm corner to corner: too narrow. 40 cm each way is 57 cm: wide enough.
-        var gap = Assert.Single(WalkGaps.Narrow(new[] { Box("a", true, 0, 0), Box("b", true, 2.3, 2.3) }, 0.5)).Area;
+        var gap = Assert.Single(WalkGaps.Narrow(new[] { Box("a", 0, 0), Box("b", 2.3, 2.3) }, 0.5)).Area;
 
         Assert.Equal(new FloorRect(1, 1, 1.3, 1.3), Round(gap));
-        Assert.Empty(WalkGaps.Narrow(new[] { Box("a", true, 0, 0), Box("b", true, 2.4, 2.4) }, 0.5));
+        Assert.Empty(WalkGaps.Narrow(new[] { Box("a", 0, 0), Box("b", 2.4, 2.4) }, 0.5));
     }
 
     [Fact]
@@ -76,7 +81,7 @@ public class WalkGapsTests
     [Fact]
     public void A_minimum_of_zero_paints_nothing()
     {
-        Assert.Empty(WalkGaps.Narrow(new[] { Box("a", true, 0, 0), Box("b", true, 2.1, 0) }, 0));
+        Assert.Empty(WalkGaps.Narrow(new[] { Box("a", 0, 0), Box("b", 2.1, 0) }, 0));
     }
 
     [Fact]
@@ -105,7 +110,6 @@ public class WalkGapsTests
         var boxes = WalkGaps.Boxes(editor, Floors.Ground, type => new Footprint(-0.5, -0.5, 0.5, 0.5));
 
         Assert.Equal(2, boxes.Count);
-        Assert.All(boxes, box => Assert.True(box.IsEdited));
         Assert.Equal(0.1, boxes.Single(box => box.Name == small.Name).Area.MaxX - 0.5, 6);
     }
 

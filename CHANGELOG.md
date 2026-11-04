@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Red floor now also shows between two of the game's own spots that are too close to walk between, so you see it before you move furniture there.
+
 ## 0.2.1
 
 - The spot editor draws a grid on the floor around the selected spot. One square is one 10 cm step, so you can count how far a spot moves.

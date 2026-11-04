@@ -17,7 +17,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.2.1";
+    private const string Version = "0.2.2";
 
     public override void Load()
     {
@@ -37,8 +37,8 @@ public sealed class Plugin : BasePlugin
             "在家具槽位编辑器中选中家具槽位时，在其周围的地面上显示网格。每格为一步 10 厘米，每五条线加粗一条。");
         var minGap = Config.Bind("Editor", "MinWalkGap", WalkGaps.DefaultMinGap,
             new ConfigDescription(
-                "In the spot editor, floor between a new or changed spot and its neighbour shows red when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. Set to 0 to turn the red off.\n" +
-                "在家具槽位编辑器中，新增或更改的家具槽位与相邻家具槽位之间的间隙小于此值（米）时显示为红色，因为角色无法通过。0.5 即网格五格。设为 0 则关闭红色提示。",
+                "In the spot editor, floor between two spots shows red when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. Set to 0 to turn the red off.\n" +
+                "在家具槽位编辑器中，两个家具槽位之间的间隙小于此值（米）时显示为红色，因为角色无法通过。0.5 即网格五格。设为 0 则关闭红色提示。",
                 new AcceptableValueRange<double>(0.0, 3.0)));
         var undo = Key("Undo", "Undoes the last change in the spot editor.", "撤销家具槽位编辑器中的上一步更改。");
         var log = new FloorPlanLog(Log, Path.Combine(Paths.BepInExRootPath, "floor-plan.log"));
