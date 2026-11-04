@@ -23,26 +23,34 @@ internal sealed class Ghosts
 
     private readonly Action<string> _log;
     private readonly HashSet<string> _reported = new();
+    private readonly Dictionary<int, Footprint?> _footprints = new();
+    private readonly WalkGrid _grid;
     private GameObject? _holder;
 
     public Ghosts(Action<string> log)
     {
         _log = log;
+        _grid = new WalkGrid(log);
     }
 
     /// <summary>The spot a ghost box stands for, by the box's object name, or null for any other object.</summary>
     public static string? SpotOf(string? objectName) => objectName != null && objectName.StartsWith(NamePrefix, StringComparison.Ordinal) ? objectName.Substring(NamePrefix.Length) : null;
 
-    /// <summary>Draws the boxes again from scratch. Only the floor in view gets boxes when the game says which one that is.</summary>
-    public void Show(Editor editor, int viewFloor)
+    /// <summary>
+    /// Draws the boxes again from scratch. Only the floor in view gets boxes when the game says which one that is. The
+    /// floor in view also gets the grid around the selected spot and the red gaps; the number of red gaps is returned.
+    /// </summary>
+    public int Show(Editor editor, int viewFloor, WalkSettings walk)
     {
         Clear();
 
+        Boxes? templates = null;
+
         try
         {
-            if (GameHome.SpotRoot() is not { } root) return;
+            if (GameHome.SpotRoot() is not { } root) return 0;
 
-            var templates = Templates(root, editor);
+            templates = Templates(root, editor);
             var spots = new List<EditedSpot>(editor.Layout.Spots);
 
             if (editor.Current is { } current && editor.Layout.Find(current.Name) == null) spots.Add(current);
@@ -61,6 +69,19 @@ internal sealed class Ghosts
         {
             ReportOnce("drawing spot boxes", ex);
         }
+
+        if (templates == null || _holder == null) return 0;
+
+        try
+        {
+            return DrawWalk(templates, editor, viewFloor, walk);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("drawing the floor grid", ex);
+
+            return 0;
+        }
     }
 
     public void Clear()
@@ -68,6 +89,8 @@ internal sealed class Ghosts
         try
         {
             if (_holder != null) Object.Destroy(_holder);
+
+            _grid.Clear();
         }
         catch (Exception ex)
         {
@@ -75,6 +98,99 @@ internal sealed class Ghosts
         }
 
         _holder = null;
+    }
+
+    /// <summary>
+    /// The grid around the selected spot when it stands on the floor in view, and the red gaps of that floor. With the
+    /// floor in view unknown, the selected spot's floor is used.
+    /// </summary>
+    private int DrawWalk(Boxes templates, Editor editor, int viewFloor, WalkSettings walk)
+    {
+        var current = editor.Current;
+        var floor = Floors.IsKnown(viewFloor) ? viewFloor : current?.Map ?? 0;
+
+        if (!Floors.IsKnown(floor)) return 0;
+
+        var boxes = WalkGaps.Boxes(editor, floor, type => FootprintOf(templates, type));
+        var gaps = walk.MinGap > 0 ? WalkGaps.Narrow(boxes, walk.MinGap) : new List<NarrowGap>();
+        var center = walk.ShowGrid && current != null && current.Map == floor ? current : null;
+        var floorY = FloorHeight(center, boxes);
+        var layer = templates.ByType.Count > 0 ? new List<Transform>(templates.ByType.Values)[0].gameObject.layer : 0;
+
+        if (center != null && floorY == null) center = null;
+
+        _grid.Draw(_holder!.transform, layer, center, floorY ?? 0, gaps);
+
+        return gaps.Count;
+    }
+
+    /// <summary>A spot that stands on the floor gives the floor's height; one on a wall or table takes the lowest box's.</summary>
+    private static double? FloorHeight(EditedSpot? spot, List<WalkBox> boxes)
+    {
+        if (spot == null) return null;
+        if (SlotTypes.StandsOnFloor(spot.Type)) return spot.Pose.Y;
+
+        double? lowest = null;
+
+        foreach (var box in boxes) lowest = lowest == null ? box.Y : Math.Min(lowest.Value, box.Y);
+
+        return lowest;
+    }
+
+    /// <summary>
+    /// The floor a box of that type covers, measured once from a copy of a game box standing unturned at the world's
+    /// origin, in its base look. Null when the game has no box of that type to measure.
+    /// </summary>
+    private Footprint? FootprintOf(Boxes templates, int type)
+    {
+        if (_footprints.TryGetValue(type, out var known)) return known;
+        if (!templates.ByType.TryGetValue(type, out var template)) return null;
+
+        Footprint? footprint = null;
+        var copy = Object.Instantiate(template.gameObject, _holder!.transform);
+
+        try
+        {
+            copy.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            copy.SetActive(true);
+
+            var look = copy.transform.Find(BaseState) ?? copy.transform;
+
+            look.gameObject.SetActive(true);
+
+            Bounds? all = null;
+
+            foreach (var renderer in look.GetComponentsInChildren<Renderer>(true))
+            {
+                renderer.gameObject.SetActive(true);
+
+                var bounds = renderer.bounds;
+
+                if (bounds.size.x <= 0 && bounds.size.z <= 0) continue;
+                all = all is { } sum ? Grow(sum, bounds) : bounds;
+            }
+
+            if (all is { } found) footprint = new Footprint(found.min.x, found.min.z, found.max.x, found.max.z);
+
+            _log(footprint is { } f
+                ? $"spot box of type {type} covers x {f.MinX:F2} to {f.MaxX:F2}, z {f.MinZ:F2} to {f.MaxZ:F2} from its point"
+                : $"spot box of type {type} has nothing to measure; its spots are left out of the red gaps");
+        }
+        finally
+        {
+            Object.DestroyImmediate(copy);
+        }
+
+        _footprints[type] = footprint;
+
+        return footprint;
+    }
+
+    private static Bounds Grow(Bounds sum, Bounds more)
+    {
+        sum.Encapsulate(more);
+
+        return sum;
     }
 
     /// <summary>A game spot of each type to copy the box from, and every game spot by name.</summary>

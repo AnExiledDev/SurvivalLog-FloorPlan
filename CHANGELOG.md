@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- The spot editor draws a grid on the floor around the selected spot. One square is one 10 cm step, so you can count how far a spot moves.
+- Floor between a new or changed spot and its neighbour shows red when it is too narrow for your character to walk through (under 50 cm by default). Furniture behind a red gap can't be reached. Change the width with `MinWalkGap`, or turn the grid off with `ShowGrid`.
+- The step buttons now read 1 cm, 10 cm and 1 m, with a line saying what one press does.
+
 ## 0.2.0
 
 - New, moved and resized spots now work in the game. Build on a new spot like any other; a moved spot is where furniture stands and where your character goes to use it.

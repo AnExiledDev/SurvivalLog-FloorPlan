@@ -41,6 +41,18 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void The_panel_says_what_a_step_is_in_grid_squares_and_warns_about_red_floor()
+    {
+        var editor = NewEditor();
+        var plain = OnLayout(ViewOf(editor));
+        var red = OnLayout(EditorView.Json(new EditorScreen(Homes.Student, editor, Texts.Keys.ClickToSelect, "x", false, 1, 0.5)));
+
+        Assert.Contains("One press moves 10 cm (one grid square) or turns 15 deg.", plain.Text("panel().textContent"));
+        Assert.DoesNotContain("too narrow", plain.Text("panel().textContent"));
+        Assert.Contains("too narrow to walk through (under 5 squares)", red.Text("panel().textContent"));
+    }
+
+    [Fact]
     public void A_home_the_mod_does_not_know_gets_a_note_and_no_editor_button()
     {
         var page = new PageScript();

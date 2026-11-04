@@ -7,9 +7,10 @@ namespace FloorPlan.Core;
 
 /// <summary>
 /// What the panel on the Layout screen needs to draw itself, from the plugin's side. Home is null when the character's
-/// home is one the mod does not know; Editor is null while the editor is closed.
+/// home is one the mod does not know; Editor is null while the editor is closed. NarrowGaps is how many red gaps the
+/// floor in view shows, each narrower than MinGap meters.
 /// </summary>
-public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese);
+public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap);
 
 /// <summary>
 /// The panel's view as JSON, every word already in the game's language, so the page script holds no text of its own and
@@ -70,6 +71,10 @@ public static class EditorView
         }
 
         json.WriteEndArray();
+        json.WriteString("stepHint", Texts.StepHints[Nudge.ClampStep(editor.Step)].Pick(zh));
+
+        if (screen.NarrowGaps > 0) json.WriteString("gapHint", Texts.GapHint.Say(zh, Number(screen.MinGap / FloorGrid.Cell, 0)));
+
         json.WriteBoolean("canUndo", editor.Layout.CanUndo);
         json.WriteString("summary", Texts.Summary.Say(zh, editor.Layout.NewCount, editor.Layout.ChangedCount, screen.FilePath));
         json.WriteString("notLive", Texts.NotLive.Pick(zh));

@@ -35,6 +35,8 @@ internal sealed class EditorSession
 
     private bool _isEnabled = true;
     private EditorKeys _keys = EditorKeys.None;
+    private WalkSettings _walk = WalkSettings.Default;
+    private int _narrowGaps;
     private bool _wasInLayout;
     private Home? _home;
     private Editor? _editor;
@@ -66,6 +68,13 @@ internal sealed class EditorSession
     }
 
     public void UseKeys(EditorKeys keys) => _keys = keys;
+
+    /// <summary>Called on the main thread at start and after each change of the grid settings.</summary>
+    public void UseWalk(WalkSettings walk)
+    {
+        _walk = walk;
+        _areBoxesDirty = true;
+    }
 
     public void Update()
     {
@@ -319,14 +328,21 @@ internal sealed class EditorSession
 
         var path = _home == null ? "" : LayoutStore.ShownPath(_home);
 
-        _page.Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese)));
+        _page.Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap)));
     }
 
     private void DrawBoxes()
     {
         _areBoxesDirty = false;
 
+        var gaps = 0;
+
         if (_editor == null) _ghosts.Clear();
-        else _ghosts.Show(_editor, _viewFloor);
+        else gaps = _ghosts.Show(_editor, _viewFloor, _walk);
+
+        // The panel's red-gap line follows what the floor shows.
+        if (gaps != _narrowGaps) _isViewDirty = true;
+
+        _narrowGaps = gaps;
     }
 }

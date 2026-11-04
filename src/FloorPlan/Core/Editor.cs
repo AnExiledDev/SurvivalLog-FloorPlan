@@ -57,6 +57,20 @@ public sealed class Editor
 
     public bool IsGameSpot(string name) => _gameSpots.ContainsKey(name);
 
+    /// <summary>Every spot of the home as it is now: the game's own, as edited where they were changed, and the new ones.</summary>
+    public IEnumerable<EditedSpot> AllSpots
+    {
+        get
+        {
+            foreach (var spot in _gameSpots.Values) yield return Layout.Find(spot.Name) ?? EditedSpot.From(spot);
+
+            foreach (var spot in Layout.Spots)
+            {
+                if (!_gameSpots.ContainsKey(spot.Name)) yield return spot;
+            }
+        }
+    }
+
     /// <summary>The selected spot as it is now: as edited, or as the game has it while it is unchanged.</summary>
     public EditedSpot? Current => Selected == null ? null : SpotNamed(Selected);
 

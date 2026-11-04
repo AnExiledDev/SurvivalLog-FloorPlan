@@ -17,7 +17,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.2.0";
+    private const string Version = "0.2.1";
 
     public override void Load()
     {
@@ -32,6 +32,14 @@ public sealed class Plugin : BasePlugin
         var down = Key("NudgeDown", "Moves the selected spot down.", "将选中的家具槽位向下移动。");
         var turnLeft = Key("TurnLeft", "Turns the selected spot to the left.", "将选中的家具槽位向左旋转。");
         var turnRight = Key("TurnRight", "Turns the selected spot to the right.", "将选中的家具槽位向右旋转。");
+        var showGrid = Config.Bind("Editor", "ShowGrid", true,
+            "While a spot is selected in the spot editor, draw a grid on the floor around it. One square is one 10 cm step; every fifth line is stronger.\n" +
+            "在家具槽位编辑器中选中家具槽位时，在其周围的地面上显示网格。每格为一步 10 厘米，每五条线加粗一条。");
+        var minGap = Config.Bind("Editor", "MinWalkGap", WalkGaps.DefaultMinGap,
+            new ConfigDescription(
+                "In the spot editor, floor between a new or changed spot and its neighbour shows red when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. Set to 0 to turn the red off.\n" +
+                "在家具槽位编辑器中，新增或更改的家具槽位与相邻家具槽位之间的间隙小于此值（米）时显示为红色，因为角色无法通过。0.5 即网格五格。设为 0 则关闭红色提示。",
+                new AcceptableValueRange<double>(0.0, 3.0)));
         var undo = Key("Undo", "Undoes the last change in the spot editor.", "撤销家具槽位编辑器中的上一步更改。");
         var log = new FloorPlanLog(Log, Path.Combine(Paths.BepInExRootPath, "floor-plan.log"));
         var harmony = new Harmony(Guid);
@@ -53,6 +61,7 @@ public sealed class Plugin : BasePlugin
         OptionalLive.Watch(
             () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value)),
             left, right, away, near, up, down, turnLeft, turnRight, undo);
+        OptionalLive.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
 
         Ticker.Session = session;
         Ticker.Log = log.Write;

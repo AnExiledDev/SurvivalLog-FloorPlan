@@ -34,6 +34,8 @@
     '#fp-panel .fp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}',
     '#fp-panel .fp-line{font-weight:400;color:#f3d38a}',
     '#fp-panel .fp-small{font-size:11px;font-weight:400;color:rgba(235,163,8,.65);word-break:break-all}',
+    '#fp-panel .fp-hint{font-size:11px;font-weight:400;color:rgba(235,163,8,.65)}',
+    '#fp-panel .fp-warn{border-color:rgba(229,57,53,.6);background-color:rgba(229,57,53,.12);color:#ff8a80}',
     '#fp-panel .fp-btn{position:relative;font-family:inherit;background-color:rgba(12,12,14,.8);border:1px solid rgba(235,163,8,.4);color:#EBA308;font-size:13px;font-weight:700;padding:6px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;transition:background-color .15s,border-color .15s}',
     '#fp-panel .fp-btn:hover:not(:disabled){background-color:rgba(235,163,8,.15);border-color:rgba(235,163,8,.7)}',
     '#fp-panel .fp-btn:active:not(:disabled){background-color:rgba(235,163,8,.25)}',
@@ -233,6 +235,8 @@
     (view.steps || []).forEach(function (step, i) { steps.appendChild(button(step.label, 'step|' + i, true, step.on ? 'fp-on' : '')); });
     panel.appendChild(el('div', 'fp-sect', w.step));
     panel.appendChild(steps);
+    if (view.stepHint) panel.appendChild(el('div', 'fp-hint', view.stepHint));
+    if (view.gapHint) panel.appendChild(el('div', 'fp-note fp-warn', view.gapHint));
     panel.appendChild(row('fp-row', button(w.undo, 'undo', !!view.canUndo, '')));
 
     if (view.summary) panel.appendChild(el('div', 'fp-small', view.summary));
