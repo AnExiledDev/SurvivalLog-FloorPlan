@@ -15,9 +15,6 @@ public readonly record struct Footprint(double MinX, double MinZ, double MaxX, d
     /// <summary>The world rectangle the box covers with the spot at that pose, turned about the vertical axis.</summary>
     public FloorRect Around(Pose pose)
     {
-        var angle = pose.Ry * Math.PI / 180.0;
-        var cos = Math.Cos(angle);
-        var sin = Math.Sin(angle);
         var minX = double.MaxValue;
         var minZ = double.MaxValue;
         var maxX = double.MinValue;
@@ -25,9 +22,7 @@ public readonly record struct Footprint(double MinX, double MinZ, double MaxX, d
 
         foreach (var (x, z) in new[] { (MinX, MinZ), (MinX, MaxZ), (MaxX, MinZ), (MaxX, MaxZ) })
         {
-            // Unity turns (1, 0, 0) by Ry to (cos, 0, -sin) and (0, 0, 1) to (sin, 0, cos).
-            var wx = pose.X + x * cos + z * sin;
-            var wz = pose.Z - x * sin + z * cos;
+            var (wx, wz) = ToWorld(pose, x, z);
 
             minX = Math.Min(minX, wx);
             maxX = Math.Max(maxX, wx);
@@ -36,6 +31,17 @@ public readonly record struct Footprint(double MinX, double MinZ, double MaxX, d
         }
 
         return new FloorRect(minX, minZ, maxX, maxZ);
+    }
+
+    /// <summary>Where a point given along the spot's own x and z lands on the floor with the spot at that pose.</summary>
+    public static (double X, double Z) ToWorld(Pose pose, double x, double z)
+    {
+        var angle = pose.Ry * Math.PI / 180.0;
+        var cos = Math.Cos(angle);
+        var sin = Math.Sin(angle);
+
+        // Unity turns (1, 0, 0) by Ry to (cos, 0, -sin) and (0, 0, 1) to (sin, 0, cos).
+        return (pose.X + x * cos + z * sin, pose.Z - x * sin + z * cos);
     }
 }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- An arrow on the floor shows which way the selected spot faces, and turns with it.
+
 ## 0.2.2
 
 - Red floor now also shows between two of the game's own spots that are too close to walk between, so you see it before you move furniture there.

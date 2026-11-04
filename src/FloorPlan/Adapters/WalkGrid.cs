@@ -32,6 +32,7 @@ internal sealed class WalkGrid
     private static readonly Color Minor = new(1f, 1f, 1f, 0.22f);
     private static readonly Color Major = new(1f, 1f, 1f, 0.5f);
     private static readonly Color Red = new(1f, 0.12f, 0.08f, 0.55f);
+    private static readonly Color Arrow = new(1f, 0.78f, 0.25f, 0.9f);
 
     private readonly Action<string> _report;
     private readonly Dictionary<Color, Material> _materials = new();
@@ -44,10 +45,15 @@ internal sealed class WalkGrid
         _report = report;
     }
 
-    /// <summary>Draws the grid around the spot (when it is given) and the gaps under that parent, on that layer.</summary>
-    public void Draw(Transform parent, int layer, EditedSpot? center, double floorY, IReadOnlyList<NarrowGap> gaps)
+    /// <summary>
+    /// Draws the grid around the spot (when it is given), the gaps, and the facing arrow (when it is given, at height
+    /// arrowY) under that parent, on that layer.
+    /// </summary>
+    public void Draw(Transform parent, int layer, EditedSpot? center, double floorY, IReadOnlyList<NarrowGap> gaps, IReadOnlyList<FloorTriangle> arrow, double arrowY)
     {
         if (Shader() is null) return;
+
+        if (arrow.Count > 0) MakeArrow(parent, layer, arrow, arrowY);
 
         var red = new List<(FloorRect Area, double Y)>();
 
@@ -109,6 +115,33 @@ internal sealed class WalkGrid
             triangles[t + 5] = v + 3;
         }
 
+        Build(parent, layer, name, color, vertices, triangles);
+    }
+
+    /// <summary>The arrow sits above the grid and the red so neither hides it.</summary>
+    private void MakeArrow(Transform parent, int layer, IReadOnlyList<FloorTriangle> arrow, double y)
+    {
+        var h = (float)y + Lift * 2f;
+        var vertices = new Vector3[arrow.Count * 3];
+        var triangles = new int[arrow.Count * 3];
+
+        for (var i = 0; i < arrow.Count; i++)
+        {
+            var (a, b, c) = (arrow[i].A, arrow[i].B, arrow[i].C);
+
+            vertices[i * 3] = new Vector3((float)a.X, h, (float)a.Z);
+            vertices[i * 3 + 1] = new Vector3((float)b.X, h, (float)b.Z);
+            vertices[i * 3 + 2] = new Vector3((float)c.X, h, (float)c.Z);
+            triangles[i * 3] = i * 3;
+            triangles[i * 3 + 1] = i * 3 + 1;
+            triangles[i * 3 + 2] = i * 3 + 2;
+        }
+
+        Build(parent, layer, "FloorPlan_facing", Arrow, vertices, triangles);
+    }
+
+    private void Build(Transform parent, int layer, string name, Color color, Vector3[] vertices, int[] triangles)
+    {
         var colors = new Color[vertices.Length];
 
         for (var i = 0; i < colors.Length; i++) colors[i] = color;

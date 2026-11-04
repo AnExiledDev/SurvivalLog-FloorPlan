@@ -119,7 +119,11 @@ internal sealed class Ghosts
 
         if (center != null && floorY == null) center = null;
 
-        _grid.Draw(_holder!.transform, layer, center, floorY ?? 0, gaps);
+        // The arrow shows on the selected spot whether or not the grid is on, at the spot's own height.
+        var facing = current != null && current.Map == floor ? current : null;
+        var arrow = facing == null ? new List<FloorTriangle>() : FacingArrow.Triangles(facing.Pose, FootprintOf(templates, facing.Type)?.MaxZ);
+
+        _grid.Draw(_holder!.transform, layer, center, floorY ?? 0, gaps, arrow, facing?.Pose.Y ?? 0);
 
         return gaps.Count;
     }

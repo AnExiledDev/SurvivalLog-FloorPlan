@@ -15,6 +15,7 @@ Changes work in the game at once: build on a new spot like any of the game's own
 - **Move to**: click **Move to**, then click the floor where the selected spot should go.
 - **Nudge and turn**: the arrow buttons move the selected spot left, right, away, near, up or down, as the camera looks, so it moves along the walls of the house whichever way the camera faces. **Turn left** and **Turn right** turn it.
 - **Step**: three step sizes: 1 cm and 1 degree, 10 cm and 15 degrees, or 1 m and 90 degrees.
+- **Grid, walk gaps and facing arrow**: around the selected spot the floor shows a grid of 10 cm squares, one square per normal step. Floor between two spots shows red when it is too narrow for your character to walk through (`MinWalkGap`), and an arrow shows which way the selected spot faces.
 - **Size**: a small, medium or large spot can be changed to either of the other two sizes.
 - **Delete and Reset**: **Delete** removes a spot you added. On one of the game's own spots the same button is **Reset**, which puts it back where the game has it.
 - **Undo**: takes back the last change, up to 200 changes.
