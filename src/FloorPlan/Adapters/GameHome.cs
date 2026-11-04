@@ -47,8 +47,11 @@ internal sealed class GameHome
         }
     }
 
-    /// <summary>The home's spots as the game has them, or null when no scene has a BuildingPos node.</summary>
-    public List<GameSpot>? ReadSpots()
+    /// <summary>
+    /// The home's spots as the game made them, before any layout, or null when no scene has a BuildingPos node. Spots
+    /// Floor Plan made, and the places and sizes it changed, are read back as the game had them.
+    /// </summary>
+    public List<GameSpot>? ReadSpots(LiveSpots live)
     {
         try
         {
@@ -62,9 +65,12 @@ internal sealed class GameHome
                 var child = root.GetChild(i);
                 var name = child.name;
 
-                if (slots == null || !slots.TryGetValue(name, out var slot) || slot == null) continue;
+                if (LiveRows.IsOurs(name) || slots == null || !slots.TryGetValue(name, out var slot) || slot == null) continue;
 
-                spots.Add(new GameSpot(name, slot.Type, slot.MapID, slot.Room, PoseOf(child)));
+                var row = live.OriginalRow(name);
+                var pose = live.OriginalMarker(name) ?? PoseOf(child);
+
+                spots.Add(row is { } game ? new GameSpot(name, game.Type, game.Map, game.Room, pose) : new GameSpot(name, slot.Type, slot.MapID, slot.Room, pose));
             }
 
             return spots;

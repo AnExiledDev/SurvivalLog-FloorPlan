@@ -11,7 +11,7 @@ namespace FloorPlan.Core;
 public sealed class FloorLayout
 {
     public const int MaxUndo = 200;
-    private const string NewNamePrefix = "FloorPlan_";
+    public const string NewNamePrefix = "FloorPlan_";
 
     private readonly List<List<EditedSpot>> _undo = new();
     private List<EditedSpot> _spots;

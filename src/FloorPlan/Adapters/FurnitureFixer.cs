@@ -1,0 +1,437 @@
+using System;
+using System.Collections.Generic;
+using ExiledToolkit;
+using FloorPlan.Core;
+using GameCore.HotUpdate;
+using GameCore.HotUpdate.Battle.Logic;
+using UnityEngine;
+using Pose = FloorPlan.Core.Pose;
+
+namespace FloorPlan.Adapters;
+
+/// <summary>
+/// Puts the loaded home's furniture right after its spots changed: a piece away from where its spot now is moves there
+/// with the game's own relocation (the one the Layout screen's install plan uses), and a piece that no longer fits its
+/// spot is sent away (see <see cref="Displacement"/>) and taken down the way the game returns furniture to a package,
+/// with its contents dropped where it stood. Only spots a layout touches are looked at, and only at home.
+/// </summary>
+internal sealed class FurnitureFixer
+{
+    private const string Reason = "FloorPlan";
+
+    private readonly LiveSpots _live;
+    private readonly Action<string> _log;
+    private readonly HashSet<string> _reported = new();
+
+    public FurnitureFixer(LiveSpots live, Action<string> log)
+    {
+        _live = live;
+        _log = log;
+    }
+
+    /// <summary>Moves furniture with its spots, and sends away what no longer fits when <paramref name="mayDisplace"/>.</summary>
+    public void Fix(bool mayDisplace)
+    {
+        try
+        {
+            if (LoadedHome() is not { } game) return;
+
+            var placed = Read(game);
+            var fixes = FurnitureFixes.Plan(placed.Values, mayDisplace);
+
+            if (fixes.Count == 0) return;
+
+            var tally = new FixTally();
+
+            foreach (var fix in fixes)
+            {
+                if (game.Agents.GetAgent(fix.Id)?.TryCast<Furniture>() is not { } furniture) continue;
+
+                try
+                {
+                    if (fix.Kind == FixKind.Relocate)
+                    {
+                        if (Relocate(game, furniture, fix.Slot)) tally.Relocate();
+                    }
+                    else
+                    {
+                        tally.Sent(Displace(game, furniture, fix.Slot));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ReportOnce("fixing furniture", ex);
+                }
+            }
+
+            if (tally.IsEmpty) return;
+
+            _log(FixReport.Text(tally, false).Replace("\n", " "));
+            Toast(FixReport.Text(tally, GameLanguage.IsChinese()), tally.Count(Destination.Kept) > 0 ? ToastKind.Warning : ToastKind.Info);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("checking the furniture on changed spots", ex);
+        }
+    }
+
+    /// <summary>The furniture on spots a layout touches, by agent id.</summary>
+    private Dictionary<long, PlacedFurniture> Read(Game game)
+    {
+        var placed = new Dictionary<long, PlacedFurniture>();
+        var all = game.Agents.GetAllFurnitures();
+        var slots = game.Config._mapSlotByName;
+        var designs = game.Config._Config_Furniture_Dict;
+
+        if (all == null || slots == null || designs == null) return placed;
+
+        foreach (var furniture in all)
+        {
+            if (furniture == null || !furniture._IsShow_k__BackingField) continue;
+
+            var slot = AgentTools.GetAgentComponent<SlotComponent>(furniture);
+
+            if (slot == null || slot._SlotType_k__BackingField != PosType.Building) continue;
+
+            var name = slot._SlotName_k__BackingField;
+
+            if (string.IsNullOrEmpty(name) || !_live.IsTouched(name)) continue;
+
+            var configId = furniture.AgentConfigId;
+            var type = designs.TryGetValue(configId, out var design) && design != null ? design._SlotType_k__BackingField : 0;
+            var exists = slots.ContainsKey(name);
+            var fits = exists && type == game.Config.GetMapSlotTypeByName(name) && game.Config.IsFurnitureAllowedOnSlot(configId, name) && game.Config.IsFurnitureRoomAllowed(configId, name);
+            var spot = exists && _live.IsMoved(name) ? SpotPose(game.Map, name) : null;
+
+            placed[furniture.InstanceId] = new PlacedFurniture(furniture.InstanceId, name, type, exists, fits, PoseOf(furniture), spot);
+        }
+
+        return placed;
+    }
+
+    private static bool Relocate(Game game, Furniture furniture, string slot)
+    {
+        var positions = game.Map._BuildingNodeMap_k__BackingField;
+        var rotations = game.Map._BuildingNodeRotationMap_k__BackingField;
+
+        if (positions == null || !positions.TryGetValue(slot, out var position)) return false;
+        if (rotations == null || !rotations.TryGetValue(slot, out var rotation)) rotation = Quaternion.identity;
+
+        var children = game.World._SubSlotManager?.CollectChildren(furniture);
+        var plans = game.World._InstallPlanManager;
+
+        if (plans == null) return false;
+
+        plans.RelocateFurniture(furniture, slot, position, rotation);
+
+        if (children != null && children.Count > 0) plans.RelocateChildren(children, slot);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Sends the piece away, what sits on it first. When any of that has to stay, or the game says the piece cannot be
+    /// taken down now (it is in use, say), it stays.
+    /// </summary>
+    private Destination Displace(Game game, Furniture furniture, string slot)
+    {
+        var children = game.World._SubSlotManager?.CollectChildren(furniture);
+
+        if (children != null)
+        {
+            for (var i = 0; i < children.Count; i++)
+            {
+                if (children[i] is not { } child) continue;
+
+                var sent = Displace(game, child, slot);
+
+                if (sent == Destination.Kept) return Destination.Kept;
+            }
+        }
+
+        if (AE_DisableFurniture.TryGetDemolishBlockTip(furniture, out var tip))
+        {
+            _log($"furniture {furniture.AgentConfigId} on {slot} stays: the game will not take it down now ({tip})");
+
+            return Destination.Kept;
+        }
+
+        var configId = furniture.AgentConfigId;
+        var dye = furniture._DyeSlot_k__BackingField;
+        var position = AgentTools.GetAgentComponent<TransformComponent>(furniture)?.Position ?? Vector3.zero;
+        var item = Displacement.ItemFor(PackageItems(game.Config, configId), game.Config.GetDyedPackageSlot, dye);
+        var where = Displacement.Deliver(new Targets(game, position, _log, ReportOnce), configId, dye, item);
+
+        if (where == Destination.Kept)
+        {
+            _log($"furniture {configId} on {slot} stays: nothing would take it");
+
+            return where;
+        }
+
+        DropContents(game, furniture, position);
+        AE_DisableFurniture.DemolishFurniture(furniture);
+        _log($"furniture {configId} (color {dye}) on {slot} no longer fits: sent to {where}");
+
+        return where;
+    }
+
+    /// <summary>What a storage piece holds goes on the floor where it stood, as the game does when it packs one up.</summary>
+    private void DropContents(Game game, Furniture furniture, Vector3 position)
+    {
+        try
+        {
+            if (!game.Config._Config_Furniture_Dict.TryGetValue(furniture.AgentConfigId, out var design) || design == null || design._BagId_k__BackingField <= 0) return;
+
+            var items = game.World._ItemManager?.GetItemDataList(furniture.InstanceId);
+            var drops = game.World._DropItemManager;
+
+            if (items == null || drops == null) return;
+
+            var ids = new List<long>();
+
+            for (var i = 0; i < items.Count; i++)
+            {
+                if (items[i] is { } item) ids.Add(item.InstanceId);
+            }
+
+            foreach (var id in ids) drops.DropItemFromBagAt(id, position, furniture._MapConfigId_k__BackingField);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("dropping what furniture held", ex);
+        }
+    }
+
+    private static List<int> PackageItems(ConfigManager config, int furnitureConfigId)
+    {
+        var found = config.GetFurniturePackageItemIds(furnitureConfigId);
+        var ids = new List<int>();
+
+        if (found == null) return ids;
+
+        for (var i = 0; i < found.Count; i++) ids.Add(found[i]);
+
+        return ids;
+    }
+
+    private static Pose? SpotPose(Config_Map map, string name)
+    {
+        var positions = map._BuildingNodeMap_k__BackingField;
+        var rotations = map._BuildingNodeRotationMap_k__BackingField;
+
+        if (positions == null || !positions.TryGetValue(name, out var position)) return null;
+        if (rotations == null || !rotations.TryGetValue(name, out var rotation)) rotation = Quaternion.identity;
+
+        return ToPose(position, rotation);
+    }
+
+    private static Pose? PoseOf(Furniture furniture)
+    {
+        var transform = AgentTools.GetAgentComponent<TransformComponent>(furniture);
+
+        return transform == null ? null : ToPose(transform.Position, transform.Rotation);
+    }
+
+    private static Pose ToPose(Vector3 position, Quaternion rotation)
+    {
+        var angles = rotation.eulerAngles;
+
+        return new Pose(position.x, position.y, position.z, Pose.Angle(angles.x), Pose.Angle(angles.y), Pose.Angle(angles.z));
+    }
+
+    /// <summary>The loaded game, at home in a normal game, or null.</summary>
+    private static Game? LoadedHome()
+    {
+        var world = GameSingleton.Existing<BattleLogicWorld>();
+        var config = GameSingleton.Existing<ConfigManager>();
+        var agents = world?._AgentManager;
+        var role = agents?.GetLeadingRole();
+        var map = config?._customCache_k__BackingField?._MapConfig_k__BackingField;
+
+        if (world == null || config == null || agents == null || role == null || map == null) return null;
+        if (world.GameModeKey != GameMode.Default || !agents.IsHomeMap(ExploreSearchStateManager.GetCurrentMapId())) return null;
+
+        return new Game(world, config, agents, role, map);
+    }
+
+    private void Toast(string text, ToastKind kind)
+    {
+        try
+        {
+            if (Toasts.Show(new ToastRequest(Texts.Title.Pick(GameLanguage.IsChinese()), text) { Kind = kind }).IsNone) _log("toast not shown: " + text);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("showing a message", ex);
+        }
+    }
+
+    private void ReportOnce(string what, Exception ex)
+    {
+        if (_reported.Add(what)) _log($"{what} failed (reported once): {ex}");
+    }
+
+    private sealed record Game(BattleLogicWorld World, ConfigManager Config, AgentManager Agents, LeadingRole Role, Config_Map Map);
+
+    /// <summary>The game's side of each place displaced furniture can go. Each answers false when it failed.</summary>
+    private sealed class Targets : IDisplaceTargets
+    {
+        /// <summary>Shopping bags 0 and 1, the game's two door boxes.</summary>
+        private const int ShoppingBagCount = 2;
+
+        /// <summary>The shopping bag furniture, as the game makes it when something is bought with the bag full.</summary>
+        private const int ShoppingBagFurnitureId = 1024;
+
+        private const int HoursPerDay = 24;
+
+        private readonly Game _game;
+        private readonly Vector3 _at;
+        private readonly Action<string> _log;
+        private readonly Action<string, Exception> _fail;
+
+        public Targets(Game game, Vector3 at, Action<string> log, Action<string, Exception> fail)
+        {
+            _game = game;
+            _at = at;
+            _log = log;
+            _fail = fail;
+        }
+
+        public bool HasBank => OptionalBank.IsInstalled(_log);
+
+        public bool ToBank(int furnitureConfigId, int dye) => OptionalBank.Deposit(furnitureConfigId, dye, _log);
+
+        /// <summary>A package on the free yard spot nearest the furniture, in its color, as the game packs furniture up.</summary>
+        public bool ToYard(int furnitureConfigId, int dye)
+        {
+            try
+            {
+                var build = AgentTools.GetAgentComponent<BuildComponent>(_game.Role);
+
+                if (build == null) return false;
+
+                build.ReconcilePackagePoints(Reason);
+
+                if (build.GetFreePackagePointCount() <= 0) return false;
+
+                var id = build.CreateBagFurniture(furnitureConfigId, _at, false, 0);
+
+                if (id == 0) return false;
+
+                if (dye != 0 && _game.Agents.GetAgent(id)?.TryCast<BagFurniture>() is { } bag) bag.DyeSlot = dye;
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _fail("putting a package in the yard", ex);
+
+                return false;
+            }
+        }
+
+        /// <summary>The first shopping bag that takes the item, made first when the game has not made it yet.</summary>
+        public bool ToShoppingBag(int packageItemId)
+        {
+            try
+            {
+                for (var box = 0; box < ShoppingBagCount; box++)
+                {
+                    if (_game.Agents.FindDoorBoxFurniture(box) == null && !CreateShoppingBag(box)) continue;
+                    if (!Add(VehicleConfig.GetBoxOwnerId(box), packageItemId)) continue;
+
+                    _game.Role.PushDoorBoxToRedux();
+
+                    return true;
+                }
+
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _fail("putting a package in a shopping bag", ex);
+
+                return false;
+            }
+        }
+
+        /// <summary>The backpack, when it has room and carry weight left: the game's own check refuses otherwise.</summary>
+        public bool ToBackpack(int packageItemId)
+        {
+            try
+            {
+                return Add(_game.Role.InstanceId, packageItemId);
+            }
+            catch (Exception ex)
+            {
+                _fail("putting a package in the backpack", ex);
+
+                return false;
+            }
+        }
+
+        /// <summary>On the floor at the point where the game unloads the shopping bags, inside the front door.</summary>
+        public bool ToFloor(int packageItemId)
+        {
+            try
+            {
+                var drops = _game.World._DropItemManager;
+
+                if (drops == null) return false;
+
+                var (hour, timeLeft) = Freshness(packageItemId);
+
+                return drops.DropItemAtPosition(DoorPoint(), packageItemId, 1, hour, timeLeft, _game.Agents.GetHomeMapId());
+            }
+            catch (Exception ex)
+            {
+                _fail("putting a package on the floor", ex);
+
+                return false;
+            }
+        }
+
+        private Vector3 DoorPoint()
+        {
+            var points = _game.Map._PackageNodeMap_k__BackingField;
+
+            if (points != null)
+            {
+                foreach (var point in points)
+                {
+                    if (VehicleConfig.IsDoorBoxUnloadPoint(point.Key)) return point.Value;
+                }
+            }
+
+            return AgentTools.GetAgentComponent<TransformComponent>(_game.Role)?.Position ?? _at;
+        }
+
+        private bool CreateShoppingBag(int box)
+        {
+            var build = AgentTools.GetAgentComponent<BuildComponent>(_game.Role);
+            var position = AgentTools.GetAgentComponent<TransformComponent>(_game.Role)?.Position ?? Vector3.zero;
+
+            return build != null && build.CreateBagFurniture(ShoppingBagFurnitureId, position, true, box) != 0;
+        }
+
+        /// <summary>Adds one item the way the game gives one back: fresh, from this hour.</summary>
+        private bool Add(long ownerId, int itemConfigId)
+        {
+            var items = _game.World._ItemManager;
+
+            if (items == null) return false;
+
+            var (hour, timeLeft) = Freshness(itemConfigId);
+
+            return items.TryAddItemToBag(ownerId, itemConfigId, 1, hour, timeLeft, 0, 1f, null, 0, null, null, 0, 0, false, false, false, false, 0);
+        }
+
+        private (int Hour, int TimeLeft) Freshness(int itemConfigId)
+        {
+            var life = _game.Config._Config_Item_Dict != null && _game.Config._Config_Item_Dict.TryGetValue(itemConfigId, out var item) && item != null ? item.Life : 0;
+
+            return (_game.World._GameTimeManager?.GetHour() ?? 0, life <= 0 ? -1 : HoursPerDay * life);
+        }
+    }
+}

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
@@ -12,10 +13,11 @@ namespace FloorPlan;
 
 [BepInPlugin(Guid, "Floor Plan", Version)]
 [BepInDependency(OptionalLive.ToolkitGuid, OptionalLive.ToolkitVersion)]
+[BepInDependency(OptionalBank.Guid, BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.1.0";
+    private const string Version = "0.2.0";
 
     public override void Load()
     {
@@ -34,11 +36,18 @@ public sealed class Plugin : BasePlugin
         var log = new FloorPlanLog(Log, Path.Combine(Paths.BepInExRootPath, "floor-plan.log"));
         var harmony = new Harmony(Guid);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
-        var session = new EditorSession(new GameHome(log.Write), new WebPage(log.Write), store, new Ghosts(log.Write), log.Write);
+        var game = new GameHome(log.Write);
+        var layouts = new Dictionary<string, FloorLayout>();
+
+        foreach (var home in Homes.All) layouts[home.Key] = store.Load(home);
+
+        var live = new LiveSpots(layouts, game.PlayerSelectId, log.Write);
+        var session = new EditorSession(game, new WebPage(log.Write), store, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
         PageMessages.Apply(harmony, log.Write);
         ClickCatcher.Apply(harmony, log.Write);
+        LoadHook.Apply(harmony, log.Write);
 
         OptionalLive.Watch(enabled, session.UseEnabled);
         OptionalLive.Watch(

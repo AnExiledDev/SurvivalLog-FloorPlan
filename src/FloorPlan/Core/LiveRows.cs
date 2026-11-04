@@ -1,0 +1,69 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace FloorPlan.Core;
+
+/// <summary>A spot's row in the game's MapSlot table, as far as Floor Plan reads or writes it.</summary>
+public sealed record SlotRow(int Id, string Name, int Type, int Map, int Room);
+
+/// <summary>What the game's spot table needs for the layouts: rows to add for new spots, and rows of its own to change.</summary>
+public sealed record RowPlan(IReadOnlyList<SlotRow> Added, IReadOnlyList<SlotRow> Changed);
+
+/// <summary>
+/// Turns the layouts of all three homes into rows of the game's MapSlot table. Every home's spots sit in that one
+/// table, so all layouts apply at once whichever home is loaded. A new spot's row id is fixed by its home and number,
+/// so it is the same every game start, well above the game's own ids (the highest is 305288).
+/// </summary>
+public static class LiveRows
+{
+    public const int FirstId = 9_000_000;
+
+    private const int PerHome = 1000;
+
+    /// <summary>
+    /// The rows for the layouts. A changed spot keeps its type unless it moves between sizes; a changed spot the game
+    /// no longer has, a new spot with a name or type Floor Plan did not give it, is left out.
+    /// </summary>
+    public static RowPlan Plan(IEnumerable<FloorLayout> layouts, Func<string, SlotRow?> original)
+    {
+        var added = new List<SlotRow>();
+        var changed = new List<SlotRow>();
+
+        foreach (var layout in layouts)
+        {
+            foreach (var spot in layout.Spots)
+            {
+                if (spot.IsNew)
+                {
+                    if (SlotTypes.IsEditable(spot.Type) && IdOf(layout.Home, spot.Name) is { } id) added.Add(new SlotRow(id, spot.Name, spot.Type, spot.Map, spot.Room));
+
+                    continue;
+                }
+
+                if (original(spot.Name) is not { } row || !SlotTypes.IsEditable(row.Type)) continue;
+
+                var type = SlotTypes.IsSize(row.Type) && SlotTypes.IsSize(spot.Type) ? spot.Type : row.Type;
+
+                changed.Add(row with { Type = type, Map = spot.Map, Room = spot.Room });
+            }
+        }
+
+        return new RowPlan(added, changed);
+    }
+
+    /// <summary>The row id of a new spot named FloorPlan_(home key)_(number), or null for any other name.</summary>
+    public static int? IdOf(Home home, string name)
+    {
+        var prefix = FloorLayout.NewNamePrefix + home.Key + "_";
+
+        if (!name.StartsWith(prefix, StringComparison.Ordinal)) return null;
+        if (!int.TryParse(name.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var number)) return null;
+        if (number < 1 || number >= PerHome) return null;
+
+        return FirstId + home.Id * PerHome + number;
+    }
+
+    /// <summary>Whether a spot name is one Floor Plan made.</summary>
+    public static bool IsOurs(string name) => name.StartsWith(FloorLayout.NewNamePrefix, StringComparison.Ordinal);
+}

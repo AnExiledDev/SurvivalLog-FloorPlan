@@ -105,7 +105,7 @@ public static class Texts
     public static readonly Phrase Undo = new("Undo", "撤销");
     public static readonly Phrase Deselect = new("Deselect", "取消选中");
     public static readonly Phrase Summary = new("{0} new, {1} changed. Saved to {2}", "新增 {0} 个，更改 {1} 个。已保存到 {2}");
-    public static readonly Phrase NotLive = new("Saved for later: new and changed spots start working in a later version of Floor Plan.", "已保存：新增和更改的家具槽位将在户型规划的后续版本中生效。");
+    public static readonly Phrase NotLive = new("Changes take effect in the game at once. Furniture moves with its spot; furniture that no longer fits its spot is taken out when you click Done.", "更改会立即在游戏中生效。家具随家具槽位移动；不再适合所在家具槽位的家具会在点「完成」时取出。");
 
     public static readonly string[] StepLabels = { "1 cm / 1 deg", "10 cm / 15 deg", "1 m / 90 deg" };
 

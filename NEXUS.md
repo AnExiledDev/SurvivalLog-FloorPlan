@@ -1,10 +1,10 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, and move or resize the game's own spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. This first version saves layouts; the spots start working in a later version.
+Summary: Add new furniture spots to your home, and move or resize the game's own spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work in the game at once, and furniture moves with its spot.
 
 Description (BBCode):
 Every home in Survival Log comes with a fixed set of furniture spots. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's own spots by the centimeter.
 
-[b]This first version is the editor.[/b] It saves your layout, but new and changed spots do not appear in the game yet. A later version makes them real spots you can build on.
+Changes work in the game at once: build on a new spot like any of the game's own, and furniture on a spot you move moves with it.
 
 [size=5]Main features[/size]
 [list]
@@ -17,6 +17,9 @@ Every home in Survival Log comes with a fixed set of furniture spots. Floor Plan
 [*][b]Size[/b]: change a small, medium or large spot to either of the other two sizes.[/*]
 [*][b]Delete, Reset and Undo[/b]: delete a spot you added, put one of the game's spots back where the game has it, or undo the last change.[/*]
 [*][b]Saved as you go[/b]: every change is saved at once to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
+[*][b]Live in the game[/b]: a new spot is a real spot you can build on, and a moved or resized spot works where and as you put it.[/*]
+[*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is put right when you load a game.[/*]
+[*][b]Furniture that no longer fits is taken out on Done[/b]: into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] when it is installed, else to the yard; with the yard full, into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
 [/list]
 
 Doors, windows and tower defense spots cannot be changed.
@@ -26,7 +29,6 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 
 [size=5]Known issues[/size]
 [list]
-[*]New and changed spots are saved but do not work in the game yet.[/*]
 [*]While you edit one of the game's own spots, its original box stays where the game has it. The editor's box shows the new place.[/*]
 [/list]
 
@@ -38,6 +40,7 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 [*]Survival Log 1.1.20151. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.12.0 or newer. Floor Plan does not load without it. It keeps the editor keys quiet while you type and applies settings changed on the Mod Manager's Mods screen without a restart.[/*]
+[*]Optional: [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.[/*]
 [/list]
 
 [size=5]Installation[/size]
@@ -50,7 +53,11 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 [/list]
 
 [size=5]Uninstall[/size]
-Delete [font=Courier New]FloorPlan.dll[/font] from the [font=Courier New]BepInEx\plugins[/font] folder. This version changes nothing in your save.
+[list=1]
+[*]In each home you changed, open the Layout screen, click [b]Edit spots[/b], delete every spot you added and [b]Reset[/b] every game spot you changed.[/*]
+[*]Click [b]Done[/b]. Furniture on deleted spots is taken out as above.[/*]
+[*]Save, quit, and delete [font=Courier New]FloorPlan.dll[/font] from [font=Courier New]BepInEx\plugins[/font].[/*]
+[/list]
 
 [size=5]Configuration[/size]
 Edit [font=Courier New]BepInEx\config\com.dev.survivallog.floorplan.cfg[/font] while the game is closed, or change it in game on the Mod Manager's Mods screen, where changes take effect at once (see [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan/blob/main/CONFIG.md]CONFIG.md[/url]; the cfg file explains each setting in English and Chinese).
@@ -67,7 +74,7 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan
 
 Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏的「布局」界面中加入家具槽位编辑器，可以把新的家具槽位放在你想要的位置，也可以按厘米精确移动游戏原有的家具槽位。
 
-[b]这是第一个版本，只有编辑器。[/b]它会保存你的布局，但新增和更改的家具槽位暂时不会出现在游戏中。后续版本会让它们成为可以摆放家具的真正槽位。
+更改会立即在游戏中生效：新增的槽位可以像游戏原有的槽位一样摆放家具，移动槽位时上面的家具也会跟着移动。
 
 [size=5]主要功能[/size]
 [list]
@@ -80,6 +87,9 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]尺寸[/b]：小、中、大槽位可以改成另外两种尺寸。[/*]
 [*][b]删除、恢复和撤销[/b]：删除你添加的槽位，把游戏原有的槽位恢复原样，或撤销上一步更改。[/*]
 [*][b]随改随存[/b]：每次更改都会立即保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]。[/*]
+[*][b]在游戏中生效[/b]：新增的槽位是真正可以摆放家具的槽位，移动或改尺寸的槽位按你设置的位置和尺寸生效。[/*]
+[*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会归位。[/*]
+[*][b]点「完成」时取出不再适合的家具[/b]：安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地；屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
 [/list]
 
 门、窗和塔防装置槽位无法更改。
@@ -89,7 +99,6 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 [size=5]已知问题[/size]
 [list]
-[*]新增和更改的家具槽位会被保存，但暂时不会在游戏中生效。[/*]
 [*]编辑游戏原有的槽位时，它原来的方框仍留在原处，编辑器的方框显示新位置。[/*]
 [/list]
 
@@ -98,6 +107,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*]Survival Log 1.1.20151。游戏更新后，在模组更新之前可能无法使用。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.12.0 或更新版本。没有它户型规划不会加载。它让编辑器按键在输入文字时不响应，并让在 Mod Manager「模组」界面修改的设置无需重启即可生效。[/*]
+[*]可选：[url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 或更新版本，让不再适合所在槽位的家具存入包裹仓库，而不是放到屋外空地。[/*]
 [/list]
 
 [size=5]安装[/size]
@@ -110,7 +120,11 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [/list]
 
 [size=5]卸载[/size]
-从 [font=Courier New]BepInEx\plugins[/font] 文件夹中删除 [font=Courier New]FloorPlan.dll[/font]。此版本不会改动你的存档。
+[list=1]
+[*]在每个改过的家中打开「布局」界面，点「编辑家具槽位」，删除所有你添加的槽位，并把改过的游戏槽位「恢复」。[/*]
+[*]点「完成」，已删除槽位上的家具会按上面的方式取出。[/*]
+[*]存档并退出，然后从 [font=Courier New]BepInEx\plugins[/font] 删除 [font=Courier New]FloorPlan.dll[/font]。[/*]
+[/list]
 
 [size=5]配置[/size]
 可以在游戏内 Mod Manager 的「模组」界面修改（立即生效），也可以在游戏关闭时编辑 [font=Courier New]BepInEx\config\com.dev.survivallog.floorplan.cfg[/font]。配置文件中每项设置都有中文说明，完整说明见 [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan/blob/main/CONFIG.md]CONFIG.md[/url]（英文）。

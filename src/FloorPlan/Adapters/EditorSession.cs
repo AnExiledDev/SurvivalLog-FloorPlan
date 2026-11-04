@@ -28,7 +28,9 @@ internal sealed class EditorSession
     private readonly LayoutStore _store;
     private readonly Ghosts _ghosts;
     private readonly Action<string> _log;
-    private readonly Dictionary<string, FloorLayout> _layouts = new();
+    private readonly Dictionary<string, FloorLayout> _layouts;
+    private readonly LiveSpots _live;
+    private readonly FurnitureFixer _fixer;
     private readonly HashSet<int> _seenViewFloors = new();
 
     private bool _isEnabled = true;
@@ -42,9 +44,13 @@ internal sealed class EditorSession
     private bool _areBoxesDirty;
     private bool _wasChinese;
     private float _nextLanguageCheck;
+    private bool _isFixPending;
 
-    public EditorSession(GameHome game, WebPage page, LayoutStore store, Ghosts ghosts, Action<string> log)
+    public EditorSession(GameHome game, WebPage page, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, Action<string> log)
     {
+        _layouts = layouts;
+        _live = live;
+        _fixer = fixer;
         _game = game;
         _page = page;
         _store = store;
@@ -64,6 +70,8 @@ internal sealed class EditorSession
     public void Update()
     {
         while (PageMessages.TryTake(out var command)) Handle(command);
+
+        KeepLive();
 
         var isInLayout = _isEnabled && _game.IsInLayout();
 
@@ -170,7 +178,7 @@ internal sealed class EditorSession
     {
         if (_home is not { } home) return;
 
-        var spots = _game.ReadSpots();
+        var spots = _game.ReadSpots(_live);
 
         if (spots == null)
         {
@@ -198,6 +206,30 @@ internal sealed class EditorSession
         ClickCatcher.Clear();
         _ghosts.Clear();
         _isViewDirty = true;
+
+        // Done: the spots are as saved, so what no longer fits its spot is sent away now.
+        _live.Apply();
+        _fixer.Fix(true);
+    }
+
+    /// <summary>
+    /// Keeps the spots in the game, and after a game is loaded puts its furniture right once the home's spots are in
+    /// place: a home saved with spots that have changed since loads its furniture where the spots were.
+    /// </summary>
+    private void KeepLive()
+    {
+        if (LoadHook.TryTake())
+        {
+            _live.Loaded();
+            _isFixPending = true;
+        }
+
+        _live.Tick();
+
+        if (!_isFixPending || !_live.IsHomeReady) return;
+
+        _isFixPending = false;
+        _fixer.Fix(true);
     }
 
     private void Click(WorldClick click)
@@ -239,7 +271,16 @@ internal sealed class EditorSession
 
         if (!outcome.IsChanged || _editor == null) return;
 
-        if (!_store.Save(_editor.Layout)) _note = Texts.Keys.NotSaved;
+        if (!_store.Save(_editor.Layout))
+        {
+            _note = Texts.Keys.NotSaved;
+
+            return;
+        }
+
+        // The game takes the change at once; furniture moves with its spot, and is only sent away on Done.
+        _live.Apply();
+        _fixer.Fix(false);
     }
 
     /// <summary>The floor in view decides which boxes show. Its values are logged once each, so a floor the mod reads wrong shows in the log.</summary>
