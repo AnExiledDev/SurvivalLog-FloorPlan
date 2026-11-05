@@ -205,13 +205,18 @@ public class FreeWallsTests
     }
 
     [Fact]
-    public void The_squares_shown_line_up_on_each_side_of_a_wall()
+    public void The_squares_shown_sit_on_one_grid_lined_up_on_the_wall_nearest_the_mouse()
     {
+        // The wall is 0.2 m thick, so the squares past it can't line up on both of its faces: they keep the near one's
+        // grid, and the square the wall runs through is red, rather than a second grid overlapping the first.
         var shape = new FakeShape { Floor = new FloorRect(0, 0, 5, 4), Things = { Wall } };
         var cells = FreePlacement.Cells(Context(shape, spot: Spot(0.3, 0.5)), Floors.Ground, 1.4, 0, 1.5);
 
+        Assert.All(cells, c => Assert.Equal(0.5, Math.Abs(c.Pose.X - Math.Floor(c.Pose.X)), 6));
+        Assert.All(cells, c => Assert.Equal(0.5, Math.Abs(c.Pose.Z - Math.Floor(c.Pose.Z)), 6));
         Assert.Contains(cells, c => c.IsOk && Math.Abs(c.Pose.X - 1.5) < 1e-6);
-        Assert.Contains(cells, c => c.IsOk && Math.Abs(c.Pose.X - 2.7) < 1e-6);
+        Assert.Contains(cells, c => c.IsOk && Math.Abs(c.Pose.X - 3.5) < 1e-6);
+        Assert.Contains(cells, c => c.Problem == FreeProblem.Wall && Math.Abs(c.Pose.X - 2.5) < 1e-6);
         Assert.DoesNotContain(cells, c => c.IsOk && c.Area.Overlaps(Wall.Area, 0.01));
     }
 

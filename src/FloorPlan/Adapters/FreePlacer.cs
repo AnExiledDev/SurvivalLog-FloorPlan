@@ -443,19 +443,23 @@ internal sealed class FreePlacer
 
         // The home's own walls and floor don't change while a piece waits: read once per piece.
         _shape ??= new HomeShape(spots, _log);
-        var openCache = new Dictionary<string, bool>();
+        var openCache = new Dictionary<(long, long, long), bool>();
         var roomCache = new Dictionary<int, bool>();
         var configId = waiting.ConfigId;
 
-        bool IsOpen(string name)
+        // By where the point is, as the game checks a spot of ours: a spot of the game's own may wait on an unlock of
+        // its own (an extra spot bought later) while the floor around it is open.
+        bool IsOpenAt(double x, double y, double z)
         {
-            if (openCache.TryGetValue(name, out var known)) return known;
+            var key = ((long)Math.Round(x * 100), (long)Math.Round(y * 100), (long)Math.Round(z * 100));
+
+            if (openCache.TryGetValue(key, out var known)) return known;
 
             bool isOpen;
 
             try
             {
-                isOpen = AreaUnlockConstants.IsSlotUnlocked(name);
+                isOpen = AreaUnlockConstants.IsPositionAreaUnlocked(new Vector3((float)x, (float)y, (float)z));
             }
             catch (Exception ex)
             {
@@ -463,7 +467,7 @@ internal sealed class FreePlacer
                 isOpen = true;
             }
 
-            return openCache[name] = isOpen;
+            return openCache[key] = isOpen;
         }
 
         bool IsRoomAllowed(int room)
@@ -497,7 +501,7 @@ internal sealed class FreePlacer
             walk?.AgentRadius ?? FreeCheck.DefaultAgentRadius,
             _minGap,
             IsRoomAllowed,
-            IsOpen,
+            IsOpenAt,
             _shape,
             _settings.Nudge);
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- The grid shown around the mouse is one straight grid again, with no squares overlapping or out of line.
+- Open floor no longer shows red just because one of the game's own spots nearby is still locked. Only floor in a part of the home that is not open yet is refused.
+
 ## 0.4.0
 
 - The free placement grid now lines up with the nearest wall or railing, so pieces sit square to the room's walls. A piece that comes close to a wall goes flush against it.

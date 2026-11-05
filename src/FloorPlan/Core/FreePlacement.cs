@@ -34,7 +34,7 @@ public readonly record struct ClickHits(int? BoxType, bool IsBoxBlocked, double?
 /// <param name="FootprintOf">Each spot type's box around its spot's point.</param>
 /// <param name="StandOf">Where a character stands to use a piece of that type at that pose, or null when not known.</param>
 /// <param name="IsRoomAllowed">Whether the waiting piece may go in that room, as the game's furniture rooms say; null lets it go anywhere.</param>
-/// <param name="IsOpen">Whether the game's spot of that name is in a part of the home that is open; null takes every part as open.</param>
+/// <param name="IsOpenAt">Whether that point (x, y, z) is in a part of the home that is open, as the game's unlock areas say; null takes every part as open.</param>
 /// <param name="Shape">The home's own walls, props and floor, as its physics has them; null when they can't be read.</param>
 /// <param name="Nudge">Whether a piece that does not fit where the mouse is moves one square over when it fits there.</param>
 public sealed record FreeContext(
@@ -50,7 +50,7 @@ public sealed record FreeContext(
     double AgentRadius,
     double MinGap,
     Func<int, bool>? IsRoomAllowed = null,
-    Func<string, bool>? IsOpen = null,
+    Func<double, double, double, bool>? IsOpenAt = null,
     IHomeShape? Shape = null,
     bool Nudge = true);
 
@@ -142,8 +142,9 @@ public static class FreePlacement
     }
 
     /// <summary>
-    /// The squares of the grid around (x, y, z) on that floor, each lined up on the wall faces nearest it, with whether a
-    /// piece may cover it: what the player sees of the grid. Squares outside the home are left out.
+    /// The squares of the grid around (x, y, z) on that floor, with whether a piece may cover each: what the player sees
+    /// of the grid. All of them sit on the one grid lined up on the walls nearest (x, y, z), so the rows stay straight and
+    /// never overlap. Squares outside the home are left out.
     /// </summary>
     public static List<FreeCell> Cells(FreeContext context, int map, double x, double y, double z)
     {
@@ -160,18 +161,13 @@ public static class FreePlacement
         var middleU = here.OffsetU + (Math.Floor((cu - here.OffsetU) / step) + 0.5) * step;
         var middleV = here.OffsetV + (Math.Floor((cv - here.OffsetV) / step) + 0.5) * step;
         var rings = Math.Min(MaxCellRings, (int)Math.Floor(CellReach / step + 1e-9));
-        var seen = new HashSet<(long, long)>();
 
         for (var i = -rings; i <= rings; i++)
         {
             for (var j = -rings; j <= rings; j++)
             {
                 var (px, pz) = here.ToWorld(middleU + i * step, middleV + j * step);
-                var faces = walls?.FacesAt(px, pz) ?? default;
-                var pose = FreeGrid.Snap(FreeWalls.Align(frame, faces, px, pz), square, 0, px, floorY, pz, faces);
-
-                if (!seen.Add(((long)Math.Round(pose.X * 100), (long)Math.Round(pose.Z * 100)))) continue;
-
+                var pose = FreeGrid.Snap(here, square, 0, px, floorY, pz);
                 var verdict = Judge(context, map, 0, new FreePiece(context.Self, pose, square, null), false);
 
                 if (verdict.Problem != FreeProblem.Outside) cells.Add(new FreeCell(pose, half, verdict.Problem, verdict.With));
@@ -231,9 +227,11 @@ public static class FreePlacement
             verdict = verdict with { Problem = blocker.Problem, With = blocker.Name };
         }
 
-        if (context.IsOpen is { } isOpen && FreeCheck.NearestSpot(cx, floorY, cz, context.Spots, map, room) is { } nearest && !isOpen(nearest.Name))
+        // The game checks the spot made for the piece by where it is, not by the spots near it: a spot of the game's own
+        // that waits on an unlock of its own says nothing about the open floor around it.
+        if (context.IsOpenAt is { } isOpenAt && !isOpenAt(piece.Pose.X, floorY, piece.Pose.Z))
         {
-            verdict = verdict with { Problem = FreeProblem.Locked, With = nearest.Name };
+            verdict = verdict with { Problem = FreeProblem.Locked, With = null };
         }
         else if (isRoomChecked && context.IsRoomAllowed is { } isAllowed && room > 0 && !isAllowed(room))
         {

@@ -139,7 +139,7 @@ public static class FloorDump
 
             if (context.StandOf(spot.Type, spot.Pose) is { } stand) Numbers(json, "s", stand.X, stand.Y, stand.Z);
 
-            if (context.IsOpen != null) json.WriteBoolean("open", context.IsOpen(spot.Name));
+            if (context.IsOpenAt != null) json.WriteBoolean("open", context.IsOpenAt(spot.Pose.X, spot.Pose.Y, spot.Pose.Z));
 
             json.WriteEndObject();
         }

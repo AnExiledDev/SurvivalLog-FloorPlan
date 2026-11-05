@@ -482,17 +482,19 @@ public class FreeAimTests
         new("shut-room", SlotTypes.Small, Floors.Ground, 4, new Pose(9, 0, 1, 0, 0, 0)),
     };
 
-    private static FreeContext Rooms(Func<int, bool>? isAllowed, Func<string, bool>? isOpen) =>
-        new("student", SlotTypes.Small, null, TwoRooms, FreeScene.Empty, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5, isAllowed, isOpen);
+    private static FreeContext Rooms(Func<int, bool>? isAllowed, Func<double, double, double, bool>? isOpenAt) =>
+        new("student", SlotTypes.Small, null, TwoRooms, FreeScene.Empty, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5, isAllowed, isOpenAt);
 
     [Fact]
-    public void Floor_in_a_part_of_the_home_not_open_yet_is_refused_as_the_game_refuses_its_spots_there()
+    public void Floor_in_a_part_of_the_home_not_open_yet_is_refused_by_where_it_is_not_by_the_spot_nearest_it()
     {
-        var context = Rooms(null, name => name != "shut-room");
+        // Only the floor past x 7 is shut. The point at 6.2 is nearest the spot in the shut part and is still open floor,
+        // the way the game's own spots each wait on an unlock of their own while the floor around them is open.
+        var context = Rooms(null, (x, _, _) => x < 7);
         var shut = FreePlacement.Aim(context, Floors.Ground, 8.2, 0, 1.1, 0).Verdict;
 
         Assert.Equal(FreeProblem.Locked, shut.Problem);
-        Assert.Equal("shut-room", shut.With);
+        Assert.True(FreePlacement.Aim(context, Floors.Ground, 6.2, 0, 1.1, 0).Verdict.IsOk);
         Assert.True(FreePlacement.Aim(context, Floors.Ground, 2.2, 0, 1.1, 0).Verdict.IsOk);
         Assert.NotEqual("", Texts.FreeProblemText(FreeProblem.Locked, false));
     }
@@ -513,7 +515,7 @@ public class FreeAimTests
         var spots = new[] { new GameSpot("shut-room", SlotTypes.Small, Floors.Ground, 4, new Pose(1, 0, 1, 0, 0, 0)) };
         // The piece snaps to the square from 0.5 to 1.5 each way; the table is 0.3 m beside it.
         var scene = new FreeScene(new[] { new FreeObstacle("table", ObstacleKind.Furniture, 0, FloorQuad.Square(2.3, 1, 0.5, 0)) }, Array.Empty<StandPoint>());
-        var context = new FreeContext("student", SlotTypes.Small, null, spots, scene, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5, _ => false, _ => false);
+        var context = new FreeContext("student", SlotTypes.Small, null, spots, scene, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5, _ => false, (_, _, _) => false);
         var verdict = FreePlacement.Aim(context, Floors.Ground, 1.2, 0, 0.8, 0).Verdict;
 
         Assert.Equal(FreeProblem.Locked, verdict.Problem);

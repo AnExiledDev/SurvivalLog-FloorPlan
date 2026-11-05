@@ -371,33 +371,6 @@ public static class FreeCheck
     }
 
     /// <summary>
-    /// The nearest of the game's own spots of that floor at about that height, in that room when room is above 0, or
-    /// null. Its row says whether that part of the home is open and which furniture the room takes.
-    /// </summary>
-    public static GameSpot? NearestSpot(double x, double y, double z, IReadOnlyList<GameSpot> spots, int map, int room)
-    {
-        GameSpot? nearest = null;
-        var best = double.MaxValue;
-
-        foreach (var spot in spots)
-        {
-            if (spot.Map != map || (room > 0 && spot.Room != room) || Math.Abs(spot.Pose.Y - y) > SameFloor) continue;
-
-            var dx = spot.Pose.X - x;
-            var dz = spot.Pose.Z - z;
-            var distance = dx * dx + dz * dz;
-
-            if (distance < best || (distance == best && nearest != null && string.CompareOrdinal(spot.Name, nearest.Name) < 0))
-            {
-                nearest = spot;
-                best = distance;
-            }
-        }
-
-        return nearest;
-    }
-
-    /// <summary>
     /// The floor kept clear at a door: its box reached out clearance meters both ways across the doorway (along its
     /// shorter side), so nothing is put right in front of or behind it.
     /// </summary>
