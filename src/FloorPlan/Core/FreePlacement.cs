@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace FloorPlan.Core;
 
@@ -34,6 +35,8 @@ public readonly record struct ClickHits(int? BoxType, bool IsBoxBlocked, double?
 /// <param name="StandOf">Where a character stands to use a piece of that type at that pose, or null when not known.</param>
 /// <param name="IsRoomAllowed">Whether the waiting piece may go in that room, as the game's furniture rooms say; null lets it go anywhere.</param>
 /// <param name="IsOpen">Whether the game's spot of that name is in a part of the home that is open; null takes every part as open.</param>
+/// <param name="Shape">The home's own walls, props and floor, as its physics has them; null when they can't be read.</param>
+/// <param name="Nudge">Whether a piece that does not fit where the mouse is moves one square over when it fits there.</param>
 public sealed record FreeContext(
     string HomeKey,
     int Type,
@@ -47,10 +50,20 @@ public sealed record FreeContext(
     double AgentRadius,
     double MinGap,
     Func<int, bool>? IsRoomAllowed = null,
-    Func<string, bool>? IsOpen = null);
+    Func<string, bool>? IsOpen = null,
+    IHomeShape? Shape = null,
+    bool Nudge = true);
 
 /// <summary>Where a piece would go for a click, and whether it fits there.</summary>
 public sealed record FreeAim(FreeSpot Spot, FreePiece Piece, FreeVerdict Verdict, FreeGridFrame Grid);
+
+/// <summary>One square of the grid drawn around the mouse: its point (its middle, turned with the grid), half its width, and whether a piece may cover it.</summary>
+public sealed record FreeCell(Pose Pose, double Half, FreeProblem Problem, string? With)
+{
+    public bool IsOk => Problem == FreeProblem.None;
+
+    public FloorQuad Area => FloorQuad.Square(Pose.X, Pose.Z, Half, Pose.Ry);
+}
 
 /// <summary>
 /// Free placement on the Layout screen: with a package or a move waiting, a click on the floor puts the piece there,
@@ -77,36 +90,157 @@ public static class FreePlacement
         return ClickRoute.Free;
     }
 
+    /// <summary>How far around the mouse the grid's squares are drawn, and at most this many squares out each way.</summary>
+    public const double CellReach = 4.0;
+
+    public const int MaxCellRings = 7;
+
     /// <summary>
     /// Where a piece goes for a click at (x, y, z) on that floor, turned that many quarter turns on the room's grid,
-    /// and whether it fits. The game reads whether a spot is open and which furniture its room takes off the spot's own
-    /// row, and a free spot's row has neither, so both are checked here against the game's spot nearest the piece.
+    /// and whether it fits. The grid lines up on the wall faces nearest the click, and a piece near a wall goes flush
+    /// with it. When it does not fit there it moves one square over, to the nearest place it fits that still covers
+    /// the floor near the click. The game reads whether a spot is open and which furniture its room takes off the
+    /// spot's own row, and a free spot's row has neither, so both are checked here against the game's spot nearest the
+    /// piece.
     /// </summary>
     public static FreeAim Aim(FreeContext context, int map, double x, double y, double z, int turn)
     {
         var room = FreeCheck.RoomAt(x, y, z, context.Spots, map, context.Walk);
         var floorY = FreeGrid.FloorY(x, y, z, context.Spots, map);
-        var grid = FreeGrid.Frame(context.Spots, map, room, context.Step, type => context.FootprintOf(type));
+        var frame = FreeGrid.Frame(context.Spots, map, room, context.Step, type => context.FootprintOf(type));
+        var faces = WallsOf(context, map, floorY, frame.Theta)?.FacesAt(x, z) ?? default;
+        var grid = FreeWalls.Align(frame, faces, x, z);
         var box = context.FootprintOf(context.Type);
-        var pose = FreeGrid.Snap(grid, box, turn, x, floorY, z);
+        var first = AimAt(context, map, room, grid, box, FreeGrid.Snap(grid, box, turn, x, floorY, z, faces));
+
+        if (first.Verdict.IsOk || !context.Nudge || first.Verdict.Problem is FreeProblem.Locked or FreeProblem.Room) return first;
+
+        var (cu, cv) = grid.ToGrid(x, z);
+        var tried = new HashSet<Pose> { first.Spot.Pose };
+        var near = new List<(double Distance, Pose Pose)>();
+
+        foreach (var (du, dv) in Neighbors)
+        {
+            var (sx, sz) = grid.ToWorld(cu + du * grid.Step, cv + dv * grid.Step);
+            var pose = FreeGrid.Snap(grid, box, turn, sx, floorY, sz, faces);
+
+            if (!tried.Add(pose) || !FloorQuad.Of(box, pose).Contains(x, z, -(grid.Step / 2 - 1e-6))) continue;
+
+            var (px, pz) = Footprint.ToWorld(pose, (box.MinX + box.MaxX) / 2, (box.MinZ + box.MaxZ) / 2);
+
+            near.Add(((px - x) * (px - x) + (pz - z) * (pz - z), pose));
+        }
+
+        foreach (var (_, pose) in near.OrderBy(n => n.Distance))
+        {
+            var aim = AimAt(context, map, room, grid, box, pose);
+
+            if (aim.Verdict.IsOk) return aim;
+        }
+
+        return first;
+    }
+
+    /// <summary>
+    /// The squares of the grid around (x, y, z) on that floor, each lined up on the wall faces nearest it, with whether a
+    /// piece may cover it: what the player sees of the grid. Squares outside the home are left out.
+    /// </summary>
+    public static List<FreeCell> Cells(FreeContext context, int map, double x, double y, double z)
+    {
+        var cells = new List<FreeCell>();
+        var room = FreeCheck.RoomAt(x, y, z, context.Spots, map, context.Walk);
+        var floorY = FreeGrid.FloorY(x, y, z, context.Spots, map);
+        var frame = FreeGrid.Frame(context.Spots, map, room, context.Step, type => context.FootprintOf(type));
+        var walls = WallsOf(context, map, floorY, frame.Theta);
+        var step = frame.Step;
+        var half = step / 2;
+        var square = new Footprint(-half, -half, half, half);
+        var here = FreeWalls.Align(frame, walls?.FacesAt(x, z) ?? default, x, z);
+        var (cu, cv) = here.ToGrid(x, z);
+        var middleU = here.OffsetU + (Math.Floor((cu - here.OffsetU) / step) + 0.5) * step;
+        var middleV = here.OffsetV + (Math.Floor((cv - here.OffsetV) / step) + 0.5) * step;
+        var rings = Math.Min(MaxCellRings, (int)Math.Floor(CellReach / step + 1e-9));
+        var seen = new HashSet<(long, long)>();
+
+        for (var i = -rings; i <= rings; i++)
+        {
+            for (var j = -rings; j <= rings; j++)
+            {
+                var (px, pz) = here.ToWorld(middleU + i * step, middleV + j * step);
+                var faces = walls?.FacesAt(px, pz) ?? default;
+                var pose = FreeGrid.Snap(FreeWalls.Align(frame, faces, px, pz), square, 0, px, floorY, pz, faces);
+
+                if (!seen.Add(((long)Math.Round(pose.X * 100), (long)Math.Round(pose.Z * 100)))) continue;
+
+                var verdict = Judge(context, map, 0, new FreePiece(context.Self, pose, square, null), false);
+
+                if (verdict.Problem != FreeProblem.Outside) cells.Add(new FreeCell(pose, half, verdict.Problem, verdict.With));
+            }
+        }
+
+        return cells;
+    }
+
+    /// <summary>The eight squares around one, the four beside it first.</summary>
+    private static readonly (int U, int V)[] Neighbors = { (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1) };
+
+    /// <summary>The walls last looked at: the mouse stays on one floor and one grid turn for a while.</summary>
+    [ThreadStatic]
+    private static (IHomeShape Shape, int Map, long FloorCm, int Theta, FreeWallSet Walls)? _lastWalls;
+
+    private static FreeWallSet? WallsOf(FreeContext context, int map, double floorY, int theta)
+    {
+        if (context.Shape is not { } shape) return null;
+
+        var floorCm = (long)Math.Round(floorY * 100);
+
+        if (_lastWalls is { } last && ReferenceEquals(last.Shape, shape) && last.Map == map && last.FloorCm == floorCm && last.Theta == theta) return last.Walls;
+
+        var walls = new FreeWallSet(shape.Boxes(map, floorY), floorY, theta);
+
+        _lastWalls = (shape, map, floorCm, theta, walls);
+
+        return walls;
+    }
+
+    private static FreeAim AimAt(FreeContext context, int map, int room, FreeGridFrame grid, Footprint box, Pose pose)
+    {
         var piece = new FreePiece(context.Self, pose, box, context.StandOf(context.Type, pose));
         var spot = new FreeSpot(context.HomeKey, context.Type, map, room, pose);
-        var (cx, cz) = Footprint.ToWorld(pose, (box.MinX + box.MaxX) / 2, (box.MinZ + box.MaxZ) / 2);
 
-        if (!FreeCheck.IsNearHome(cx, floorY, cz, context.Spots, map)) return new FreeAim(spot, piece, new FreeVerdict(FreeProblem.Outside, null, piece.Area, Array.Empty<NarrowGap>()), grid);
+        return new FreeAim(spot, piece, Judge(context, map, room, piece, true), grid);
+    }
+
+    /// <summary>
+    /// Every check on a piece in turn: inside the home, clear of furniture and what is kept clear, clear of the home's
+    /// own walls and props, in a part of the home that is open and (when isRoomChecked) in a room it may go in.
+    /// </summary>
+    private static FreeVerdict Judge(FreeContext context, int map, int room, FreePiece piece, bool isRoomChecked)
+    {
+        var box = piece.Box;
+        var floorY = piece.Pose.Y;
+        var (cx, cz) = Footprint.ToWorld(piece.Pose, (box.MinX + box.MaxX) / 2, (box.MinZ + box.MaxZ) / 2);
+        var isInside = (context.Shape is { } shape ? FreeCheck.IsOnHomeFloor(piece, shape, map) : null) ?? FreeCheck.IsNearHome(cx, floorY, cz, context.Spots, map);
+
+        if (!isInside) return new FreeVerdict(FreeProblem.Outside, null, piece.Area, Array.Empty<NarrowGap>());
 
         var verdict = FreeCheck.Check(piece, context.Scene, context.Walk, context.AgentRadius, context.MinGap);
+
+        if (verdict.IsOk && context.Shape is { } home && FreeCheck.Blocker(piece, home) is { } blocker)
+        {
+            verdict = verdict with { Problem = blocker.Problem, With = blocker.Name };
+        }
 
         if (context.IsOpen is { } isOpen && FreeCheck.NearestSpot(cx, floorY, cz, context.Spots, map, room) is { } nearest && !isOpen(nearest.Name))
         {
             verdict = verdict with { Problem = FreeProblem.Locked, With = nearest.Name };
         }
-        else if (context.IsRoomAllowed is { } isAllowed && room > 0 && !isAllowed(room))
+        else if (isRoomChecked && context.IsRoomAllowed is { } isAllowed && room > 0 && !isAllowed(room))
         {
             verdict = verdict with { Problem = FreeProblem.Room, With = null };
         }
 
-        return new FreeAim(spot, piece, verdict, grid);
+        return verdict;
     }
 
     /// <summary>The turn of the grid of the room clicked, for the quarter turn a new piece starts at.</summary>

@@ -164,6 +164,9 @@ public enum FreeProblem
 
     /// <summary>The piece is one the game keeps out of the room clicked.</summary>
     Room,
+
+    /// <summary>Something of the home's own stands there: a prop of the scene, a railing, a cabinet built in.</summary>
+    Blocked,
 }
 
 /// <summary>Whether a piece can go there, what is in the way (a spot name) when not, and the floor too narrow to walk around it.</summary>
@@ -211,10 +214,69 @@ public static class FreeCheck
     public const int RoomCandidates = 8;
 
     /// <summary>
-    /// A piece is inside the home when its middle is within this many meters of one of the game's own floor spots of
-    /// that floor. The game's rooms are lined with spots and the yard has none, so this keeps pieces out of the yard.
+    /// When the home's own floor can't be told, a piece is inside the home when its middle is within this many meters of
+    /// one of the game's own floor spots of that floor. The game's rooms are lined with spots and the yard has none.
     /// </summary>
     public const double HomeReach = 4.0;
+
+    /// <summary>
+    /// What of the home's own a piece may reach into before it counts as in the way: the game's own spots reach a few
+    /// centimeters into walls and railings.
+    /// </summary>
+    public const double BlockerInset = 0.08;
+
+    /// <summary>The home's floor is tried this far in from the box's corners, so a box flush with the floor's edge is on it.</summary>
+    public const double HomeFloorInset = 0.1;
+
+    /// <summary>
+    /// What of the home's own is in the way of the piece, or null: a wall (counted as one by FreeWalls) or anything
+    /// else the home has standing there.
+    /// </summary>
+    public static (FreeProblem Problem, string Name)? Blocker(FreePiece piece, IHomeShape shape)
+    {
+        if (shape.BlockerAt(FloorQuad.Of(Inset(piece.Box, BlockerInset), piece.Pose), piece.Pose.Y) is not { } box) return null;
+
+        return (FreeWalls.IsWall(box, piece.Pose.Y) ? FreeProblem.Wall : FreeProblem.Blocked, box.Name);
+    }
+
+    /// <summary>
+    /// Whether the piece stands on the home's own floor: its middle and its corners, a little in, all over it. Null when
+    /// the home's floor on that floor can't be told.
+    /// </summary>
+    public static bool? IsOnHomeFloor(FreePiece piece, IHomeShape shape, int map)
+    {
+        var box = Inset(piece.Box, HomeFloorInset);
+        var points = new[]
+        {
+            ((box.MinX + box.MaxX) / 2, (box.MinZ + box.MaxZ) / 2),
+            (box.MinX, box.MinZ),
+            (box.MaxX, box.MinZ),
+            (box.MaxX, box.MaxZ),
+            (box.MinX, box.MaxZ),
+        };
+
+        foreach (var (px, pz) in points)
+        {
+            var (x, z) = Footprint.ToWorld(piece.Pose, px, pz);
+
+            switch (shape.IsHomeFloor(map, x, z, piece.Pose.Y))
+            {
+                case null: return null;
+                case false: return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>The box by meters in from every side, or its middle line where it is narrower than that.</summary>
+    public static Footprint Inset(Footprint box, double by)
+    {
+        var (minX, maxX) = box.MaxX - box.MinX > 2 * by ? (box.MinX + by, box.MaxX - by) : ((box.MinX + box.MaxX) / 2, (box.MinX + box.MaxX) / 2);
+        var (minZ, maxZ) = box.MaxZ - box.MinZ > 2 * by ? (box.MinZ + by, box.MaxZ - by) : ((box.MinZ + box.MaxZ) / 2, (box.MinZ + box.MaxZ) / 2);
+
+        return new Footprint(minX, minZ, maxX, maxZ);
+    }
 
     public static FreeVerdict Check(FreePiece piece, FreeScene scene, IWalkMesh? walk, double agentRadius, double minGap)
     {

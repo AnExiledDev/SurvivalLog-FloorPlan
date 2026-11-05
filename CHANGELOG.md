@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- The free placement grid now lines up with the nearest wall or railing, so pieces sit square to the room's walls. A piece that comes close to a wall goes flush against it.
+- The whole grid around the mouse shows while you place a piece, and every square a piece can't go on shows red.
+- The home's own walls, railings and built-in props now block a square, as well as furniture. Set `ShowBlockerNames` to see on the panel what is in the way.
+- Outside now means off the home's own floor, so the floor at the edges of a room counts as inside.
+- A piece that doesn't fit under the mouse moves one square over to where it fits, as long as it still covers the spot under the mouse. Turn that off with `Nudge`.
+- New settings: `Nudge` and `ShowBlockerNames` under `[FreePlacement]`.
+
 ## 0.3.0
 
 - Place packages and move furniture anywhere on open floor. While you place a package or move a piece that stands on the floor, click any open floor on the Layout screen and it goes there, lined up with the room's grid. One grid square is the size of a small spot.

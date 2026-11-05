@@ -17,7 +17,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.3.0";
+    private const string Version = "0.4.0";
 
     public override void Load()
     {
@@ -54,6 +54,12 @@ public sealed class Plugin : BasePlugin
                 "How far in front of and behind a door, in meters, free placement keeps the floor clear, so doors stay usable.\n" +
                 "自由摆放时在门的前后各保留多少米的空地，以免挡住门。",
                 new AcceptableValueRange<double>(0.0, 2.0)));
+        var nudge = Config.Bind("FreePlacement", "Nudge", true,
+            "When a piece doesn't fit where the mouse is but fits one grid square over, it goes there instead, as long as it still covers the floor under the mouse. Set to false to place only exactly where the mouse is.\n" +
+            "家具放不下鼠标所在位置、但挪一格就能放下时，会自动挪过去，只要仍盖住鼠标下的地面。设为 false 则只放在鼠标所在的位置。");
+        var showBlockers = Config.Bind("FreePlacement", "ShowBlockerNames", false,
+            "While placing freely, the panel names what is in the way when a piece doesn't fit, as the game calls it. Useful when something you can't see blocks a square.\n" +
+            "自由摆放时，家具放不下的话，面板会显示挡住它的东西在游戏里的名字。看不见的东西挡住格子时很有用。");
         var log = new FloorPlanLog(Log, Path.Combine(Paths.BepInExRootPath, "floor-plan.log"));
         var harmony = new Harmony(Guid);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
@@ -79,7 +85,9 @@ public sealed class Plugin : BasePlugin
             () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value)),
             left, right, away, near, up, down, turnLeft, turnRight, undo);
         OptionalLive.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
-        OptionalLive.Watch(() => placer.UseSettings(new FreeSettings(freeEnabled.Value, gridStep.Value, doorClearance.Value)), freeEnabled, gridStep, doorClearance);
+        OptionalLive.Watch(
+            () => placer.UseSettings(new FreeSettings(freeEnabled.Value, gridStep.Value, doorClearance.Value, nudge.Value, showBlockers.Value)),
+            freeEnabled, gridStep, doorClearance, nudge, showBlockers);
 
         FloorDumper.Instance = new FloorDumper(placer, game, Path.Combine(Paths.BepInExRootPath, "floor-plan-dumps"), Version, log.Write);
 

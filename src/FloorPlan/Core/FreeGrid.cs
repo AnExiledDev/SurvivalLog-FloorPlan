@@ -106,14 +106,15 @@ public static class FreeGrid
 
     /// <summary>
     /// Where a box of that footprint (around its point, along its own axes), turned that many quarter turns on the grid,
-    /// covers whole squares nearest the point clicked: its point and turn, to the centimeter and the degree.
+    /// covers whole squares nearest the point clicked: its point and turn, to the centimeter and the degree. A box that
+    /// comes within half a square of one of the wall faces given (or into the wall) is put flush with that face.
     /// </summary>
-    public static Pose Snap(FreeGridFrame grid, Footprint footprint, int turn, double x, double y, double z)
+    public static Pose Snap(FreeGridFrame grid, Footprint footprint, int turn, double x, double y, double z, FreeFaces faces = default)
     {
         var (cu, cv) = grid.ToGrid(x, z);
         var extents = Extents(footprint, turn);
-        var u = Axis(cu, extents.MinU, extents.MaxU, grid.OffsetU, grid.Step);
-        var v = Axis(cv, extents.MinV, extents.MaxV, grid.OffsetV, grid.Step);
+        var u = Axis(cu, extents.MinU, extents.MaxU, grid.OffsetU, grid.Step, faces.LowU, faces.HighU);
+        var v = Axis(cv, extents.MinV, extents.MaxV, grid.OffsetV, grid.Step, faces.LowV, faces.HighV);
         var (wx, wz) = grid.ToWorld(u, v);
 
         return FreeSpotName.Rounded(new Pose(wx, y, wz, 0, grid.Theta + 90 * Mod(turn, 4), 0));
@@ -142,38 +143,24 @@ public static class FreeGrid
     }
 
     /// <summary>
-    /// The grid's lines within reach meters of (x, z) along each of its axes, each a strip width meters wide, so the
-    /// squares around the mouse can be drawn on the floor. At most MaxLines each way, the nearest kept.
+    /// The outline of a square half meters each way from its point at that pose, as four strips width meters wide just
+    /// inside its sides, so squares side by side show a line between them and squares that overlap show both.
     /// </summary>
-    public static List<FloorQuad> LineQuads(FreeGridFrame grid, double x, double z, double reach, double width)
+    public static List<FloorQuad> Outline(Pose pose, double half, double width)
     {
         var quads = new List<FloorQuad>();
 
-        if (reach <= 0 || width <= 0 || grid.Step <= 0) return quads;
+        if (half <= 0 || width <= 0) return quads;
 
-        var (cu, cv) = grid.ToGrid(x, z);
-        var half = width / 2;
-        var count = Math.Min(MaxLines / 2, (int)Math.Floor(reach / grid.Step));
+        var w = Math.Min(width, half);
 
-        (double X, double Z) At(double u, double v) => grid.ToWorld(u, v);
-
-        var nearU = grid.OffsetU + Math.Round((cu - grid.OffsetU) / grid.Step) * grid.Step;
-        var nearV = grid.OffsetV + Math.Round((cv - grid.OffsetV) / grid.Step) * grid.Step;
-
-        for (var i = -count; i <= count; i++)
-        {
-            var u = nearU + i * grid.Step;
-            var v = nearV + i * grid.Step;
-
-            quads.Add(new FloorQuad(At(u - half, cv - reach), At(u + half, cv - reach), At(u + half, cv + reach), At(u - half, cv + reach)));
-            quads.Add(new FloorQuad(At(cu - reach, v - half), At(cu + reach, v - half), At(cu + reach, v + half), At(cu - reach, v + half)));
-        }
+        quads.Add(FloorQuad.Of(new Footprint(-half, -half, half, -half + w), pose));
+        quads.Add(FloorQuad.Of(new Footprint(-half, half - w, half, half), pose));
+        quads.Add(FloorQuad.Of(new Footprint(-half, -half + w, -half + w, half - w), pose));
+        quads.Add(FloorQuad.Of(new Footprint(half - w, -half + w, half, half - w), pose));
 
         return quads;
     }
-
-    /// <summary>The most grid lines drawn each way around the mouse.</summary>
-    public const int MaxLines = 24;
 
     /// <summary>
     /// The floor height a spot placed there stands at: the height of the nearest floor standing spot of that floor within
@@ -200,15 +187,22 @@ public static class FreeGrid
 
     /// <summary>
     /// One axis of the snap: the box takes as many whole squares as its width rounds to (at least one), its near edge on a
-    /// grid line, centered on the click as near as the lines allow, and the point sits where it does in the box.
+    /// grid line, centered on the click as near as the lines allow, and the point sits where it does in the box. Then a
+    /// box within half a square of the wall face on the low side (or into it) goes flush with it, else the same for the
+    /// high side.
     /// </summary>
-    private static double Axis(double click, double min, double max, double offset, double step)
+    private static double Axis(double click, double min, double max, double offset, double step, double? low, double? high)
     {
         var squares = Math.Max(1, (int)Math.Round((max - min) / step, MidpointRounding.AwayFromZero));
         var span = squares * step;
         var edge = offset + Math.Floor((click - span / 2 - offset) / step + 0.5) * step;
+        var width = max - min;
+        var from = edge + (span - width) / 2;
 
-        return edge + span / 2 - (min + max) / 2;
+        if (low is { } l && from < l + step / 2) from = l;
+        else if (high is { } h && from + width > h - step / 2) from = h - width;
+
+        return from - min;
     }
 
     private static int Degrees(double angle)

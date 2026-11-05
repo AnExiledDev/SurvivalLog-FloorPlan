@@ -70,10 +70,13 @@ public static class FloorDump
 
     /// <summary>
     /// Free placement aimed at every square of the area at each of the four turns, once for each place a piece snaps
-    /// to. Aims are half a grid square apart, so each square of every room's grid is aimed at.
+    /// to. Aims are half a grid square apart, so each square of every room's grid is aimed at. Nothing is moved over to a
+    /// square next to it, so each square shows its own answer.
     /// </summary>
     public static List<DumpAim> Aims(FreeContext context, DumpArea area)
     {
+        context = context with { Nudge = false };
+
         var step = Math.Max(0.05, context.Step / 2);
         var seen = new HashSet<(int, long, long)>();
         var aims = new List<DumpAim>();
@@ -178,6 +181,23 @@ public static class FloorDump
 
         foreach (var aim in aims) grids.TryAdd(aim.Aim.Spot.Room, aim.Aim.Grid);
 
+        if (context.Shape is { } shape)
+        {
+            json.WriteStartArray("walls");
+
+            foreach (var wall in shape.Boxes(area.Map, area.FloorY))
+            {
+                json.WriteStartObject();
+                json.WriteString("n", wall.Name);
+                json.WriteBoolean("wall", FreeWalls.IsWall(wall, area.FloorY));
+                Numbers(json, "y", wall.MinY, wall.MaxY);
+                Quad(json, "q", wall.Area);
+                json.WriteEndObject();
+            }
+
+            json.WriteEndArray();
+        }
+
         json.WriteStartArray("grids");
 
         foreach (var (room, grid) in grids)
@@ -203,6 +223,7 @@ public static class FloorDump
             Numbers(json, "p", aim.Spot.Pose.X, aim.Spot.Pose.Y, aim.Spot.Pose.Z, aim.Spot.Pose.Ry);
             Quad(json, "q", aim.Verdict.Area);
             json.WriteString("problem", aim.Verdict.Problem.ToString());
+            Numbers(json, "g", aim.Grid.OffsetU, aim.Grid.OffsetV);
 
             if (aim.Verdict.With is { } with) json.WriteString("with", with);
 

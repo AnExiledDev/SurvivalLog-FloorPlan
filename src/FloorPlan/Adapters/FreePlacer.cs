@@ -11,7 +11,7 @@ using Pose = FloorPlan.Core.Pose;
 namespace FloorPlan.Adapters;
 
 /// <summary>The free placement settings, read from the config.</summary>
-internal sealed record FreeSettings(bool IsEnabled, double GridStep, double DoorClearance)
+internal sealed record FreeSettings(bool IsEnabled, double GridStep, double DoorClearance, bool Nudge = true, bool ShowBlockerNames = false)
 {
     public static readonly FreeSettings Default = new(true, FreeGrid.DefaultStep, 1.0);
 }
@@ -60,6 +60,7 @@ internal sealed class FreePlacer
     private Waiting? _waiting;
     private Snapshot? _snapshot;
     private NavWalkMesh? _walk;
+    private HomeShape? _shape;
     private bool _isWalkLooked;
     private int? _turn;
     private int _lastTheta;
@@ -68,6 +69,7 @@ internal sealed class FreePlacer
     private (Pose Pose, FreeProblem Problem, int Gaps)? _drawn;
     private FreeProblem _shownProblem;
     private int _shownGaps;
+    private string? _shownWith;
     private bool _isViewChanged;
     private Vector3 _lastMouse = new(float.NaN, float.NaN, 0);
     private bool _isHoverForced;
@@ -91,7 +93,7 @@ internal sealed class FreePlacer
     public bool IsActive => _waiting != null;
 
     /// <summary>Free placement's part of the panel, or null while no piece waits.</summary>
-    public FreeView? View => _waiting == null ? null : new FreeView(_shownProblem, _shownGaps);
+    public FreeView? View => _waiting == null ? null : new FreeView(_shownProblem, _shownGaps, _settings.ShowBlockerNames ? _shownWith : null);
 
     /// <summary>
     /// What free placement checks a piece against right now, for a floor dump: the waiting piece's, or a small piece's
@@ -129,6 +131,7 @@ internal sealed class FreePlacer
             {
                 _walk = null;
                 _isWalkLooked = false;
+                _shape = null;
             }
         }
 
@@ -331,11 +334,13 @@ internal sealed class FreePlacer
         _snapshot = null;
         _walk = null;
         _isWalkLooked = false;
+        _shape = null;
         _clicks.Clear();
         ClickCatcher.FreeRoute = null;
         ClearDrawing();
         _shownProblem = FreeProblem.None;
         _shownGaps = 0;
+        _shownWith = null;
         _isViewChanged = true;
     }
 
@@ -435,6 +440,9 @@ internal sealed class FreePlacer
         AddUnloadPoints(game.Map, obstacles);
 
         var walk = Walk(game);
+
+        // The home's own walls and floor don't change while a piece waits: read once per piece.
+        _shape ??= new HomeShape(spots, _log);
         var openCache = new Dictionary<string, bool>();
         var roomCache = new Dictionary<int, bool>();
         var configId = waiting.ConfigId;
@@ -489,7 +497,9 @@ internal sealed class FreePlacer
             walk?.AgentRadius ?? FreeCheck.DefaultAgentRadius,
             _minGap,
             IsRoomAllowed,
-            IsOpen);
+            IsOpen,
+            _shape,
+            _settings.Nudge);
 
         var layer = root.childCount > 0 ? root.GetChild(0).gameObject.layer : 0;
 
@@ -796,11 +806,13 @@ internal sealed class FreePlacer
     {
         var problem = aim?.Verdict.Problem ?? FreeProblem.None;
         var gaps = aim?.Verdict.Gaps.Count ?? 0;
+        var with = aim?.Verdict.With;
 
-        if (problem != _shownProblem || gaps != _shownGaps)
+        if (problem != _shownProblem || gaps != _shownGaps || with != _shownWith)
         {
             _shownProblem = problem;
             _shownGaps = gaps;
+            _shownWith = with;
             _isViewChanged = true;
         }
 
@@ -823,11 +835,11 @@ internal sealed class FreePlacer
             var pose = aim.Spot.Pose;
             var box = aim.Piece.Box;
             var (cx, cz) = Footprint.ToWorld(pose, (box.MinX + box.MaxX) / 2, (box.MinZ + box.MaxZ) / 2);
-            var lines = FreeGrid.LineQuads(aim.Grid, cx, cz, WalkGrid.FreeReach, WalkGrid.FreeLineWidth);
+            var cells = _snapshot is { } snapshot ? FreePlacement.Cells(snapshot.Context, aim.Spot.Map, cx, pose.Y, cz) : new List<FreeCell>();
             var arrow = FacingArrow.Triangles(pose, box.MaxZ);
 
             _holder = new GameObject(HolderName);
-            _grid.DrawFree(_holder.transform, _snapshot?.Layer ?? 0, new FreeDrawing(aim.Piece.Area, aim.Verdict.IsOk, pose.Y, lines, aim.Verdict.Gaps, aim.Piece.Stand, arrow));
+            _grid.DrawFree(_holder.transform, _snapshot?.Layer ?? 0, new FreeDrawing(aim.Piece.Area, aim.Verdict.IsOk, pose.Y, cells, aim.Verdict.Gaps, aim.Piece.Stand, arrow));
         }
         catch (Exception ex)
         {

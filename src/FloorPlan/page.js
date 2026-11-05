@@ -203,6 +203,7 @@
 
     if (!free.ok && free.problem) panel.appendChild(el('div', 'fp-note fp-warn', free.problem));
     if (free.gapNote) panel.appendChild(el('div', 'fp-note fp-warn', free.gapNote));
+    if (free.with) panel.appendChild(el('div', 'fp-note', free.with));
   }
 
   function drawEditor(panel, w, el, button, row) {

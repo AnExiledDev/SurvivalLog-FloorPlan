@@ -1,0 +1,240 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using FloorPlan.Core;
+using Xunit;
+
+namespace FloorPlan.Tests;
+
+/// <summary>
+/// The home's own boxes and floor as its physics would have them: what is in the way is any box over the area from just
+/// above the floor to table height, and the home's floor is one rectangle (or not known at all when Floor is null).
+/// </summary>
+internal sealed class FakeShape : IHomeShape
+{
+    public List<SceneBox> Things { get; } = new();
+
+    public FloorRect? Floor { get; init; }
+
+    public IReadOnlyList<SceneBox> Boxes(int map, double floorY) => Things;
+
+    public SceneBox? BlockerAt(FloorQuad area, double floorY) =>
+        Things.FirstOrDefault(b => b.MinY < floorY + 1.0 && b.MaxY > floorY + 0.08 && area.Overlaps(b.Area, 0));
+
+    public bool? IsHomeFloor(int map, double x, double z, double floorY) =>
+        Floor is { } f ? x >= f.MinX && x <= f.MaxX && z >= f.MinZ && z <= f.MaxZ : null;
+}
+
+/// <summary>
+/// Free placement lines its squares up on the home's walls and railings, keeps pieces off the home's own walls and props,
+/// and knows the home's floor from the slab it stands on.
+/// </summary>
+public class FreeWallsTests
+{
+    private static SceneBox Box(string name, double minX, double minZ, double maxX, double maxZ, double minY = 0, double maxY = 2.5) =>
+        new(name, new FloorQuad((minX, minZ), (maxX, minZ), (maxX, maxZ), (minX, maxZ)), minY, maxY);
+
+    /// <summary>A wall 20 cm thick from x 2.0 to 2.2, running along z from -1 to 5.</summary>
+    private static readonly SceneBox Wall = Box("Wall_01", 2.0, -1, 2.2, 5);
+
+    private static GameSpot Spot(double x, double z) => new("Map1_Small_1", SlotTypes.Small, Floors.Ground, 1, new Pose(x, 0, z, 0, 0, 0));
+
+    private static FreeContext Context(FakeShape? shape, FreeScene? scene = null, bool nudge = true, double step = 1.0, GameSpot? spot = null) =>
+        new("student", SlotTypes.Small, null, new[] { spot ?? Spot(0.5, 0.5) }, scene ?? FreeScene.Empty, null, FreeGrid.DefaultFootprint, (_, _) => null, step, 0.5, 0.5, null, null, shape, nudge);
+
+    private static FreeScene Scene(params FreeObstacle[] obstacles) => new(obstacles, Array.Empty<StandPoint>());
+
+    private static FreeObstacle Thing(string name, double x, double z, double half = 0.5) => new(name, ObstacleKind.Furniture, 0, FloorQuad.Square(x, z, half, 0));
+
+    private static FreePiece Piece(double x, double z) => new(null, new Pose(x, 0, z, 0, 0, 0), FreeGrid.DefaultFootprint(SlotTypes.Small), null);
+
+    [Fact]
+    public void Only_thin_long_boxes_standing_on_the_floor_are_walls()
+    {
+        Assert.True(FreeWalls.IsWall(Wall, 0));
+        Assert.False(FreeWalls.IsWall(Box("HomeGround_01", -5, -5, 5, 5, -0.5, 0.01), 0));
+        Assert.False(FreeWalls.IsWall(Box("Cupboard", 2.0, 0, 2.3, 2, 1.3, 1.9), 0));
+        Assert.False(FreeWalls.IsWall(Box("Post", 2.0, 0, 2.2, 0.3), 0));
+        Assert.False(FreeWalls.IsWall(Box("Table", 0, 0, 1.2, 0.8, 0, 0.75), 0));
+    }
+
+    [Fact]
+    public void The_squares_line_up_on_the_face_of_the_nearest_wall_on_each_side()
+    {
+        var walls = new FreeWallSet(new[] { Wall }, 0, 0);
+        var grid = new FreeGridFrame(0, 0.3, 0.3, 1.0);
+
+        var left = walls.FacesAt(1.4, 1);
+        var right = walls.FacesAt(2.7, 1);
+
+        Assert.Equal(1, walls.Count);
+        Assert.Equal(2.0, left.HighU!.Value, 6);
+        Assert.Null(left.LowU);
+        Assert.Equal(2.2, right.LowU!.Value, 6);
+        Assert.Equal(0.0, FreeWalls.Align(grid, left, 1.4, 1).OffsetU, 6);
+        Assert.Equal(0.2, FreeWalls.Align(grid, right, 2.7, 1).OffsetU, 6);
+        Assert.Equal(0.3, FreeWalls.Align(grid, right, 2.7, 1).OffsetV, 6);
+    }
+
+    [Fact]
+    public void The_squares_line_up_on_the_wall_nearest_the_mouse()
+    {
+        var walls = new FreeWallSet(new[] { Box("Far", 0, -1, 0.1, 5), Box("Near", 1.0, -1, 1.15, 5), Box("Other", 5.0, -1, 5.2, 5) }, 0, 0);
+        var grid = new FreeGridFrame(0, 0.5, 0.5, 1.0);
+
+        var nearLow = walls.FacesAt(1.5, 1);
+        var nearHigh = walls.FacesAt(4.6, 1);
+
+        // Of the two walls on the low side, the nearer one's face counts.
+        Assert.Equal(1.15, nearLow.LowU!.Value, 6);
+        Assert.Equal(5.0, nearLow.HighU!.Value, 6);
+        // The grid takes the face nearer the mouse, whichever side it is on.
+        Assert.Equal(0.15, FreeWalls.Align(grid, nearLow, 1.5, 1).OffsetU, 6);
+        Assert.Equal(0.0, FreeWalls.Align(grid, nearHigh, 4.6, 1).OffsetU, 6);
+    }
+
+    [Fact]
+    public void A_wall_counts_a_doorway_past_its_end_but_not_further()
+    {
+        var walls = new FreeWallSet(new[] { Wall }, 0, 0);
+
+        Assert.NotNull(walls.FacesAt(1.4, 5.8).HighU);
+        Assert.Null(walls.FacesAt(1.4, 7).HighU);
+        Assert.Equal(new FreeGridFrame(0, 0.3, 0.3, 1.0), FreeWalls.Align(new FreeGridFrame(0, 0.3, 0.3, 1.0), walls.FacesAt(1.4, 7), 1.4, 7));
+    }
+
+    [Fact]
+    public void A_wall_at_an_angle_to_the_grid_does_not_line_it_up()
+    {
+        var skew = new SceneBox("Skew", FloorQuad.Of(new Footprint(-0.1, -3, 0.1, 3), new Pose(2.1, 0, 1, 0, 30, 0)), 0, 2.5);
+
+        Assert.Equal(0, new FreeWallSet(new[] { skew }, 0, 0).Count);
+        Assert.Equal(1, new FreeWallSet(new[] { skew }, 0, 30).Count);
+    }
+
+    [Fact]
+    public void A_piece_near_a_wall_goes_flush_with_it()
+    {
+        var grid = new FreeGridFrame(0, 0, 0, 0.25);
+        var box = FreeGrid.DefaultFootprint(SlotTypes.Small);
+
+        Assert.Equal(1.5, FreeGrid.Snap(grid, box, 0, 1.55, 0, 0.5).X, 6);
+        Assert.Equal(1.6, FreeGrid.Snap(grid, box, 0, 1.55, 0, 0.5, new FreeFaces(null, 2.1, null, null)).X, 6);
+        Assert.Equal(0.62, FreeGrid.Snap(grid, box, 0, 0.6, 0, 0.5, new FreeFaces(0.12, null, null, null)).X, 6);
+        Assert.Equal(0.75, FreeGrid.Snap(grid, box, 0, 0.7, 0, 0.5, new FreeFaces(0.12, null, null, null)).X, 6);
+    }
+
+    [Fact]
+    public void A_piece_that_does_not_fit_moves_one_square_over_where_it_still_covers_the_mouse()
+    {
+        var scene = Scene(Thing("Chair", 2.5, 0.5));
+
+        var nudged = FreePlacement.Aim(Context(null, scene), Floors.Ground, 2.6, 0, 0.5, 0);
+        var kept = FreePlacement.Aim(Context(null, scene, nudge: false), Floors.Ground, 2.6, 0, 0.5, 0);
+
+        Assert.True(nudged.Verdict.IsOk);
+        Assert.Equal((3.5, 0.5), (nudged.Spot.Pose.X, nudged.Spot.Pose.Z));
+        Assert.Equal(FreeProblem.Overlap, kept.Verdict.Problem);
+        Assert.Equal((2.5, 0.5), (kept.Spot.Pose.X, kept.Spot.Pose.Z));
+    }
+
+    [Fact]
+    public void A_piece_with_nothing_free_next_to_the_mouse_stays_where_it_was_refused()
+    {
+        var aim = FreePlacement.Aim(Context(null, Scene(Thing("Sofa", 2.5, 0.5, 1.5))), Floors.Ground, 2.6, 0, 0.5, 0);
+
+        Assert.Equal(FreeProblem.Overlap, aim.Verdict.Problem);
+        Assert.Equal((2.5, 0.5), (aim.Spot.Pose.X, aim.Spot.Pose.Z));
+    }
+
+    [Fact]
+    public void The_home_s_own_props_and_walls_are_in_the_way_but_what_hangs_high_or_only_touches_is_not()
+    {
+        var shape = new FakeShape { Things = { Box("Shoes", 2.4, 0.4, 2.7, 0.7, 0, 0.2) } };
+        var wall = new FakeShape { Things = { Box("Wall_02", 2.4, -1, 2.6, 3) } };
+        var high = new FakeShape { Things = { Box("Cupboard", 2.0, 0, 3.0, 1.0, 1.3, 1.9) } };
+        var touching = new FakeShape { Things = { Box("Railing", 2.95, -1, 3.4, 3) } };
+
+        Assert.Equal((FreeProblem.Blocked, "Shoes"), FreeCheck.Blocker(Piece(2.5, 0.5), shape));
+        Assert.Equal((FreeProblem.Wall, "Wall_02"), FreeCheck.Blocker(Piece(2.5, 0.5), wall));
+        Assert.Null(FreeCheck.Blocker(Piece(2.5, 0.5), high));
+        Assert.Null(FreeCheck.Blocker(Piece(2.5, 0.5), touching));
+    }
+
+    [Fact]
+    public void A_click_on_a_prop_is_refused_and_names_it()
+    {
+        var shape = new FakeShape { Floor = new FloorRect(-1, -1, 6, 3), Things = { Box("Guitar", 2.4, 0.4, 2.7, 0.7, 0, 1.1) } };
+        var aim = FreePlacement.Aim(Context(shape, nudge: false), Floors.Ground, 2.6, 0, 0.5, 0);
+
+        Assert.Equal(FreeProblem.Blocked, aim.Verdict.Problem);
+        Assert.Equal("Guitar", aim.Verdict.With);
+        Assert.NotEqual("", Texts.FreeProblemText(FreeProblem.Blocked, false));
+    }
+
+    [Fact]
+    public void The_home_s_floor_decides_what_is_outside_when_it_is_known()
+    {
+        var shape = new FakeShape { Floor = new FloorRect(0, 0, 4, 4) };
+
+        Assert.True(FreePlacement.Aim(Context(shape, nudge: false), Floors.Ground, 3.5, 0, 0.5, 0).Verdict.IsOk);
+        Assert.Equal(FreeProblem.Outside, FreePlacement.Aim(Context(shape, nudge: false), Floors.Ground, 4.5, 0, 0.5, 0).Verdict.Problem);
+    }
+
+    [Fact]
+    public void Without_the_home_s_floor_the_nearest_spots_decide_what_is_outside()
+    {
+        var unknown = new FakeShape();
+
+        Assert.True(FreePlacement.Aim(Context(unknown, nudge: false), Floors.Ground, 4.5, 0, 0.5, 0).Verdict.IsOk);
+        Assert.Equal(FreeProblem.Outside, FreePlacement.Aim(Context(unknown, nudge: false), Floors.Ground, 9.5, 0, 0.5, 0).Verdict.Problem);
+    }
+
+    [Fact]
+    public void The_grid_shown_covers_the_home_s_floor_and_marks_squares_nothing_may_cover()
+    {
+        var shape = new FakeShape { Floor = new FloorRect(0, 0, 4, 4) };
+        var cells = FreePlacement.Cells(Context(shape, Scene(Thing("Chair", 1.5, 1.5))), Floors.Ground, 2.2, 0, 2.2);
+        var refused = cells.Where(c => !c.IsOk).ToList();
+
+        Assert.Equal(16, cells.Count);
+        Assert.All(cells, c => Assert.Equal(0.5, c.Half, 6));
+        Assert.Single(refused);
+        Assert.Equal((1.5, 1.5, FreeProblem.Overlap, "Chair"), (refused[0].Pose.X, refused[0].Pose.Z, refused[0].Problem, refused[0].With));
+    }
+
+    [Fact]
+    public void The_squares_shown_line_up_on_each_side_of_a_wall()
+    {
+        var shape = new FakeShape { Floor = new FloorRect(0, 0, 5, 4), Things = { Wall } };
+        var cells = FreePlacement.Cells(Context(shape, spot: Spot(0.3, 0.5)), Floors.Ground, 1.4, 0, 1.5);
+
+        Assert.Contains(cells, c => c.IsOk && Math.Abs(c.Pose.X - 1.5) < 1e-6);
+        Assert.Contains(cells, c => c.IsOk && Math.Abs(c.Pose.X - 2.7) < 1e-6);
+        Assert.DoesNotContain(cells, c => c.IsOk && c.Area.Overlaps(Wall.Area, 0.01));
+    }
+
+    [Fact]
+    public void A_square_s_outline_lies_inside_it_and_leaves_its_middle_clear()
+    {
+        var pose = new Pose(1.5, 0, 0.5, 0, 0, 0);
+        var lines = FreeGrid.Outline(pose, 0.5, 0.02);
+        var square = FloorQuad.Square(1.5, 0.5, 0.5 + 1e-6, 0);
+
+        Assert.Equal(4, lines.Count);
+        Assert.All(lines, line => Assert.All(line.Corners, p => Assert.True(square.Contains(p.X, p.Z, -1e-6))));
+        Assert.DoesNotContain(lines, line => line.Contains(1.5, 0.5, 0));
+        Assert.Contains(lines, line => line.Contains(1.99, 0.5, 0));
+    }
+
+    [Fact]
+    public void The_panel_names_what_is_in_the_way_only_when_asked_and_only_on_a_refusal()
+    {
+        static JsonElement Free(FreeView view) => JsonDocument.Parse(EditorView.Json(new EditorScreen(Homes.WageSlave, null, "", "x", false, Free: view))).RootElement.GetProperty("free");
+
+        Assert.Equal("In the way: Guitar", Free(new FreeView(FreeProblem.Blocked, 0, "Guitar")).GetProperty("with").GetString());
+        Assert.False(Free(new FreeView(FreeProblem.Blocked, 0)).TryGetProperty("with", out _));
+        Assert.False(Free(new FreeView(FreeProblem.None, 0, "Guitar")).TryGetProperty("with", out _));
+    }
+}

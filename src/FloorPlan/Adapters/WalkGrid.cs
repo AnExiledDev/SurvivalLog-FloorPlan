@@ -14,9 +14,9 @@ internal sealed record WalkSettings(bool ShowGrid, double MinGap)
 
 /// <summary>
 /// A piece placed freely as drawn on the floor: the area it covers (green when it fits), at floor height Y, with the
-/// room's grid lines around it, the red gaps beside it, its stand point and its facing arrow.
+/// grid's squares around it (red where nothing may go), the red gaps beside it, its stand point and its facing arrow.
 /// </summary>
-internal sealed record FreeDrawing(FloorQuad Area, bool IsOk, double Y, IReadOnlyList<FloorQuad> Lines, IReadOnlyList<NarrowGap> Gaps, FloorSpot? Stand, IReadOnlyList<FloorTriangle> Arrow);
+internal sealed record FreeDrawing(FloorQuad Area, bool IsOk, double Y, IReadOnlyList<FreeCell> Cells, IReadOnlyList<NarrowGap> Gaps, FloorSpot? Stand, IReadOnlyList<FloorTriangle> Arrow);
 
 /// <summary>
 /// Draws the editor's floor grid and the red strips between spots that are too close to walk between, as flat meshes
@@ -42,11 +42,14 @@ internal sealed class WalkGrid
     private static readonly Color Green = new(0.3f, 1f, 0.4f, 0.45f);
     private static readonly Color StandMark = new(0.35f, 0.75f, 1f, 0.8f);
 
-    /// <summary>How wide the free placement grid's lines are drawn.</summary>
-    public const double FreeLineWidth = 0.015;
+    /// <summary>How wide each side of a free placement square is drawn: the line between two squares is twice this.</summary>
+    public const double FreeLineWidth = 0.02;
 
-    /// <summary>How far the free placement grid reaches around the piece.</summary>
-    public const double FreeReach = 2.5;
+    /// <summary>A refused square's red stops this far inside its lines, so the lines still show.</summary>
+    private const double RefusedInset = 0.03;
+
+    private static readonly Color FreeLine = new(1f, 1f, 1f, 0.42f);
+    private static readonly Color Refused = new(1f, 0.15f, 0.1f, 0.28f);
 
     private readonly Action<string> _report;
     private readonly Dictionary<Color, Material> _materials = new();
@@ -100,10 +103,19 @@ internal sealed class WalkGrid
         if (Shader() is null) return;
 
         var lines = new List<(FloorQuad, double)>();
+        var refused = new List<(FloorQuad, double)>();
 
-        foreach (var line in drawing.Lines) lines.Add((line, drawing.Y));
+        foreach (var cell in drawing.Cells)
+        {
+            var width = Math.Min(FreeLineWidth, cell.Half / 5);
 
-        if (lines.Count > 0) MakeTurned(parent, layer, "FloorPlan_free_grid", Minor, lines, Lift);
+            foreach (var line in FreeGrid.Outline(cell.Pose, cell.Half, width)) lines.Add((line, cell.Pose.Y));
+
+            if (!cell.IsOk) refused.Add((FloorQuad.Square(cell.Pose.X, cell.Pose.Z, Math.Max(0, cell.Half - width - Math.Min(RefusedInset, cell.Half / 4)), cell.Pose.Ry), cell.Pose.Y));
+        }
+
+        if (refused.Count > 0) MakeTurned(parent, layer, "FloorPlan_free_refused", Refused, refused, Lift * 0.8f);
+        if (lines.Count > 0) MakeTurned(parent, layer, "FloorPlan_free_grid", FreeLine, lines, Lift);
 
         var red = new List<(FloorRect Area, double Y)>();
 

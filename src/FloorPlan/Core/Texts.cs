@@ -121,6 +121,7 @@ public static class Texts
 
     public static readonly Phrase FreeTitle = new("Free placement", "自由摆放");
     public static readonly Phrase FreeNote = new("Click anywhere on the floor. Green fits, red does not. Turn it before you click.", "点击地面任意位置放置。绿色表示可以放下，红色表示不行。请在点击前调整朝向。");
+    public static readonly Phrase FreeWith = new("In the way: {0}", "挡住的东西：{0}");
     public static readonly Phrase FreeGapNote = new("Red floor beside it is too narrow to walk through.", "旁边的红色区域太窄，无法通过。");
     public static readonly Phrase FreeBlockedSpot = new("Something placed freely is in the way of this spot.", "这个家具槽位被自由摆放的家具挡住了。");
     public static readonly Phrase FreeNoSpot = new("Could not place it there. See BepInEx/floor-plan.log.", "无法放在那里，详见 BepInEx/floor-plan.log。");
@@ -140,6 +141,7 @@ public static class Texts
         [FreeProblem.Outside] = new("That is outside the home.", "那里在家外面。"),
         [FreeProblem.Locked] = new("That part of the home is not open yet.", "家里的这部分还没有开放。"),
         [FreeProblem.Room] = new("That can't go in this room.", "这件家具不能放在这个房间。"),
+        [FreeProblem.Blocked] = new("Something of the home is in the way.", "被房屋里原有的东西挡住了。"),
     };
 
     public static string FreeProblemText(FreeProblem problem, bool isChinese) => FreeProblems.TryGetValue(problem, out var phrase) ? phrase.Pick(isChinese) : "";

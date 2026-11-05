@@ -471,7 +471,7 @@ public class FreeAimTests
     {
         var spots = new[] { new GameSpot("Map1_Small_1", SlotTypes.Small, Floors.Ground, 3, new Pose(1, 0, 1, 0, 0, 0)) };
         var scene = new FreeScene(new[] { new FreeObstacle("Map1_Small_1", ObstacleKind.Furniture, 0, FloorQuad.Square(1, 1, 0.5, 0)) }, Array.Empty<StandPoint>());
-        var context = new FreeContext("student", SlotTypes.Small, null, spots, scene, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5);
+        var context = new FreeContext("student", SlotTypes.Small, null, spots, scene, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5, Nudge: false);
 
         Assert.Equal(FreeProblem.Overlap, FreePlacement.Aim(context, Floors.Ground, 1.2, 0, 0.9, 0).Verdict.Problem);
     }
@@ -546,26 +546,6 @@ public class FreeAreaTests
 
         Assert.True(area.Contains(0, 0.05, 0));
         Assert.False(area.Contains(0, 0.15, 0));
-    }
-
-    [Fact]
-    public void The_grid_lines_around_the_mouse_lie_on_the_grid()
-    {
-        var grid = new FreeGridFrame(0, 0, 0, 1.0);
-        var lines = FreeGrid.LineQuads(grid, 0.4, 0.4, 1.5, 0.04);
-
-        Assert.Equal(6, lines.Count);
-        Assert.Contains(lines, line => line.Contains(1.0, 0.3, 0));
-        Assert.Contains(lines, line => line.Contains(-0.3, -1.0, 0));
-        Assert.DoesNotContain(lines, line => line.Contains(0.5, 0.5, 0));
-    }
-
-    [Fact]
-    public void A_fine_grid_draws_only_the_nearest_lines()
-    {
-        var lines = FreeGrid.LineQuads(new FreeGridFrame(0, 0, 0, 0.1), 0, 0, 5, 0.02);
-
-        Assert.Equal(2 * (FreeGrid.MaxLines + 1), lines.Count);
     }
 
     [Fact]

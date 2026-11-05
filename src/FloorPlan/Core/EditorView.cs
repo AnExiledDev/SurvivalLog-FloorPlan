@@ -15,9 +15,9 @@ public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, strin
 /// <summary>
 /// The free placement part of the panel, shown while a package or a move waits on the Layout screen. Problem is why the
 /// piece can't go where the mouse is (None when it fits or the mouse is off the floor); NarrowGaps counts the red gaps
-/// beside it.
+/// beside it; With names what is in the way, only when the player asked to see it.
 /// </summary>
-public sealed record FreeView(FreeProblem Problem, int NarrowGaps);
+public sealed record FreeView(FreeProblem Problem, int NarrowGaps, string? With = null);
 
 /// <summary>
 /// The panel's view as JSON, every word already in the game's language, so the page script holds no text of its own and
@@ -99,6 +99,7 @@ public static class EditorView
 
         if (free.Problem != FreeProblem.None) json.WriteString("problem", Texts.FreeProblemText(free.Problem, zh));
         if (free.NarrowGaps > 0) json.WriteString("gapNote", Texts.FreeGapNote.Pick(zh));
+        if (free.Problem != FreeProblem.None && !string.IsNullOrEmpty(free.With)) json.WriteString("with", Texts.FreeWith.Say(zh, free.With!));
 
         json.WriteEndObject();
     }

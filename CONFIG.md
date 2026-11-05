@@ -17,6 +17,8 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `Enabled` | `true` | On the Layout screen, while you place a package or move a piece that stands on the floor, click any open floor to put it there. It snaps to the room's grid and only goes where it fits. The game's own spots still work. `false` places only on the game's spots; furniture already placed freely stays. |
 | `GridStep` | `1` | The size of one free placement grid square, in meters, from `0.1` to `1`. `1` is the size of a small spot, so pieces line up with the game's own furniture; smaller squares let you place more finely. |
 | `DoorClearance` | `1` | How far in front of and behind a door, in meters, free placement keeps the floor clear, from `0` to `2`. |
+| `Nudge` | `true` | When a piece doesn't fit where the mouse is but fits one grid square over, it goes there instead, as long as it still covers the floor under the mouse. `false` places only exactly where the mouse is. |
+| `ShowBlockerNames` | `false` | While placing freely, the panel names what is in the way when a piece doesn't fit, as the game calls it. Useful when something you can't see blocks a square. |
 
 ## Keys
 
