@@ -1,24 +1,24 @@
 // Floor Plan's web half. Runs in Root.html, the document every game page iframe sits in. While the game's Layout screen
 // is up it puts the spot editor panel on the right of that screen, built like Layout's own buttons. Every word comes
-// from the plugin in the view it sends, so this script holds no text of its own. Talks to the plugin through
-// vuplex.postMessage("slmod|floorplan|<verb>") and is driven by window.__slfloorplan.show(view).
+// from the plugin in the view it sends, so this script holds no text of its own. Talks to the plugin through Exiled's
+// Toolkit's page API ("slmod|floorplan|<verb>") and is driven by window.__slfloorplan.show(view).
 (function () {
   if (window.__slfloorplan) return;
 
   var PREFIX = 'slmod|floorplan|';
   var PANEL_ID = 'fp-panel';
   var STYLE_ID = 'fp-style';
+  var LAYOUT_PAGE = /BuildTips\.html/;
 
+  var etk = null;
+  var layoutWatch = null;
   var view = null;
   var version = 0;
   var placed = null;
-  var hasReportedPageAccess = false;
   var hasReportedPlaced = false;
 
   function send(message) {
-    try {
-      if (window.vuplex) window.vuplex.postMessage(PREFIX + message);
-    } catch (e) {}
+    if (etk) etk.send(PREFIX, message);
   }
 
   // Layout's own look (its cancel button: dark plate, amber text and border, amber corner marks), so the panel reads as
@@ -47,41 +47,8 @@
   function show(data) {
     view = data || null;
     version++;
-    placeSafely();
-  }
 
-  // The Layout screen is a same-origin iframe, so its document can be reached from here; polled because the game
-  // creates and drops that iframe whenever it likes.
-  function place() {
-    var frames = document.querySelectorAll('iframe');
-
-    placed = null;
-
-    for (var i = 0; i < frames.length; i++) {
-      var src = frames[i].src || '';
-
-      if (!/BuildTips\.html/.test(src)) continue;
-
-      var doc = null;
-
-      try {
-        doc = frames[i].contentDocument;
-      } catch (e) {}
-
-      if (!doc) {
-        if (!hasReportedPageAccess) send('diag|cannot reach the Layout page document (root ' + location.protocol + ', iframe ' + src + ')');
-        hasReportedPageAccess = true;
-        continue;
-      }
-
-      placePanel(frames[i], doc);
-    }
-  }
-
-  function placeSafely() {
-    try {
-      place();
-    } catch (e) {}
+    if (layoutWatch) layoutWatch.refresh();
   }
 
   // A node in an iframe the game dropped, or in a document the iframe has since replaced, still reads as connected to
@@ -90,13 +57,14 @@
     return !!placed && !!view && placed.frame.isConnected && placed.frame.contentDocument === placed.doc && placed.node.isConnected && placed.node.getAttribute('data-version') === String(version);
   }
 
-  function check() {
-    try {
-      if (!view && !placed) return;
-      if (view ? isPlaced() : false) return;
+  // The Layout screen is a same-origin iframe the game creates and drops whenever it likes, so the Toolkit hands it
+  // over at every check; the panel is put back when it went missing or its view changed.
+  function onLayoutPage(doc, frame) {
+    if (!view && !placed) return;
+    if (view && isPlaced()) return;
 
-      place();
-    } catch (e) {}
+    placed = null;
+    placePanel(frame, doc);
   }
 
   // The panel is drawn again only when its view changed, so the game's hover and click state on it is not reset every
@@ -116,7 +84,7 @@
       return;
     }
 
-    addStyle(doc);
+    etk.addStyle(doc, STYLE_ID, CSS);
 
     var panel = drawPanel(doc);
 
@@ -127,15 +95,6 @@
 
     if (!hasReportedPlaced) send('diag|editor panel placed on the Layout screen');
     hasReportedPlaced = true;
-  }
-
-  function addStyle(doc) {
-    if (doc.getElementById(STYLE_ID)) return;
-
-    var style = doc.createElement('style');
-    style.id = STYLE_ID;
-    style.textContent = CSS;
-    (doc.head || doc.body).appendChild(style);
   }
 
   // The whole panel is marked unity-interactive, as Layout marks its own buttons, so the page tells the game where it is
@@ -265,8 +224,12 @@
     send(node.getAttribute('data-act'));
   }
 
-  setInterval(check, 400);
-
   window.__slfloorplan = { show: show };
-  send('ready');
+
+  // The game can run this script before the Toolkit's: the panel waits for it, and a view sent meanwhile is kept.
+  (window.ExiledToolkitReady = window.ExiledToolkitReady || []).push(function (toolkit) {
+    etk = toolkit;
+    layoutWatch = etk.watchPages(LAYOUT_PAGE, onLayoutPage, { everyCheck: true });
+    send('ready');
+  });
 })();

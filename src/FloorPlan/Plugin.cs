@@ -4,6 +4,9 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
+using ExiledToolkit;
+using ExiledToolkit.Kit;
+using ExiledToolkit.Web;
 using FloorPlan.Adapters;
 using FloorPlan.Core;
 using HarmonyLib;
@@ -12,12 +15,12 @@ using UnityEngine;
 namespace FloorPlan;
 
 [BepInPlugin(Guid, "Floor Plan", Version)]
-[BepInDependency(OptionalLive.ToolkitGuid, OptionalLive.ToolkitVersion)]
+[BepInDependency("com.dev.survivallog.exiledtoolkit", ">=0.19.0")]
 [BepInDependency(OptionalBank.Guid, BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.3.0";
+    private const string Version = "0.3.1";
 
     public override void Load()
     {
@@ -51,7 +54,7 @@ public sealed class Plugin : BasePlugin
         var placeFreely = Config.Bind("Keys", "PlaceFreely", Enum.Parse<KeyCode>(Hotkey.DefaultKey),
             "Hold while you click to add or move a spot, and it goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.\n" +
             "添加或移动家具槽位时按住此键再点击，家具槽位会放在点击的确切位置，不自动对齐。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上的「吸附」按钮可关闭对齐。输入文字时不响应。");
-        var log = new FloorPlanLog(Log, Path.Combine(Paths.BepInExRootPath, "floor-plan.log"));
+        var log = new ModLog(Log, "floor-plan.log");
         var harmony = new Harmony(Guid);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
         var game = new GameHome(log.Write);
@@ -60,20 +63,20 @@ public sealed class Plugin : BasePlugin
         foreach (var home in Homes.All) layouts[home.Key] = store.Load(home);
 
         var live = new LiveSpots(layouts, game.PlayerSelectId, log.Write);
-        var session = new EditorSession(game, new WebPage(log.Write), store, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), log.Write);
+        var page = new WebPage(typeof(Plugin).Assembly, "FloorPlan.page.js", "window.__slfloorplan", PageCommand.Prefix + "noscript", log.Write);
+        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
-        PageMessages.Apply(harmony, log.Write);
         ClickCatcher.Apply(harmony, log.Write);
         LoadHook.Apply(harmony, log.Write);
 
-        OptionalLive.Watch(enabled, session.UseEnabled);
-        OptionalLive.Watch(
+        LiveSettings.Watch(enabled, session.UseEnabled);
+        LiveSettings.Watch(
             () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value, slideLeft.Value, slideRight.Value, slideAway.Value, slideNear.Value, placeFreely.Value)),
             left, right, away, near, up, down, turnLeft, turnRight, undo, slideLeft, slideRight, slideAway, slideNear, placeFreely);
         session.SaveSnap = value => snap.Value = value;
-        OptionalLive.Watch(snap, session.UseSnap);
-        OptionalLive.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
+        LiveSettings.Watch(snap, session.UseSnap);
+        LiveSettings.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
 
         FloorDumper.Instance = new FloorDumper(game, Path.Combine(Paths.BepInExRootPath, "floor-plan-dumps"), Version, log.Write);
         Ticker.Session = session;

@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using ExiledToolkit.Game;
+using ExiledToolkit.Kit;
+using ExiledToolkit.Web;
 using FloorPlan.Core;
 using UnityEngine;
 
@@ -27,6 +30,7 @@ internal sealed class EditorSession
 
     private readonly GameHome _game;
     private readonly WebPage _page;
+    private readonly PageMailbox _inbox;
     private readonly LayoutStore _store;
     private readonly Ghosts _ghosts;
     private readonly Action<string> _log;
@@ -55,13 +59,14 @@ internal sealed class EditorSession
     private Vector3 _lastMouse;
     private bool _wasFree;
 
-    public EditorSession(GameHome game, WebPage page, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, Action<string> log)
+    public EditorSession(GameHome game, WebPage page, PageMailbox inbox, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, Action<string> log)
     {
         _layouts = layouts;
         _live = live;
         _fixer = fixer;
         _game = game;
         _page = page;
+        _inbox = inbox;
         _store = store;
         _ghosts = ghosts;
         _log = log;
@@ -96,7 +101,7 @@ internal sealed class EditorSession
 
     public void Update()
     {
-        while (PageMessages.TryTake(out var command)) Handle(command);
+        while (_inbox.TryTake(out var message)) Handle(PageCommand.Parse(message));
 
         KeepLive();
 
@@ -138,7 +143,7 @@ internal sealed class EditorSession
     {
         _wasInLayout = false;
         CloseEditor();
-        _page.Show(null);
+        Show(null);
     }
 
     private void Handle(PageCommand command)
@@ -406,15 +411,18 @@ internal sealed class EditorSession
 
         if (!_isEnabled)
         {
-            _page.Show(null);
+            Show(null);
 
             return;
         }
 
         var path = _home == null ? "" : LayoutStore.ShownPath(_home);
 
-        _page.Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap)));
+        Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap)));
     }
+
+    /// <summary>The view the panel on the Layout screen draws from, or null to take the panel away.</summary>
+    private void Show(string? viewJson) => _page.Call("show(" + (viewJson ?? "null") + ")");
 
     private void DrawBoxes()
     {

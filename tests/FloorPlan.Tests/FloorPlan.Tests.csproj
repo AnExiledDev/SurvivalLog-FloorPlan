@@ -6,16 +6,22 @@
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <ToolkitDll Condition="'$(ToolkitDll)' == ''">D:\devnew\game-mods\SurvivalLog\mods\sl-exiled-toolkit\src\ExiledToolkit\bin\Release\ExiledToolkit.dll</ToolkitDll>
+    <!-- The Toolkit's source folder, beside the bin\Release folder its DLL is built into. -->
+    <ToolkitBin>$([System.IO.Path]::GetDirectoryName('$(ToolkitDll)'))</ToolkitBin>
+    <ToolkitSrc>$([System.IO.Path]::GetFullPath('$(ToolkitBin)/../..'))</ToolkitSrc>
   </PropertyGroup>
 
-  <!-- The pure core is compiled straight in, so the tests need none of the game or BepInEx assemblies. -->
+  <!-- The pure core is compiled straight in, with the one Toolkit helper it uses, so the tests need none of the game or BepInEx assemblies. -->
   <ItemGroup>
     <Compile Include="..\..\src\FloorPlan\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="$(ToolkitSrc)/Core/Phrase.cs" Link="Toolkit\Phrase.cs" />
   </ItemGroup>
 
-  <!-- The page script, as the plugin ships it, run in Jint against a fake Root.html and Layout screen. -->
+  <!-- The page script, as the plugin ships it, run in Jint against a fake Root.html and Layout screen, with the Toolkit's page API it uses. -->
   <ItemGroup>
     <EmbeddedResource Include="..\..\src\FloorPlan\page.js" LogicalName="FloorPlan.page.js" Link="page.js" />
+    <EmbeddedResource Include="$(ToolkitSrc)/api.js" LogicalName="ExiledToolkit.api.js" Link="Toolkit\api.js" />
     <EmbeddedResource Include="FakePage.js" LogicalName="FloorPlan.Tests.FakePage.js" />
   </ItemGroup>
 

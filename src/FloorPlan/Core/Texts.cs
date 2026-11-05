@@ -1,15 +1,8 @@
 using System.Collections.Generic;
 using System.Globalization;
+using ExiledToolkit.Kit;
 
 namespace FloorPlan.Core;
-
-/// <summary>One piece of on-screen text in the two languages the game ships. {0}, {1} are filled in by Say.</summary>
-public readonly record struct Phrase(string En, string Zh)
-{
-    public string Pick(bool isChinese) => isChinese ? Zh : En;
-
-    public string Say(bool isChinese, params object[] args) => string.Format(CultureInfo.InvariantCulture, Pick(isChinese), args);
-}
 
 /// <summary>The words the editor bar shows. Slot type names are the game's own (Config_SlotType).</summary>
 public static class Texts

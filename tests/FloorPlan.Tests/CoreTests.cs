@@ -170,30 +170,6 @@ public class PageCommandTests
     }
 }
 
-/// <summary>Every editor key is unbound by default and stays quiet while the player types.</summary>
-public class HotkeyTests
-{
-    [Fact]
-    public void Keys_start_unbound()
-    {
-        Assert.Equal("None", Hotkey.DefaultKey);
-    }
-
-    [Fact]
-    public void A_bound_key_fires_on_its_press_unless_the_player_is_typing()
-    {
-        Assert.True(Hotkey.Fires(true, () => true, () => false));
-        Assert.False(Hotkey.Fires(true, () => true, () => true));
-        Assert.False(Hotkey.Fires(true, () => false, () => false));
-    }
-
-    [Fact]
-    public void An_unbound_key_asks_nothing()
-    {
-        Assert.False(Hotkey.Fires(false, () => throw new InvalidOperationException("asked for a press"), () => throw new InvalidOperationException("asked about typing")));
-    }
-}
-
 /// <summary>The panel's view: every word in the game's language, the selection described, the counts and the file named.</summary>
 public class EditorViewTests
 {

@@ -5,17 +5,29 @@ namespace FloorPlan.Tests;
 
 /// <summary>
 /// page.js exactly as the plugin embeds it, run in Jint on top of FakePage.js (Root.html, the Layout screen and the
-/// vuplex bridge). The calls into the script are the ones WebPage makes, and what the script posts is parsed with the
-/// real PageCommand, so a test sees the commands the plugin would act on.
+/// vuplex bridge) and Exiled's Toolkit's page API (api.js, from the Toolkit's source). The calls into the script are the
+/// ones the plugin makes, and what the script posts is parsed with the real PageCommand, so a test sees the commands
+/// the plugin would act on.
 /// </summary>
 internal sealed class PageScript
 {
     private readonly Engine _engine = new();
 
-    public PageScript()
+    /// <param name="isToolkitFirst">Whether the game ran the Toolkit's script before page.js; false runs page.js alone until <see cref="LoadToolkit"/>.</param>
+    public PageScript(bool isToolkitFirst = true)
     {
         _engine.Execute(Resource("FloorPlan.Tests.FakePage.js"));
+
+        if (isToolkitFirst) LoadToolkit();
+
         _engine.Execute(Resource("FloorPlan.page.js"));
+        Hear();
+    }
+
+    /// <summary>The game running the Toolkit's page API script in Root.html.</summary>
+    public void LoadToolkit()
+    {
+        _engine.Execute(Resource("ExiledToolkit.api.js"));
         Hear();
     }
 
@@ -37,7 +49,7 @@ internal sealed class PageScript
 
     public int Count(string expression) => (int)_engine.Evaluate($"({expression}).length").AsNumber();
 
-    /// <summary>One run of the script's 400 ms page check.</summary>
+    /// <summary>One run of the Toolkit's page check (every 250 ms in the game).</summary>
     public void Poll() => Run("poll()");
 
     public void OpenLayout() => Run("openLayout()");

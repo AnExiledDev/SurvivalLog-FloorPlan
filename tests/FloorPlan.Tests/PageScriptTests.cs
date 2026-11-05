@@ -185,6 +185,39 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void A_panel_the_game_took_out_of_the_Layout_page_is_put_back_at_the_next_check()
+    {
+        var page = OnLayout(ViewOf(null));
+
+        page.Run("panel().remove()");
+        page.Poll();
+
+        Assert.Contains("Student's home", page.Text("panel().textContent"));
+    }
+
+    [Fact]
+    public void Run_before_the_Toolkit_the_panel_waits_for_it_and_keeps_the_view_sent_meanwhile()
+    {
+        var page = new PageScript(isToolkitFirst: false);
+
+        page.OpenLayout();
+        page.Show(ViewOf(null));
+        page.Poll();
+
+        Assert.False(page.Is("panel()"));
+        Assert.DoesNotContain("slmod|floorplan|ready", page.Messages);
+
+        page.LoadToolkit();
+
+        Assert.Contains("Student's home", page.Text("panel().textContent"));
+        Assert.Contains("slmod|floorplan|ready", page.Messages);
+
+        page.Click("panelButton('toggle')");
+
+        Assert.IsType<PageCommand.Toggle>(Assert.Single(page.Sent));
+    }
+
+    [Fact]
     public void Nothing_is_drawn_outside_the_Layout_screen()
     {
         var page = new PageScript();

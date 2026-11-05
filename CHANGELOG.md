@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Now uses Exiled's Toolkit for its shared parts, so it needs Exiled's Toolkit 0.19.0 or newer.
+
 ## 0.3.0
 
 - **Slide until it touches**: the Left, Away, Near and Right buttons under the selected spot slide it until it meets a wall, flush, or another spot, with a 2 cm gap left between the two.

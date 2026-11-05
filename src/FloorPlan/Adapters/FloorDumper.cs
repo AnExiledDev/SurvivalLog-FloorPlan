@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using ExiledToolkit.Game;
 using FloorPlan.Core;
 using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Logic;

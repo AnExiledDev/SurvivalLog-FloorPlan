@@ -13,7 +13,7 @@ function setInterval(callback) {
   return intervals.length;
 }
 
-// One run of every interval the script set, which is how its 400 ms page check runs.
+// One run of every interval the scripts set, which is how the Toolkit's page check runs.
 function poll() {
   intervals.slice().forEach(function (callback) { callback(); });
 }
@@ -230,6 +230,11 @@ var FakeDocument = class {
 
   createDocumentFragment() { return new FakeElement('#fragment'); }
 
+  // A live list in a browser, so holding it costs no search and it is not counted as one.
+  getElementsByTagName(tagName) {
+    return descendantsOf([this.head, this.body]).filter(function (element) { return element.tagName === tagName; });
+  }
+
   getElementById(id) {
     searches++;
 
@@ -263,6 +268,7 @@ function openLayout() {
 
   frame.src = 'https://game.local/UI/BuildTips/BuildTips.html';
   frame.contentDocument = new FakeDocument();
+  frame.contentDocument.defaultView = { location: { href: frame.src } };
 
   return frame;
 }

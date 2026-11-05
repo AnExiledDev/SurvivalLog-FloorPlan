@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ExiledToolkit;
+using ExiledToolkit.Game;
 using FloorPlan.Core;
 using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Logic;
