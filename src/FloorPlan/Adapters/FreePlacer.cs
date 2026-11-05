@@ -522,7 +522,7 @@ internal sealed class FreePlacer
         return null;
     }
 
-    /// <summary>The walkable floor, read once for each waiting piece; without it the wall checks are left out, and the log says why.</summary>
+    /// <summary>The walkable floor, read once for each waiting piece, to tell which room a click is in; without it the nearest spot decides, and the log says why.</summary>
     private NavWalkMesh? Walk(FurnitureFixer.Game game)
     {
         if (_isWalkLooked) return _walk;
@@ -532,7 +532,7 @@ internal sealed class FreePlacer
 
         if (_walk == null)
         {
-            if (_reported.Add("walk " + reason)) _log("free placement checks no walls: " + reason);
+            if (_reported.Add("walk " + reason)) _log("free placement finds rooms without the walkable floor: " + reason);
         }
         else if (_reported.Add("walk ok"))
         {

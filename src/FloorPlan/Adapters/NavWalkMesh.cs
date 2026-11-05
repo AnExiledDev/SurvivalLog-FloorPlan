@@ -33,7 +33,7 @@ internal sealed class NavWalkMesh : IWalkMesh
 
     /// <summary>
     /// The walkable floor around the player character, or null when there is none to read (no NavMesh under the
-    /// character, or the reads fail), in which case free placement checks no walls. Reason says why for the log.
+    /// character, or the reads fail), in which case the nearest spot decides which room a click is in. Reason says why for the log.
     /// </summary>
     public static NavWalkMesh? Around(LeadingRole role, Action<string> log, out string reason)
     {

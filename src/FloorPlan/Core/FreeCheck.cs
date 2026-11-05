@@ -175,8 +175,8 @@ public sealed record FreeVerdict(FreeProblem Problem, string? With, FloorQuad Ar
 /// <summary>
 /// Whether a piece of furniture placed freely fits where it was put. The game checks nothing of the kind for a spot it
 /// did not make itself, and its characters walk through furniture on a NavMesh furniture leaves alone, so these checks
-/// are what keep a home usable: no piece in another or in a wall, the floor in front of doors clear, and the place a
-/// character stands to use each piece free and on the walkable floor.
+/// are what keep a home usable: no piece in another, the floor in front of doors clear, and the place a character
+/// stands to use each piece free of furniture. The walkable floor checks are kept but not run (see Check).
 /// </summary>
 public static class FreeCheck
 {
@@ -248,11 +248,13 @@ public static class FreeCheck
             }
         }
 
-        if (walk == null) return Fail(FreeProblem.None, null);
+        // The walkable floor checks (WalkChecks: in a wall, off the floor, nowhere to stand) are unhooked on purpose. The
+        // NavMesh stops short of walls and has gaps of its own, so they refused a lot of floor a piece fits on, and players
+        // find out what blocks walking by moving things themselves. The code, its tests and the walk and agentRadius
+        // parameters stay, so hooking them back is the one line below.
+        // if (walk != null) return Fail(WalkChecks(piece, walk, agentRadius), null);
 
-        var problem = Walls(piece, walk, agentRadius);
-
-        return Fail(problem, null);
+        return Fail(FreeProblem.None, null);
     }
 
     /// <summary>
@@ -353,9 +355,10 @@ public static class FreeCheck
     /// <summary>
     /// Whether the floor under the box is walkable floor of one room: the middle and points every WallStep meters across
     /// the box must each be on the walkable floor or within a character's radius of it (the walkable floor stops short
-    /// of walls by that much), on the same floor, and reached from the middle in a straight line.
+    /// of walls by that much), on the same floor, and reached from the middle in a straight line. Not run by Check for
+    /// now; see the note there.
     /// </summary>
-    private static FreeProblem Walls(FreePiece piece, IWalkMesh walk, double agentRadius)
+    public static FreeProblem WalkChecks(FreePiece piece, IWalkMesh walk, double agentRadius)
     {
         var box = piece.Box;
         var y = piece.Pose.Y;

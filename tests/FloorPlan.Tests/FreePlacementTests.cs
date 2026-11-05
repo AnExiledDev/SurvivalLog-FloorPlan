@@ -319,14 +319,17 @@ public class FreeCheckTests
         Assert.True(Check(Piece(0, 0, stand: new FloorSpot(0, 0, 0.9)), scene).IsOk);
     }
 
+    // The walkable floor checks are unhooked from Check but kept, so they are tested on their own.
+    private static FreeProblem WalkChecks(FreePiece piece, IWalkMesh walk) => FreeCheck.WalkChecks(piece, walk, 0.5);
+
     [Fact]
     public void A_piece_flush_with_a_wall_fits_but_one_pushed_into_it_does_not()
     {
         // One room from 0 to 5, its walkable floor 0.5 back from the walls, and the next room past a 20 cm wall.
         var walk = new FakeWalk().Room(0.5, 0.5, 4.5, 4.5).Room(5.7, 0.5, 9.5, 4.5);
 
-        Assert.True(Check(Piece(4.5, 2), Scene(), walk).IsOk);
-        Assert.Equal(FreeProblem.Wall, Check(Piece(5.0, 2), Scene(), walk).Problem);
+        Assert.Equal(FreeProblem.None, WalkChecks(Piece(4.5, 2), walk));
+        Assert.Equal(FreeProblem.Wall, WalkChecks(Piece(5.0, 2), walk));
     }
 
     [Fact]
@@ -334,8 +337,8 @@ public class FreeCheckTests
     {
         var walk = new FakeWalk().Room(0.5, 0.5, 4.5, 4.5);
 
-        Assert.Equal(FreeProblem.OffFloor, Check(Piece(5.2, 2), Scene(), walk).Problem);
-        Assert.Equal(FreeProblem.OffFloor, Check(Piece(2, 2), Scene(), new FakeWalk().Room(0.5, 0.5, 4.5, 4.5, y: 3)).Problem);
+        Assert.Equal(FreeProblem.OffFloor, WalkChecks(Piece(5.2, 2), walk));
+        Assert.Equal(FreeProblem.OffFloor, WalkChecks(Piece(2, 2), new FakeWalk().Room(0.5, 0.5, 4.5, 4.5, y: 3)));
     }
 
     [Fact]
@@ -343,8 +346,18 @@ public class FreeCheckTests
     {
         var walk = new FakeWalk().Room(0.5, 0.5, 4.5, 4.5).Room(5.7, 0.5, 9.5, 4.5);
 
-        Assert.Equal(FreeProblem.StandBlocked, Check(Piece(4.5, 2, stand: new FloorSpot(5.5, 0, 2)), Scene(), walk).Problem);
-        Assert.True(Check(Piece(4.5, 2, stand: new FloorSpot(3.6, 0, 2)), Scene(), walk).IsOk);
+        Assert.Equal(FreeProblem.StandBlocked, WalkChecks(Piece(4.5, 2, stand: new FloorSpot(5.5, 0, 2)), walk));
+        Assert.Equal(FreeProblem.None, WalkChecks(Piece(4.5, 2, stand: new FloorSpot(3.6, 0, 2)), walk));
+    }
+
+    [Fact]
+    public void Walls_and_the_edge_of_the_walkable_floor_refuse_nothing_while_the_walk_checks_are_unhooked()
+    {
+        var walk = new FakeWalk().Room(0.5, 0.5, 4.5, 4.5).Room(5.7, 0.5, 9.5, 4.5);
+
+        Assert.True(Check(Piece(5.0, 2), Scene(), walk).IsOk);
+        Assert.True(Check(Piece(20, 20), Scene(), walk).IsOk);
+        Assert.True(Check(Piece(4.5, 2, stand: new FloorSpot(5.5, 0, 2)), Scene(), walk).IsOk);
     }
 
     [Fact]

@@ -5,7 +5,7 @@
 - Place packages and move furniture anywhere on open floor. While you place a package or move a piece that stands on the floor, click any open floor on the Layout screen and it goes there, lined up with the room's grid. One grid square is the size of a small spot.
 - The piece shows under the mouse before you click: green where it fits, red where it does not, with an arrow for the way it will face. Floor too narrow to walk through beside it shows red.
 - **Turn left** and **Turn right** on the panel turn the piece before you click. The `TurnLeft` and `TurnRight` keys do the same when you set them.
-- A piece can't go on other furniture, in front of a door, where deliveries are put down, into a wall, outside the home, in a part of the home that is not open yet, or in a room the game keeps it out of. A message says which.
+- A piece can't go on other furniture, in front of a door, where deliveries are put down, outside the home, in a part of the home that is not open yet, or in a room the game keeps it out of. A message says which.
 - The game's own spots still work as before. A game spot that a freely placed piece stands in the way of can't be used until you move that piece.
 - Furniture placed freely stays where you put it when you save and load the game.
 - New settings: `Enabled`, `GridStep` and `DoorClearance` under `[FreePlacement]`.

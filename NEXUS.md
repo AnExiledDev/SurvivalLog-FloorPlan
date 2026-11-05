@@ -12,7 +12,7 @@ Or skip spots altogether: place a package or move a piece onto any open floor, l
 [list]
 [*][b]Anywhere on open floor[/b]: while you place a package or move a piece that stands on the floor, click any open floor on the Layout screen and it goes there, snapped to a grid that follows the room's own spots. One square is the size of a small spot.[/*]
 [*][b]See it before you click[/b]: the piece shows under the mouse, green where it fits and red where not, with an arrow for the way it will face. [b]Turn left[/b] and [b]Turn right[/b] on the panel turn it.[/*]
-[*][b]Only where it fits[/b]: not on other furniture, in front of a door, where deliveries are put down, in a wall, outside the home, in a part of the home that is not open yet, or in a room the game keeps it out of. A message says what is in the way.[/*]
+[*][b]Only where it fits[/b]: not on other furniture, in front of a door, where deliveries are put down, outside the home, in a part of the home that is not open yet, or in a room the game keeps it out of. A message says what is in the way.[/*]
 [*][b]The game's spots still work[/b], your character still walks over and builds it, and furniture placed freely stays put when you save and load.[/*]
 [/list]
 
@@ -96,7 +96,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [list]
 [*][b]任意空地[/b]：在「布局」界面放置包裹或移动落地家具时，点击任意空地，家具就会放到那里，并对齐沿房间原有槽位排列的网格。每格与小槽位一样大。[/*]
 [*][b]点击前先预览[/b]：家具显示在鼠标下方，能放下时为绿色，不能时为红色，箭头显示它的朝向。用面板上的「左转」和「右转」调整朝向。[/*]
-[*][b]只放在放得下的地方[/b]：不能放在其他家具上、门前、包裹送达时放下的位置、墙内、家外面、家里还没有开放的部分，或游戏不允许放这件家具的房间。会有提示说明被什么挡住。[/*]
+[*][b]只放在放得下的地方[/b]：不能放在其他家具上、门前、包裹送达时放下的位置、家外面、家里还没有开放的部分，或游戏不允许放这件家具的房间。会有提示说明被什么挡住。[/*]
 [*][b]游戏原有的槽位照常可用[/b]，角色照常走过去摆放，自由摆放的家具在存档和读档后留在原处。[/*]
 [/list]
 
