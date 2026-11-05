@@ -32,8 +32,9 @@ public readonly record struct FreeFaces(double? LowU, double? HighU, double? Low
 
 /// <summary>
 /// Walls and railings, found among the home's boxes: a box no thicker than MaxThickness and at least MinLength long,
-/// standing on the floor. Free placement lines its squares up on the face of the wall nearest the mouse on each axis
-/// and puts a piece flush with a wall it comes near, as the game's own spots are.
+/// standing on the floor. Free placement lines its squares up on the low wall of the room on each axis, so the grid
+/// stays put wherever the mouse is in the room, and puts a piece flush with a wall it comes near, as the game's own
+/// spots are.
 /// </summary>
 public static class FreeWalls
 {
@@ -65,24 +66,18 @@ public static class FreeWalls
     }
 
     /// <summary>
-    /// The grid with its lines on the nearer of the two wall faces each way, when there is one; along an axis with no
-    /// wall in reach it keeps its own lines.
+    /// The grid with its lines on the low wall's face each way, or on the high wall's when there is no low one; along an
+    /// axis with no wall in reach it keeps its own lines. Always the same wall, so crossing the middle of a room does not
+    /// move the grid; the strip left by the far wall is cut off there when the squares are drawn.
     /// </summary>
-    public static FreeGridFrame Align(FreeGridFrame grid, FreeFaces faces, double x, double z)
+    public static FreeGridFrame Align(FreeGridFrame grid, FreeFaces faces) => grid with
     {
-        var (u, v) = grid.ToGrid(x, z);
+        OffsetU = OffsetOf(faces.LowU ?? faces.HighU, grid.OffsetU, grid.Step),
+        OffsetV = OffsetOf(faces.LowV ?? faces.HighV, grid.OffsetV, grid.Step),
+    };
 
-        return grid with
-        {
-            OffsetU = OffsetOf(faces.LowU, faces.HighU, u, grid.OffsetU, grid.Step),
-            OffsetV = OffsetOf(faces.LowV, faces.HighV, v, grid.OffsetV, grid.Step),
-        };
-    }
-
-    private static double OffsetOf(double? low, double? high, double at, double own, double step)
+    private static double OffsetOf(double? face, double own, double step)
     {
-        double? face = low is { } l && (high is not { } h || at - l <= h - at) ? low : high;
-
         if (face is not { } f || step <= 0) return own;
 
         var offset = f - Math.Floor(f / step) * step;
@@ -153,6 +148,59 @@ public sealed class FreeWallSet
 
         return new FreeFaces(lowU, highU, lowV, highV);
     }
+
+    /// <summary>A part of a square narrower than this, left by a wall, is not drawn.</summary>
+    public const double MinCell = 0.1;
+
+    /// <summary>
+    /// A square of the grid (u0 to u1, v0 to v1) cut at the walls that run across it: a wall running along more than
+    /// half of a part splits it into what lies on each side of the wall, so no part reaches into a wall and the strip a
+    /// room leaves by its far wall is its own part. Parts narrower than MinCell are left out.
+    /// </summary>
+    public List<(double U0, double U1, double V0, double V1)> Cut(double u0, double u1, double v0, double v1)
+    {
+        var parts = new List<(double U0, double U1, double V0, double V1)> { (u0, u1, v0, v1) };
+
+        foreach (var face in _alongV)
+        {
+            parts = Split(parts, p => Across(face, p.U0, p.U1, p.V0, p.V1), p => new[] { p with { U1 = Math.Min(p.U1, face.Low) }, p with { U0 = Math.Max(p.U0, face.High) } });
+        }
+
+        foreach (var face in _alongU)
+        {
+            parts = Split(parts, p => Across(face, p.V0, p.V1, p.U0, p.U1), p => new[] { p with { V1 = Math.Min(p.V1, face.Low) }, p with { V0 = Math.Max(p.V0, face.High) } });
+        }
+
+        return parts;
+    }
+
+    private static List<(double U0, double U1, double V0, double V1)> Split(
+        List<(double U0, double U1, double V0, double V1)> parts,
+        Func<(double U0, double U1, double V0, double V1), bool> isAcross,
+        Func<(double U0, double U1, double V0, double V1), (double U0, double U1, double V0, double V1)[]> sides)
+    {
+        var next = new List<(double U0, double U1, double V0, double V1)>();
+
+        foreach (var part in parts)
+        {
+            if (!isAcross(part))
+            {
+                next.Add(part);
+                continue;
+            }
+
+            foreach (var side in sides(part))
+            {
+                if (side.U1 - side.U0 >= MinCell && side.V1 - side.V0 >= MinCell) next.Add(side);
+            }
+        }
+
+        return next;
+    }
+
+    /// <summary>Whether the wall cuts into the part across it and runs along more than half of it.</summary>
+    private static bool Across(Face face, double from, double to, double alongFrom, double alongTo) =>
+        face.Low < to && face.High > from && Math.Min(alongTo, face.To) - Math.Max(alongFrom, face.From) > (alongTo - alongFrom) / 2;
 
     /// <summary>The nearest face on each side of the point across the walls, of walls that run past it along them.</summary>
     private static (double? Low, double? High) Nearest(List<Face> faces, double across, double along)

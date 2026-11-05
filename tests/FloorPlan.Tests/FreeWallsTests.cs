@@ -65,7 +65,7 @@ public class FreeWallsTests
     }
 
     [Fact]
-    public void The_squares_line_up_on_the_face_of_the_nearest_wall_on_each_side()
+    public void The_squares_line_up_on_the_face_of_a_wall_on_either_side()
     {
         var walls = new FreeWallSet(new[] { Wall }, 0, 0);
         var grid = new FreeGridFrame(0, 0.3, 0.3, 1.0);
@@ -77,13 +77,13 @@ public class FreeWallsTests
         Assert.Equal(2.0, left.HighU!.Value, 6);
         Assert.Null(left.LowU);
         Assert.Equal(2.2, right.LowU!.Value, 6);
-        Assert.Equal(0.0, FreeWalls.Align(grid, left, 1.4, 1).OffsetU, 6);
-        Assert.Equal(0.2, FreeWalls.Align(grid, right, 2.7, 1).OffsetU, 6);
-        Assert.Equal(0.3, FreeWalls.Align(grid, right, 2.7, 1).OffsetV, 6);
+        Assert.Equal(0.0, FreeWalls.Align(grid, left).OffsetU, 6);
+        Assert.Equal(0.2, FreeWalls.Align(grid, right).OffsetU, 6);
+        Assert.Equal(0.3, FreeWalls.Align(grid, right).OffsetV, 6);
     }
 
     [Fact]
-    public void The_squares_line_up_on_the_wall_nearest_the_mouse()
+    public void The_squares_line_up_on_the_room_s_low_wall_wherever_the_mouse_is_in_the_room()
     {
         var walls = new FreeWallSet(new[] { Box("Far", 0, -1, 0.1, 5), Box("Near", 1.0, -1, 1.15, 5), Box("Other", 5.0, -1, 5.2, 5) }, 0, 0);
         var grid = new FreeGridFrame(0, 0.5, 0.5, 1.0);
@@ -94,9 +94,10 @@ public class FreeWallsTests
         // Of the two walls on the low side, the nearer one's face counts.
         Assert.Equal(1.15, nearLow.LowU!.Value, 6);
         Assert.Equal(5.0, nearLow.HighU!.Value, 6);
-        // The grid takes the face nearer the mouse, whichever side it is on.
-        Assert.Equal(0.15, FreeWalls.Align(grid, nearLow, 1.5, 1).OffsetU, 6);
-        Assert.Equal(0.0, FreeWalls.Align(grid, nearHigh, 4.6, 1).OffsetU, 6);
+        // The grid keeps the low wall's face even with the mouse by the high wall, so it does not move as the mouse
+        // crosses the room.
+        Assert.Equal(0.15, FreeWalls.Align(grid, nearLow).OffsetU, 6);
+        Assert.Equal(0.15, FreeWalls.Align(grid, nearHigh).OffsetU, 6);
     }
 
     [Fact]
@@ -106,7 +107,7 @@ public class FreeWallsTests
 
         Assert.NotNull(walls.FacesAt(1.4, 5.8).HighU);
         Assert.Null(walls.FacesAt(1.4, 7).HighU);
-        Assert.Equal(new FreeGridFrame(0, 0.3, 0.3, 1.0), FreeWalls.Align(new FreeGridFrame(0, 0.3, 0.3, 1.0), walls.FacesAt(1.4, 7), 1.4, 7));
+        Assert.Equal(new FreeGridFrame(0, 0.3, 0.3, 1.0), FreeWalls.Align(new FreeGridFrame(0, 0.3, 0.3, 1.0), walls.FacesAt(1.4, 7)));
     }
 
     [Fact]
@@ -119,15 +120,20 @@ public class FreeWallsTests
     }
 
     [Fact]
-    public void A_piece_near_a_wall_goes_flush_with_it()
+    public void A_piece_that_leaves_less_than_a_square_by_a_wall_goes_flush_with_it_but_furniture_pulls_only_from_half_a_square()
     {
         var grid = new FreeGridFrame(0, 0, 0, 0.25);
         var box = FreeGrid.DefaultFootprint(SlotTypes.Small);
+        var low = new FreeFaces(0.12, null, null, null);
 
         Assert.Equal(1.5, FreeGrid.Snap(grid, box, 0, 1.55, 0, 0.5).X, 6);
         Assert.Equal(1.6, FreeGrid.Snap(grid, box, 0, 1.55, 0, 0.5, new FreeFaces(null, 2.1, null, null)).X, 6);
-        Assert.Equal(0.62, FreeGrid.Snap(grid, box, 0, 0.6, 0, 0.5, new FreeFaces(0.12, null, null, null)).X, 6);
-        Assert.Equal(0.75, FreeGrid.Snap(grid, box, 0, 0.7, 0, 0.5, new FreeFaces(0.12, null, null, null)).X, 6);
+        Assert.Equal(0.62, FreeGrid.Snap(grid, box, 0, 0.6, 0, 0.5, low).X, 6);
+        // 13 cm left by the wall holds no square, so the piece goes flush; 38 cm holds one, so it stays.
+        Assert.Equal(0.62, FreeGrid.Snap(grid, box, 0, 0.7, 0, 0.5, low).X, 6);
+        Assert.Equal(1.0, FreeGrid.Snap(grid, box, 0, 0.9, 0, 0.5, low).X, 6);
+        // The same 13 cm by the side of furniture is past half a square, so a walkway there can be kept.
+        Assert.Equal(0.75, FreeGrid.Snap(grid, box, 0, 0.7, 0, 0.5, low, new FreeFaces(null, null, null, null)).X, 6);
     }
 
     [Fact]
@@ -271,43 +277,50 @@ public class FreeWallsTests
         var refused = cells.Where(c => !c.IsOk).ToList();
 
         Assert.Equal(16, cells.Count);
-        Assert.All(cells, c => Assert.Equal(0.5, c.Half, 6));
+        Assert.All(cells, c => Assert.Equal((1.0, 1.0), (Math.Round(c.Box.MaxX - c.Box.MinX, 6), Math.Round(c.Box.MaxZ - c.Box.MinZ, 6))));
         Assert.Single(refused);
         Assert.Equal((1.5, 1.5, FreeProblem.Overlap, "Chair"), (refused[0].Pose.X, refused[0].Pose.Z, refused[0].Problem, refused[0].With));
     }
 
     [Fact]
-    public void The_squares_shown_sit_on_one_grid_lined_up_on_the_wall_nearest_the_mouse()
+    public void A_square_a_wall_runs_across_is_split_at_the_wall_and_not_refused()
     {
-        // The wall is 0.2 m thick, so the squares past it can't line up on both of its faces: they keep the near one's
-        // grid, and the square the wall runs through is red, rather than a second grid overlapping the first.
+        // The wall is 0.2 m thick, so the squares past it can't line up on both of its faces. The square it runs through
+        // is split into the part on each side, and neither part is red: the wall is not floor anyone can use.
         var shape = new FakeShape { Floor = new FloorRect(0, 0, 5, 4), Things = { Wall } };
         var cells = CellsAt(Context(shape, spot: Spot(0.3, 0.5)), 1.4, 1.5);
+        var split = cells.Where(c => Math.Abs(c.Pose.X - 2.5) < 1e-6 && Math.Abs(c.Pose.Z - 1.5) < 1e-6).ToList();
 
         Assert.All(cells, c => Assert.Equal(0.5, Math.Abs(c.Pose.X - Math.Floor(c.Pose.X)), 6));
         Assert.All(cells, c => Assert.Equal(0.5, Math.Abs(c.Pose.Z - Math.Floor(c.Pose.Z)), 6));
         Assert.Contains(cells, c => c.IsOk && Math.Abs(c.Pose.X - 1.5) < 1e-6);
-        Assert.Contains(cells, c => c.IsOk && Math.Abs(c.Pose.X - 3.5) < 1e-6);
-        Assert.Contains(cells, c => c.Problem == FreeProblem.Wall && Math.Abs(c.Pose.X - 2.5) < 1e-6);
-        Assert.DoesNotContain(cells, c => c.IsOk && c.Area.Overlaps(Wall.Area, 0.01));
+        Assert.Single(split);
+        Assert.True(split[0].IsOk);
+        Assert.Equal(-0.3, split[0].Box.MinX, 6);
+        Assert.Equal(0.5, split[0].Box.MaxX, 6);
+        Assert.DoesNotContain(cells, c => c.Problem == FreeProblem.Wall);
+        Assert.DoesNotContain(cells, c => c.Area.Overlaps(Wall.Area, 0.01));
     }
 
     [Fact]
-    public void The_squares_shown_line_up_with_the_piece_even_when_its_middle_is_nearer_the_other_wall()
+    public void The_grid_stays_put_across_the_room_and_the_far_wall_still_takes_a_piece_flush()
     {
-        // A room 5.3 m wide: the mouse at 2.64 is nearer the west wall, so the piece is put on squares from that wall
-        // (2 to 4), but the piece's middle (3.0) is nearer the east wall, whose squares are 0.3 m over. The squares drawn
-        // must be the piece's own, or its edges fall in the middle of them.
+        // A room 5.3 m wide: the grid lines up on the west wall wherever the mouse is, so the last 30 cm by the east wall
+        // are a strip of floor of their own, and a piece that would leave that strip goes flush with the east wall.
         var shape = new FakeShape { Floor = new FloorRect(0, 0, 5.3, 4), Things = { Box("Wall_W", -0.2, -1, 0, 5), Box("Wall_E", 5.3, -1, 5.5, 5) } };
-        var context = new FreeContext("student", SlotTypes.Large, null, new[] { Spot(0.5, 0.5) }, FreeScene.Empty, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5, null, null, shape, false);
-        var aim = FreePlacement.Aim(context, Floors.Ground, 2.64, 0, 1.5, 0);
-        var cells = FreePlacement.Cells(context, Floors.Ground, aim.Grid, aim.Spot.Pose.X, 0, aim.Spot.Pose.Z);
+        var context = Context(shape, nudge: false);
+        var west = FreePlacement.Aim(context, Floors.Ground, 1.5, 0, 1.5, 0);
+        var east = FreePlacement.Aim(context, Floors.Ground, 4.9, 0, 1.5, 0);
+        var cells = FreePlacement.Cells(context, Floors.Ground, east.Grid, 4.9, 0, 1.5);
+        var strip = cells.Where(c => Math.Abs(c.Pose.X - 5.5) < 1e-6 && Math.Abs(c.Pose.Z - 1.5) < 1e-6).ToList();
 
-        Assert.Equal(3.0, aim.Spot.Pose.X, 6);
-        Assert.NotEmpty(cells);
-        Assert.All(cells, c => Assert.Equal(0.5, c.Pose.X - Math.Floor(c.Pose.X), 6));
-        Assert.Contains(cells, c => Math.Abs(c.Pose.X - 2.5) < 1e-6 && Math.Abs(c.Pose.Z - aim.Spot.Pose.Z + 0.5) < 1e-6);
-        Assert.Contains(cells, c => Math.Abs(c.Pose.X - 3.5) < 1e-6 && Math.Abs(c.Pose.Z - aim.Spot.Pose.Z - 0.5) < 1e-6);
+        Assert.Equal(west.Grid, east.Grid);
+        Assert.Equal(0.0, east.Grid.OffsetU, 6);
+        Assert.Equal(4.8, east.Spot.Pose.X, 6);
+        Assert.Equal(3.5, FreePlacement.Aim(context, Floors.Ground, 3.6, 0, 1.5, 0).Spot.Pose.X, 6);
+        Assert.Single(strip);
+        Assert.True(strip[0].IsOk);
+        Assert.Equal((-0.5, -0.2), (Math.Round(strip[0].Box.MinX, 6), Math.Round(strip[0].Box.MaxX, 6)));
     }
 
     [Fact]

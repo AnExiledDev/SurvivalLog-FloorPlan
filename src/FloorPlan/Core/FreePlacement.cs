@@ -57,12 +57,15 @@ public sealed record FreeContext(
 /// <summary>Where a piece would go for a click, and whether it fits there.</summary>
 public sealed record FreeAim(FreeSpot Spot, FreePiece Piece, FreeVerdict Verdict, FreeGridFrame Grid);
 
-/// <summary>One square of the grid drawn around the mouse: its point (its middle, turned with the grid), half its width, and whether a piece may cover it.</summary>
-public sealed record FreeCell(Pose Pose, double Half, FreeProblem Problem, string? With)
+/// <summary>
+/// One square of the grid drawn around the mouse: its point (the whole square's middle, turned with the grid), the box
+/// around that point it covers (the whole square, or less where a wall cuts it off), and whether a piece may cover it.
+/// </summary>
+public sealed record FreeCell(Pose Pose, Footprint Box, FreeProblem Problem, string? With)
 {
     public bool IsOk => Problem == FreeProblem.None;
 
-    public FloorQuad Area => FloorQuad.Square(Pose.X, Pose.Z, Half, Pose.Ry);
+    public FloorQuad Area => FloorQuad.Of(Box, Pose);
 }
 
 /// <summary>
@@ -97,8 +100,8 @@ public static class FreePlacement
 
     /// <summary>
     /// Where a piece goes for a click at (x, y, z) on that floor, turned that many quarter turns on the room's grid,
-    /// and whether it fits. The grid lines up on the wall faces nearest the click, and a piece near a wall goes flush
-    /// with it. When it does not fit there it moves one square over, to the nearest place it fits that still covers
+    /// and whether it fits. The grid lines up on the room's low wall each way, and a piece near a wall goes flush with
+    /// it. When it does not fit there it moves one square over, to the nearest place it fits that still covers
     /// the floor near the click. The game reads whether a spot is open and which furniture its room takes off the
     /// spot's own row, and a free spot's row has neither, so both are checked here against the game's spot nearest the
     /// piece.
@@ -109,7 +112,7 @@ public static class FreePlacement
         var floorY = FreeGrid.FloorY(x, y, z, context.Spots, map);
         var frame = FreeGrid.Frame(context.Spots, map, room, context.Step, type => context.FootprintOf(type));
         var faces = WallsOf(context, map, floorY, frame.Theta)?.FacesAt(x, z) ?? default;
-        var grid = FreeWalls.Align(frame, faces, x, z);
+        var grid = FreeWalls.Align(frame, faces);
         var box = context.FootprintOf(context.Type);
         var first = AimAt(context, map, room, grid, box, SnapBeside(context, grid, box, turn, x, floorY, z, faces));
 
@@ -144,7 +147,10 @@ public static class FreePlacement
     /// <summary>
     /// The squares of the grid around (x, y, z) on that floor, with whether a piece may cover each: what the player sees
     /// of the grid. All of them sit on the grid given, the one the piece under the mouse was put on (FreeAim.Grid), so
-    /// the piece's edges and the squares' lines meet and the rows never overlap. Squares outside the home are left out.
+    /// the piece's edges and the squares' lines meet and the rows never overlap. A square a wall runs across is split at
+    /// the wall into the part on each side, so the strip the grid leaves by a wall shows as the floor it is, not as a
+    /// square in the wall.
+    /// Squares outside the home are left out.
     /// </summary>
     public static List<FreeCell> Cells(FreeContext context, int map, FreeGridFrame here, double x, double y, double z)
     {
@@ -157,6 +163,7 @@ public static class FreePlacement
         var middleU = here.OffsetU + (Math.Floor((cu - here.OffsetU) / step) + 0.5) * step;
         var middleV = here.OffsetV + (Math.Floor((cv - here.OffsetV) / step) + 0.5) * step;
         var rings = Math.Min(MaxCellRings, (int)Math.Floor(CellReach / step + 1e-9));
+        var walls = WallsOf(context, map, floorY, here.Theta);
 
         for (var i = -rings; i <= rings; i++)
         {
@@ -164,13 +171,38 @@ public static class FreePlacement
             {
                 var (px, pz) = here.ToWorld(middleU + i * step, middleV + j * step);
                 var pose = FreeGrid.Snap(here, square, 0, px, floorY, pz);
-                var verdict = Judge(context, map, 0, new FreePiece(context.Self, pose, square, null), false);
 
-                if (verdict.Problem != FreeProblem.Outside) cells.Add(new FreeCell(pose, half, verdict.Problem, verdict.With));
+                foreach (var box in PartsOf(walls, here, pose, square))
+                {
+                    var verdict = Judge(context, map, 0, new FreePiece(context.Self, pose, box, null), false);
+
+                    if (verdict.Problem != FreeProblem.Outside) cells.Add(new FreeCell(pose, box, verdict.Problem, verdict.With));
+                }
             }
         }
 
         return cells;
+    }
+
+    /// <summary>The parts of a square at that pose the walls leave, as boxes around its point; the whole square when none cuts it.</summary>
+    private static IEnumerable<Footprint> PartsOf(FreeWallSet? walls, FreeGridFrame grid, Pose pose, Footprint square)
+    {
+        if (walls == null)
+        {
+            yield return square;
+            yield break;
+        }
+
+        var (pu, pv) = grid.ToGrid(pose.X, pose.Z);
+        var parts = walls.Cut(pu + square.MinX, pu + square.MaxX, pv + square.MinZ, pv + square.MaxZ);
+
+        if (parts.Count == 1 && parts[0] == (pu + square.MinX, pu + square.MaxX, pv + square.MinZ, pv + square.MaxZ))
+        {
+            yield return square;
+            yield break;
+        }
+
+        foreach (var (u0, u1, v0, v1) in parts) yield return new Footprint(u0 - pu, v0 - pv, u1 - pu, v1 - pv);
     }
 
     /// <summary>
@@ -183,7 +215,7 @@ public static class FreePlacement
         var pose = FreeGrid.Snap(grid, box, turn, x, floorY, z, walls);
         var faces = FacesBeside(context, grid, FloorQuad.Of(box, pose), floorY, walls);
 
-        return faces == walls ? pose : FreeGrid.Snap(grid, box, turn, x, floorY, z, faces);
+        return faces == walls ? pose : FreeGrid.Snap(grid, box, turn, x, floorY, z, faces, walls);
     }
 
     /// <summary>

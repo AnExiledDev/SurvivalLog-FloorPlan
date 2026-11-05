@@ -107,14 +107,17 @@ public static class FreeGrid
     /// <summary>
     /// Where a box of that footprint (around its point, along its own axes), turned that many quarter turns on the grid,
     /// covers whole squares nearest the point clicked: its point and turn, to the centimeter and the degree. A box that
-    /// comes within half a square of one of the wall faces given (or into the wall) is put flush with that face.
+    /// leaves less than a whole square between it and a wall face (or reaches into the wall) is put flush with that face,
+    /// as no square fits in what is left; a face that is not a wall's (the side of furniture) pulls the box in from half
+    /// a square, so a walkway beside furniture can be left. walls are the faces of walls among faces; null takes them all.
     /// </summary>
-    public static Pose Snap(FreeGridFrame grid, Footprint footprint, int turn, double x, double y, double z, FreeFaces faces = default)
+    public static Pose Snap(FreeGridFrame grid, Footprint footprint, int turn, double x, double y, double z, FreeFaces faces = default, FreeFaces? walls = null)
     {
         var (cu, cv) = grid.ToGrid(x, z);
         var extents = Extents(footprint, turn);
-        var u = Axis(cu, extents.MinU, extents.MaxU, grid.OffsetU, grid.Step, faces.LowU, faces.HighU);
-        var v = Axis(cv, extents.MinV, extents.MaxV, grid.OffsetV, grid.Step, faces.LowV, faces.HighV);
+        var wall = walls ?? faces;
+        var u = Axis(cu, extents.MinU, extents.MaxU, grid.OffsetU, grid.Step, Reach(faces.LowU, wall.LowU, grid.Step), Reach(faces.HighU, wall.HighU, grid.Step));
+        var v = Axis(cv, extents.MinV, extents.MaxV, grid.OffsetV, grid.Step, Reach(faces.LowV, wall.LowV, grid.Step), Reach(faces.HighV, wall.HighV, grid.Step));
         var (wx, wz) = grid.ToWorld(u, v);
 
         return FreeSpotName.Rounded(new Pose(wx, y, wz, 0, grid.Theta + 90 * Mod(turn, 4), 0));
@@ -146,18 +149,22 @@ public static class FreeGrid
     /// The outline of a square half meters each way from its point at that pose, as four strips width meters wide just
     /// inside its sides, so squares side by side show a line between them and squares that overlap show both.
     /// </summary>
-    public static List<FloorQuad> Outline(Pose pose, double half, double width)
+    public static List<FloorQuad> Outline(Pose pose, double half, double width) => Outline(pose, new Footprint(-half, -half, half, half), width);
+
+    /// <summary>The same for a box of any size around the point, as a square cut off at a wall is.</summary>
+    public static List<FloorQuad> Outline(Pose pose, Footprint box, double width)
     {
         var quads = new List<FloorQuad>();
+        var half = Math.Min(box.MaxX - box.MinX, box.MaxZ - box.MinZ) / 2;
 
         if (half <= 0 || width <= 0) return quads;
 
         var w = Math.Min(width, half);
 
-        quads.Add(FloorQuad.Of(new Footprint(-half, -half, half, -half + w), pose));
-        quads.Add(FloorQuad.Of(new Footprint(-half, half - w, half, half), pose));
-        quads.Add(FloorQuad.Of(new Footprint(-half, -half + w, -half + w, half - w), pose));
-        quads.Add(FloorQuad.Of(new Footprint(half - w, -half + w, half, half - w), pose));
+        quads.Add(FloorQuad.Of(new Footprint(box.MinX, box.MinZ, box.MaxX, box.MinZ + w), pose));
+        quads.Add(FloorQuad.Of(new Footprint(box.MinX, box.MaxZ - w, box.MaxX, box.MaxZ), pose));
+        quads.Add(FloorQuad.Of(new Footprint(box.MinX, box.MinZ + w, box.MinX + w, box.MaxZ - w), pose));
+        quads.Add(FloorQuad.Of(new Footprint(box.MaxX - w, box.MinZ + w, box.MaxX, box.MaxZ - w), pose));
 
         return quads;
     }
@@ -188,10 +195,9 @@ public static class FreeGrid
     /// <summary>
     /// One axis of the snap: the box takes as many whole squares as its width rounds to (at least one), its near edge on a
     /// grid line, centered on the click as near as the lines allow, and the point sits where it does in the box. Then a
-    /// box within half a square of the wall face on the low side (or into it) goes flush with it, else the same for the
-    /// high side.
+    /// box within its reach of the face on the low side (or into it) goes flush with it, else the same for the high side.
     /// </summary>
-    private static double Axis(double click, double min, double max, double offset, double step, double? low, double? high)
+    private static double Axis(double click, double min, double max, double offset, double step, (double Face, double Reach)? low, (double Face, double Reach)? high)
     {
         var squares = Math.Max(1, (int)Math.Round((max - min) / step, MidpointRounding.AwayFromZero));
         var span = squares * step;
@@ -199,10 +205,21 @@ public static class FreeGrid
         var width = max - min;
         var from = edge + (span - width) / 2;
 
-        if (low is { } l && from < l + step / 2) from = l;
-        else if (high is { } h && from + width > h - step / 2) from = h - width;
+        if (low is { } l && from < l.Face + l.Reach) from = l.Face;
+        else if (high is { } h && from + width > h.Face - h.Reach) from = h.Face - width;
 
         return from - min;
+    }
+
+    /// <summary>A gap this much short of a whole square still counts as one, so a piece on the grid stays where it is.</summary>
+    public const double WholeSquareSlack = 0.01;
+
+    /// <summary>How far a face pulls a box in: a wall's from just under a whole square, anything else's from half a square.</summary>
+    private static (double Face, double Reach)? Reach(double? face, double? wall, double step)
+    {
+        if (face is not { } f) return null;
+
+        return (f, wall is { } w && Math.Abs(w - f) < 1e-9 ? step - WholeSquareSlack : step / 2);
     }
 
     private static int Degrees(double angle)

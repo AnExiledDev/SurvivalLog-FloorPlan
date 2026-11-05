@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4
+
+- The grid now stays put while you move across a room: it lines up with one wall of the room instead of jumping to whichever wall is nearer.
+- Where a wall runs across a square, the square is cut at the wall, so the strip of floor beside a wall no longer shows red.
+- A piece that would leave a strip narrower than one square by a wall now goes flush against the wall.
+
 ## 0.4.3
 
 - Furniture the game put down with no spot of its own (a workbench, a paper box, a telescope) now shows red where it stands, so a piece can no longer be placed inside it.

@@ -109,11 +109,17 @@ internal sealed class WalkGrid
 
         foreach (var cell in drawing.Cells)
         {
-            var width = Math.Min(FreeLineWidth, cell.Half / 5);
+            var box = cell.Box;
+            var half = Math.Min(box.MaxX - box.MinX, box.MaxZ - box.MinZ) / 2;
+            var width = Math.Min(FreeLineWidth, half / 5);
 
-            foreach (var line in FreeGrid.Outline(cell.Pose, cell.Half, width)) lines.Add((line, cell.Pose.Y));
+            foreach (var line in FreeGrid.Outline(cell.Pose, box, width)) lines.Add((line, cell.Pose.Y));
 
-            if (!cell.IsOk) refused.Add((FloorQuad.Square(cell.Pose.X, cell.Pose.Z, Math.Max(0, cell.Half - width - Math.Min(RefusedInset, cell.Half / 4)), cell.Pose.Ry), cell.Pose.Y));
+            if (cell.IsOk) continue;
+
+            var inset = width + Math.Min(RefusedInset, half / 4);
+
+            refused.Add((FloorQuad.Of(new Footprint(box.MinX + inset, box.MinZ + inset, box.MaxX - inset, box.MaxZ - inset), cell.Pose), cell.Pose.Y));
         }
 
         if (refused.Count > 0) MakeTurned(parent, layer, "FloorPlan_free_refused", Refused, refused, Lift * 0.8f);
