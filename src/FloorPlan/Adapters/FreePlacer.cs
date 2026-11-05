@@ -66,7 +66,7 @@ internal sealed class FreePlacer
     private int _lastTheta;
     private int? _lastPicked;
     private GameObject? _holder;
-    private (Pose Pose, FreeProblem Problem, int Gaps)? _drawn;
+    private (Pose Pose, FreeGridFrame Grid, FreeProblem Problem, int Gaps)? _drawn;
     private FreeProblem _shownProblem;
     private int _shownGaps;
     private string? _shownWith;
@@ -827,7 +827,7 @@ internal sealed class FreePlacer
             return;
         }
 
-        var key = (aim.Spot.Pose, problem, gaps);
+        var key = (aim.Spot.Pose, aim.Grid, problem, gaps);
 
         if (_drawn == key && _holder != null) return;
 
@@ -839,7 +839,7 @@ internal sealed class FreePlacer
             var pose = aim.Spot.Pose;
             var box = aim.Piece.Box;
             var (cx, cz) = Footprint.ToWorld(pose, (box.MinX + box.MaxX) / 2, (box.MinZ + box.MaxZ) / 2);
-            var cells = _snapshot is { } snapshot ? FreePlacement.Cells(snapshot.Context, aim.Spot.Map, cx, pose.Y, cz) : new List<FreeCell>();
+            var cells = _snapshot is { } snapshot ? FreePlacement.Cells(snapshot.Context, aim.Spot.Map, aim.Grid, cx, pose.Y, cz) : new List<FreeCell>();
             var arrow = FacingArrow.Triangles(pose, box.MaxZ);
 
             _holder = new GameObject(HolderName);

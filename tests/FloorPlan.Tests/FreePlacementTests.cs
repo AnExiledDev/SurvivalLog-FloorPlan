@@ -278,11 +278,14 @@ public class FreeCheckTests
     [Fact]
     public void A_turned_box_overlaps_only_where_it_really_covers()
     {
-        // A square turned 45 degrees reaches 0.707 m from its middle along x, so it clears a box 1.2 m away but not 1.1 m.
+        // A square turned 45 degrees reaches 0.707 m from its middle along x, so it clears a box 1.2 m away but reaches
+        // 16 cm into one 1.05 m away, more than the slack furniture is given; unturned it would not reach that one at all.
         var diamond = new FreeObstacle("d", ObstacleKind.Furniture, 0, FloorQuad.Square(0, 0, 0.5, 45));
+        var square = new FreeObstacle("s", ObstacleKind.Furniture, 0, FloorQuad.Square(0, 0, 0.5, 0));
 
         Assert.True(Check(Piece(1.21, 0), Scene(diamond)).IsOk);
-        Assert.False(Check(Piece(1.15, 0), Scene(diamond)).IsOk);
+        Assert.False(Check(Piece(1.05, 0), Scene(diamond)).IsOk);
+        Assert.True(Check(Piece(1.05, 0), Scene(square)).IsOk);
     }
 
     [Fact]

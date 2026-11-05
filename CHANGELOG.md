@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2
+
+- The squares shown around a piece now always line up with the piece itself, so its edges sit on the grid lines.
+- A square no longer shows red when furniture next to it reaches only a few centimeters into it.
+
 ## 0.4.1
 
 - The grid shown around the mouse is one straight grid again, with no squares overlapping or out of line.

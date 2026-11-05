@@ -47,6 +47,10 @@ public class FreeWallsTests
 
     private static FreeObstacle Thing(string name, double x, double z, double half = 0.5) => new(name, ObstacleKind.Furniture, 0, FloorQuad.Square(x, z, half, 0));
 
+    /// <summary>The squares drawn around a piece aimed at (x, z), on the grid that piece was put on, as the editor draws them.</summary>
+    private static List<FreeCell> CellsAt(FreeContext context, double x, double z) =>
+        FreePlacement.Cells(context, Floors.Ground, FreePlacement.Aim(context, Floors.Ground, x, 0, z, 0).Grid, x, 0, z);
+
     private static FreePiece Piece(double x, double z) => new(null, new Pose(x, 0, z, 0, 0, 0), FreeGrid.DefaultFootprint(SlotTypes.Small), null);
 
     [Fact]
@@ -195,7 +199,7 @@ public class FreeWallsTests
     public void The_grid_shown_covers_the_home_s_floor_and_marks_squares_nothing_may_cover()
     {
         var shape = new FakeShape { Floor = new FloorRect(0, 0, 4, 4) };
-        var cells = FreePlacement.Cells(Context(shape, Scene(Thing("Chair", 1.5, 1.5))), Floors.Ground, 2.2, 0, 2.2);
+        var cells = CellsAt(Context(shape, Scene(Thing("Chair", 1.5, 1.5))), 2.2, 2.2);
         var refused = cells.Where(c => !c.IsOk).ToList();
 
         Assert.Equal(16, cells.Count);
@@ -210,7 +214,7 @@ public class FreeWallsTests
         // The wall is 0.2 m thick, so the squares past it can't line up on both of its faces: they keep the near one's
         // grid, and the square the wall runs through is red, rather than a second grid overlapping the first.
         var shape = new FakeShape { Floor = new FloorRect(0, 0, 5, 4), Things = { Wall } };
-        var cells = FreePlacement.Cells(Context(shape, spot: Spot(0.3, 0.5)), Floors.Ground, 1.4, 0, 1.5);
+        var cells = CellsAt(Context(shape, spot: Spot(0.3, 0.5)), 1.4, 1.5);
 
         Assert.All(cells, c => Assert.Equal(0.5, Math.Abs(c.Pose.X - Math.Floor(c.Pose.X)), 6));
         Assert.All(cells, c => Assert.Equal(0.5, Math.Abs(c.Pose.Z - Math.Floor(c.Pose.Z)), 6));
@@ -218,6 +222,38 @@ public class FreeWallsTests
         Assert.Contains(cells, c => c.IsOk && Math.Abs(c.Pose.X - 3.5) < 1e-6);
         Assert.Contains(cells, c => c.Problem == FreeProblem.Wall && Math.Abs(c.Pose.X - 2.5) < 1e-6);
         Assert.DoesNotContain(cells, c => c.IsOk && c.Area.Overlaps(Wall.Area, 0.01));
+    }
+
+    [Fact]
+    public void The_squares_shown_line_up_with_the_piece_even_when_its_middle_is_nearer_the_other_wall()
+    {
+        // A room 5.3 m wide: the mouse at 2.64 is nearer the west wall, so the piece is put on squares from that wall
+        // (2 to 4), but the piece's middle (3.0) is nearer the east wall, whose squares are 0.3 m over. The squares drawn
+        // must be the piece's own, or its edges fall in the middle of them.
+        var shape = new FakeShape { Floor = new FloorRect(0, 0, 5.3, 4), Things = { Box("Wall_W", -0.2, -1, 0, 5), Box("Wall_E", 5.3, -1, 5.5, 5) } };
+        var context = new FreeContext("student", SlotTypes.Large, null, new[] { Spot(0.5, 0.5) }, FreeScene.Empty, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5, null, null, shape, false);
+        var aim = FreePlacement.Aim(context, Floors.Ground, 2.64, 0, 1.5, 0);
+        var cells = FreePlacement.Cells(context, Floors.Ground, aim.Grid, aim.Spot.Pose.X, 0, aim.Spot.Pose.Z);
+
+        Assert.Equal(3.0, aim.Spot.Pose.X, 6);
+        Assert.NotEmpty(cells);
+        Assert.All(cells, c => Assert.Equal(0.5, c.Pose.X - Math.Floor(c.Pose.X), 6));
+        Assert.Contains(cells, c => Math.Abs(c.Pose.X - 2.5) < 1e-6 && Math.Abs(c.Pose.Z - aim.Spot.Pose.Z + 0.5) < 1e-6);
+        Assert.Contains(cells, c => Math.Abs(c.Pose.X - 3.5) < 1e-6 && Math.Abs(c.Pose.Z - aim.Spot.Pose.Z - 0.5) < 1e-6);
+    }
+
+    [Fact]
+    public void A_few_centimeters_of_a_furniture_box_under_a_square_do_not_refuse_it_but_a_door_s_clearance_does()
+    {
+        // The game's spot boxes are a little bigger than the furniture on them and rarely meet the grid's lines, so 5 cm
+        // of shelf box under a square leaves it free. 20 cm is really in the way, and the floor kept clear at a door
+        // allows nothing.
+        static FreeVerdict With(ObstacleKind kind, double x) =>
+            FreeCheck.Check(Piece(0.5, 0.5), new FreeScene(new[] { new FreeObstacle("Shelf", kind, 0, FloorQuad.Square(x, 0.5, 0.5, 0)) }, Array.Empty<StandPoint>()), null, 0.5, 0.5);
+
+        Assert.True(With(ObstacleKind.Furniture, 1.45).IsOk);
+        Assert.Equal(FreeProblem.Overlap, With(ObstacleKind.Furniture, 1.3).Problem);
+        Assert.Equal(FreeProblem.Door, With(ObstacleKind.Door, 1.45).Problem);
     }
 
     [Fact]

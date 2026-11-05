@@ -143,20 +143,16 @@ public static class FreePlacement
 
     /// <summary>
     /// The squares of the grid around (x, y, z) on that floor, with whether a piece may cover each: what the player sees
-    /// of the grid. All of them sit on the one grid lined up on the walls nearest (x, y, z), so the rows stay straight and
-    /// never overlap. Squares outside the home are left out.
+    /// of the grid. All of them sit on the grid given, the one the piece under the mouse was put on (FreeAim.Grid), so
+    /// the piece's edges and the squares' lines meet and the rows never overlap. Squares outside the home are left out.
     /// </summary>
-    public static List<FreeCell> Cells(FreeContext context, int map, double x, double y, double z)
+    public static List<FreeCell> Cells(FreeContext context, int map, FreeGridFrame here, double x, double y, double z)
     {
         var cells = new List<FreeCell>();
-        var room = FreeCheck.RoomAt(x, y, z, context.Spots, map, context.Walk);
         var floorY = FreeGrid.FloorY(x, y, z, context.Spots, map);
-        var frame = FreeGrid.Frame(context.Spots, map, room, context.Step, type => context.FootprintOf(type));
-        var walls = WallsOf(context, map, floorY, frame.Theta);
-        var step = frame.Step;
+        var step = here.Step;
         var half = step / 2;
         var square = new Footprint(-half, -half, half, half);
-        var here = FreeWalls.Align(frame, walls?.FacesAt(x, z) ?? default, x, z);
         var (cu, cv) = here.ToGrid(x, z);
         var middleU = here.OffsetU + (Math.Floor((cu - here.OffsetU) / step) + 0.5) * step;
         var middleV = here.OffsetV + (Math.Floor((cv - here.OffsetV) / step) + 0.5) * step;

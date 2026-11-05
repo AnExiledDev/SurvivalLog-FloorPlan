@@ -186,6 +186,13 @@ public static class FreeCheck
     /// <summary>Boxes may reach into each other by a centimeter, as the game's own spots sometimes do.</summary>
     public const double OverlapTolerance = 0.01;
 
+    /// <summary>
+    /// Furniture may reach into another piece's box by this many meters. The boxes are the game's spot boxes and measured
+    /// outlines, a little bigger than what stands there, and a grid lined up on the walls rarely meets their edges, so a
+    /// few centimeters of box under a square must not refuse the whole square.
+    /// </summary>
+    public const double FurnitureSlack = 0.1;
+
     /// <summary>Other things count when their floor is within this many meters of the piece's: the same floor, not the one above.</summary>
     public const double SameFloor = 1.0;
 
@@ -289,7 +296,7 @@ public static class FreeCheck
         {
             if (obstacle.Name == piece.Self || Math.Abs(obstacle.Y - piece.Pose.Y) > SameFloor) continue;
 
-            if (area.Overlaps(obstacle.Area, OverlapTolerance)) return Fail(ProblemOf(obstacle.Kind), obstacle.Name);
+            if (area.Overlaps(obstacle.Area, obstacle.Kind == ObstacleKind.Furniture ? FurnitureSlack : OverlapTolerance)) return Fail(ProblemOf(obstacle.Kind), obstacle.Name);
         }
 
         foreach (var stand in scene.Stands)
