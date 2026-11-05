@@ -50,6 +50,14 @@ internal static class ClickCatcher
 
     public static void Clear() => Clicks.Clear();
 
+    /// <summary>The floor under the mouse and the point on it, floor 0 when the mouse is over no floor or there is no camera.</summary>
+    public static (int Floor, Vector3 Point) Hover(Vector3 mouse)
+    {
+        var camera = Camera.main;
+
+        return camera == null ? (0, Vector3.zero) : FloorHit(camera.ScreenPointToRay(mouse));
+    }
+
     /// <summary>Never throws into the game: on any failure the click goes on to the game as if the mod were not here.</summary>
     private static bool Catch(CameraManager __instance, Vector2 screenPosition)
     {

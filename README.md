@@ -14,6 +14,11 @@ Changes work in the game at once: build on a new spot like any of the game's own
 - **Select a spot**: click a spot's box in the world. The panel shows its type, its floor and room, where it is to the centimeter, and how far it is turned.
 - **Move to**: click **Move to**, then click the floor where the selected spot should go.
 - **Nudge and turn**: the arrow buttons move the selected spot left, right, away, near, up or down, as the camera looks, so it moves along the walls of the house whichever way the camera faces. **Turn left** and **Turn right** turn it.
+- **Slide until it touches**: Left, Away, Near and Right slide the selected spot, as the camera looks, until it meets a wall or another spot. Against a wall it goes flush; next to another spot it stops 2 cm short, so the two never share an edge.
+- **Add beside**: Left and Right add a copy of the selected spot right next to it, 2 cm away and turned the same way. **In front** adds one in front of it with room to walk between (`MinWalkGap`). The new spot is selected, so pressing again adds the next one along.
+- **Snap**: a spot you add or move with a click lines up as it goes down. Near a wall it turns its back to the wall and goes flush, and it lines its edges up with walls and spots near it, or goes 2 cm beside a spot. While you place, a box on the floor shows where the spot will land and blue lines show what it lined up with. The **Snap** button turns it off (`Snap` in the config); hold `PlaceFreely` to place one spot freely while snap stays on. A tabletop spot never turns to a wall.
+- **Line up with**: click it, then click another spot. The selected spot takes that spot's turn and lines up with it: backs in line when they stand side by side, left or right sides in line (whichever is nearer) when one stands in front of the other. **Cancel** stops without changing anything.
+- **Check floor**: looks over the floor in view for spots that overlap, reach into a wall, stand in a doorway, can't be walked up to from the front, or have a gap beside them too narrow to walk through. It selects the first spot with a problem and says what is wrong; **Next problem** goes to the next one.
 - **Step**: three step sizes: 1 cm and 1 degree, 10 cm and 15 degrees, or 1 m and 90 degrees.
 - **Grid, walk gaps and facing arrow**: around the selected spot the floor shows a grid of 10 cm squares, one square per normal step. Floor between two spots shows red when it is too narrow for your character to walk through (`MinWalkGap`), and an arrow shows which way the selected spot faces.
 - **Size**: a small, medium or large spot can be changed to either of the other two sizes.
@@ -41,11 +46,16 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 | `NudgeUp`, `NudgeDown` | Move the selected spot up or down. |
 | `TurnLeft`, `TurnRight` | Turn the selected spot. |
 | `Undo` | Undo the last change. |
+| `SlideLeft`, `SlideRight` | Slide the selected spot left or right, as the camera looks, until it touches something. |
+| `SlideAway`, `SlideNear` | Slide the selected spot away from the camera or toward it until it touches something. |
+| `PlaceFreely` | Hold while you click to add or move a spot exactly where you click, without snapping. |
 
 ## Known issues and limits
 
 - While you edit one of the game's own spots, its original box stays where the game has it. The editor's box shows the new place.
 - The editor works only on the Layout screen at home.
+- Snap, Slide and Check floor know the home's straight walls, read from the game when the editor opens a floor. A wall that is curved or not square to the house is not lined up with.
+- Check floor's walk test is a quick one on 10 cm squares. It looks at a spot from its front only, so a central spot reachable only from a side can be named when it is fine.
 
 ## Requirements
 

@@ -16,7 +16,21 @@ public abstract record ClickMode
     public sealed record Picking : ClickMode;
 
     public sealed record Placing(int? NewType) : ClickMode;
+
+    /// <summary>The next click on a spot lines the selected spot up with it.</summary>
+    public sealed record Aligning : ClickMode;
 }
+
+/// <summary>Which way Add beside puts the copy: left or right as the camera looks, or in front of the spot.</summary>
+public enum BesideSide
+{
+    Left,
+    Right,
+    Front,
+}
+
+/// <summary>Where a click on the floor would put a spot while placing, and the lines that show what it lined up with.</summary>
+public sealed record Placement(int Type, int Map, Pose Pose, IReadOnlyList<GuideLine> Guides);
 
 /// <summary>What an editor action did: whether the layout changed (so it is saved and redrawn) and the line the bar shows.</summary>
 public readonly record struct Outcome(bool IsChanged, string Note)
@@ -36,16 +50,38 @@ public sealed class Editor
     private const double WallHeight = 1.2;
     private const double TabletopHeight = 0.8;
 
-    private readonly Dictionary<string, GameSpot> _gameSpots = new();
+    /// <summary>Spots within this much height of each other are on one level for lining up.</summary>
+    private const double LevelBand = 0.5;
 
-    public Editor(FloorLayout layout, IEnumerable<GameSpot> gameSpots)
+    /// <summary>Wall spots on one wall can hang this far apart in height and still line up.</summary>
+    private const double WallLevelBand = 1.0;
+
+    private readonly Dictionary<string, GameSpot> _gameSpots = new();
+    private List<Problem> _problems = new();
+
+    public Editor(FloorLayout layout, IEnumerable<GameSpot> gameSpots, Surroundings? around = null)
     {
         Layout = layout;
+        Around = around ?? Surroundings.Plain;
 
         foreach (var spot in gameSpots) _gameSpots[spot.Name] = spot;
     }
 
     public FloorLayout Layout { get; }
+
+    /// <summary>The boxes of each type and the home's walls, for the lining-up tools and Check floor.</summary>
+    public Surroundings Around { get; }
+
+    /// <summary>What the last Check floor found, and which of them is shown (-1 before any is).</summary>
+    public IReadOnlyList<Problem> Problems => _problems;
+
+    public int ProblemIndex { get; private set; } = -1;
+
+    /// <summary>Whether Check floor has run since the editor opened.</summary>
+    public bool HasChecked { get; private set; }
+
+    /// <summary>The problem being shown, if any.</summary>
+    public Problem? ShownProblem => ProblemIndex >= 0 && ProblemIndex < _problems.Count ? _problems[ProblemIndex] : null;
 
     public string? Selected { get; private set; }
 
@@ -107,6 +143,7 @@ public sealed class Editor
     /// <summary>A click on a spot's box: in picking mode it selects that spot, if the editor may touch it.</summary>
     public Outcome ClickSpot(string name)
     {
+        if (Mode is ClickMode.Aligning) return AlignTo(name);
         if (Mode is not ClickMode.Picking) return Outcome.Unchanged(Texts.Keys.ClickTheFloor);
         if (SpotNamed(name) is not { } spot) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
         if (!SlotTypes.IsEditable(spot.Type)) return Outcome.Unchanged(Texts.Keys.CannotEdit);
@@ -116,31 +153,204 @@ public sealed class Editor
         return Outcome.Unchanged(Texts.Keys.Selected);
     }
 
-    /// <summary>A click on the floor of a floor (map). In placing mode it puts the spot there and goes back to picking.</summary>
-    public Outcome ClickFloor(double x, double y, double z, int map)
+    /// <summary>
+    /// A click on the floor of a floor (map). In placing mode it puts the spot there, snapped when asked (see
+    /// <see cref="Preview"/>), and goes back to picking.
+    /// </summary>
+    public Outcome ClickFloor(double x, double y, double z, int map, bool snap = false)
     {
+        if (Mode is ClickMode.Aligning) return Outcome.Unchanged(Texts.Keys.AlignClickSpot);
         if (Mode is not ClickMode.Placing placing) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
         if (!Floors.IsKnown(map)) return Outcome.Unchanged(Texts.Keys.NotAFloor);
+
+        if (Preview(x, y, z, map, snap) is not { } place)
+        {
+            Mode = new ClickMode.Picking();
+
+            return Outcome.Unchanged(Texts.Keys.SelectFirst);
+        }
 
         Mode = new ClickMode.Picking();
 
         if (placing.NewType is { } type)
         {
-            var pose = NewPose(type, x, y, z, map);
-
-            Selected = Layout.Add(type, map, NearestRoom(pose, map), pose);
+            Selected = Layout.Add(type, map, NearestRoom(place.Pose, map), place.Pose);
 
             return Outcome.Changed(Texts.Keys.Added);
         }
 
-        if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
+        var spot = Current!;
 
-        var height = SlotTypes.StandsOnFloor(spot.Type) ? y : spot.Map == map ? spot.Pose.Y : StartHeight(spot.Type, x, y, z, map);
-        var moved = spot.Pose.At(x, height, z);
-
-        Layout.Put(spot with { Map = map, Room = NearestRoom(moved, map), Pose = moved });
+        Layout.Put(spot with { Map = map, Room = NearestRoom(place.Pose, map), Pose = place.Pose });
 
         return Outcome.Changed(Texts.Keys.Moved);
+    }
+
+    /// <summary>
+    /// Where a click on the floor at that point would put the spot being placed, or null when nothing is being placed.
+    /// Snapped, a spot near a wall turns its back to it and goes flush (a tabletop spot never does), and lines up with
+    /// the edges of the spots and walls near it.
+    /// </summary>
+    public Placement? Preview(double x, double y, double z, int map, bool snap)
+    {
+        if (Mode is not ClickMode.Placing placing || !Floors.IsKnown(map)) return null;
+
+        int type;
+        Pose pose;
+        string? moving = null;
+
+        if (placing.NewType is { } newType)
+        {
+            type = newType;
+            pose = NewPose(newType, x, y, z, map);
+        }
+        else if (Current is { } spot)
+        {
+            var height = SlotTypes.StandsOnFloor(spot.Type) ? y : spot.Map == map ? spot.Pose.Y : StartHeight(spot.Type, x, y, z, map);
+
+            type = spot.Type;
+            pose = spot.Pose.At(x, height, z);
+            moving = spot.Name;
+        }
+        else
+        {
+            return null;
+        }
+
+        if (!snap) return new Placement(type, map, pose, Array.Empty<GuideLine>());
+
+        var snapped = Align.Snap(pose, Around.FootprintOf(type), type != SlotTypes.Tabletop, BlocksFor(moving, type, map, pose.Y));
+
+        return new Placement(type, map, snapped.Pose, snapped.Guides);
+    }
+
+    /// <summary>
+    /// Slides the selected spot that way (as the camera looks) until it touches what is ahead: flush with a wall, a tiny
+    /// gap short of another spot.
+    /// </summary>
+    public Outcome Slide(NudgeDirection direction, double cameraForwardX, double cameraForwardZ)
+    {
+        if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
+        if (Align.Way(direction, cameraForwardX, cameraForwardZ) is not { } way) return Outcome.Unchanged(Texts.Keys.Selected);
+
+        var box = Around.FootprintOf(spot.Type).Around(spot.Pose);
+        var distance = Align.Slide(box, way, BlocksFor(spot.Name, spot.Type, spot.Map, spot.Pose.Y));
+
+        if (distance is not { } d) return Outcome.Unchanged(Texts.Keys.NothingAhead);
+        if (d <= Align.Tolerance) return Outcome.Unchanged(Texts.Keys.AlreadyTouching);
+
+        Layout.Put(spot with { Pose = Align.Moved(spot.Pose, way, d) });
+
+        return Outcome.Changed(Texts.Keys.Slid);
+    }
+
+    /// <summary>
+    /// Adds a spot of the selected one's type and turn beside it: left or right as the camera looks, a tiny gap away,
+    /// or in front of it with the walk gap between. The new spot is selected, so pressing again adds the next one.
+    /// </summary>
+    public Outcome AddBeside(BesideSide side, double cameraForwardX, double cameraForwardZ, double walkGap)
+    {
+        if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
+
+        var footprint = Around.FootprintOf(spot.Type);
+        var pose = side == BesideSide.Front
+            ? Align.InFront(spot.Pose, footprint, walkGap)
+            : Align.Beside(spot.Pose, footprint, Align.Way(side == BesideSide.Left ? NudgeDirection.Left : NudgeDirection.Right, cameraForwardX, cameraForwardZ)!.Value);
+
+        Mode = new ClickMode.Picking();
+        Selected = Layout.Add(spot.Type, spot.Map, NearestRoom(pose, spot.Map), pose);
+
+        return Outcome.Changed(Texts.Keys.AddedBeside);
+    }
+
+    /// <summary>The next click on a spot lines the selected spot up with it.</summary>
+    public Outcome StartAlign()
+    {
+        if (Current == null) return Outcome.Unchanged(Texts.Keys.SelectFirst);
+
+        Mode = new ClickMode.Aligning();
+
+        return Outcome.Unchanged(Texts.Keys.AlignClickSpot);
+    }
+
+    /// <summary>
+    /// The selected spot takes the turn of the spot clicked and lines up with it: backs on one line when side by side,
+    /// left or right sides when one is in front of the other.
+    /// </summary>
+    private Outcome AlignTo(string name)
+    {
+        if (Current is not { } spot)
+        {
+            Mode = new ClickMode.Picking();
+
+            return Outcome.Unchanged(Texts.Keys.SelectFirst);
+        }
+
+        if (name == spot.Name || SpotNamed(name) is not { } reference) return Outcome.Unchanged(Texts.Keys.AlignClickOther);
+
+        Mode = new ClickMode.Picking();
+
+        var pose = Align.AlignTo(spot.Pose, Around.FootprintOf(spot.Type), reference.Pose, Around.FootprintOf(reference.Type));
+
+        Layout.Put(spot with { Pose = pose });
+
+        return Outcome.Changed(Texts.Keys.Aligned);
+    }
+
+    /// <summary>Looks over one floor (map) for problems and selects the spot of the first one.</summary>
+    public Outcome Check(int map, double minGap)
+    {
+        if (!Floors.IsKnown(map)) return Outcome.Unchanged(Texts.Keys.NotAFloor);
+
+        _problems = FloorCheck.Find(this, map, minGap);
+        HasChecked = true;
+        ProblemIndex = -1;
+        Mode = new ClickMode.Picking();
+
+        return _problems.Count == 0 ? Outcome.Unchanged(Texts.Keys.NoProblems) : NextProblem();
+    }
+
+    /// <summary>Selects the spot of the next problem the last check found, going round to the first after the last.</summary>
+    public Outcome NextProblem()
+    {
+        if (_problems.Count == 0) return Outcome.Unchanged(HasChecked ? Texts.Keys.NoProblems : Texts.Keys.CheckFirst);
+
+        ProblemIndex = (ProblemIndex + 1) % _problems.Count;
+        Mode = new ClickMode.Picking();
+
+        if (SpotNamed(_problems[ProblemIndex].Spot) != null) Selected = _problems[ProblemIndex].Spot;
+
+        return Outcome.Unchanged(Texts.Keys.ProblemShown);
+    }
+
+    /// <summary>
+    /// What a spot of that type lines up against on that floor at about that height, the spot being moved left out: the
+    /// boxes of the spots on its level (doors too, for a spot on the floor), and the walls unless it sits on a table.
+    /// </summary>
+    public List<Block> BlocksFor(string? moving, int type, int map, double y)
+    {
+        var blocks = new List<Block>();
+        var isStanding = SlotTypes.StandsOnFloor(type);
+
+        foreach (var other in AllSpots)
+        {
+            if (other.Name == moving || other.Map != map) continue;
+
+            var isLevel = isStanding
+                ? (SlotTypes.StandsOnFloor(other.Type) || other.Type == SlotTypes.Door) && Math.Abs(other.Pose.Y - y) < LevelBand
+                : type == SlotTypes.Wall
+                    ? other.Type is SlotTypes.Wall or SlotTypes.Window && Math.Abs(other.Pose.Y - y) < WallLevelBand
+                    : other.Type == type && Math.Abs(other.Pose.Y - y) < LevelBand;
+
+            if (isLevel) blocks.Add(new Block(Around.FootprintOf(other.Type).Around(other.Pose), false));
+        }
+
+        if (type != SlotTypes.Tabletop)
+        {
+            foreach (var wall in Around.WallsOf(map)) blocks.Add(new Block(wall, true));
+        }
+
+        return blocks;
     }
 
     public Outcome Nudge(NudgeDirection direction, double cameraForwardX, double cameraForwardZ)

@@ -17,6 +17,7 @@ namespace FloorPlan.Adapters;
 internal sealed class Ghosts
 {
     private const string HolderName = "FloorPlan_ghosts";
+    private const string PreviewName = "FloorPlan_preview";
     private const string NamePrefix = "FloorPlan_ghost:";
     private const string BaseState = "State01";
     private const string HoverState = "State03";
@@ -26,6 +27,9 @@ internal sealed class Ghosts
     private readonly Dictionary<int, Footprint?> _footprints = new();
     private readonly WalkGrid _grid;
     private GameObject? _holder;
+    private Boxes? _templates;
+    private GameObject? _preview;
+    private int _previewType;
 
     public Ghosts(Action<string> log)
     {
@@ -51,6 +55,7 @@ internal sealed class Ghosts
             if (GameHome.SpotRoot() is not { } root) return 0;
 
             templates = Templates(root, editor);
+            _templates = templates;
             var spots = new List<EditedSpot>(editor.Layout.Spots);
 
             if (editor.Current is { } current && editor.Layout.Find(current.Name) == null) spots.Add(current);
@@ -91,6 +96,7 @@ internal sealed class Ghosts
             if (_holder != null) Object.Destroy(_holder);
 
             _grid.Clear();
+            ClearPreview();
         }
         catch (Exception ex)
         {
@@ -98,6 +104,60 @@ internal sealed class Ghosts
         }
 
         _holder = null;
+    }
+
+    /// <summary>The box a spot of that type covers: as measured from the game's own box, else as Floor Plan knows it.</summary>
+    public Footprint FootprintOf(int type) => _footprints.TryGetValue(type, out var measured) && measured is { } box ? box : FloorDump.FootprintOf(type);
+
+    /// <summary>
+    /// Shows where a click would put the spot being placed: a box of its type in the game's hover look, and the lines it
+    /// lined up with. Null takes it away. The box is kept and moved while the type stays the same, and has no colliders,
+    /// so clicks go through it to the floor.
+    /// </summary>
+    public void ShowPreview(Placement? place)
+    {
+        try
+        {
+            if (place == null || _holder == null || _templates == null)
+            {
+                ClearPreview();
+
+                return;
+            }
+
+            if (_preview == null || _previewType != place.Type)
+            {
+                ClearPreview();
+
+                if (Template(_templates, place.Type) is not { } template) return;
+
+                _preview = Object.Instantiate(template.gameObject, _holder.transform);
+                _preview.name = PreviewName;
+                _previewType = place.Type;
+                _preview.SetActive(true);
+
+                for (var i = 0; i < _preview.transform.childCount; i++) _preview.transform.GetChild(i).gameObject.SetActive(true);
+                foreach (var collider in _preview.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
+                foreach (var state in _preview.GetComponentsInChildren<ShowState>(true)) state.ChangeState(HoverState);
+            }
+
+            var pose = place.Pose;
+
+            _preview.transform.SetPositionAndRotation(new Vector3((float)pose.X, (float)pose.Y, (float)pose.Z), Quaternion.Euler((float)pose.Rx, (float)pose.Ry, (float)pose.Rz));
+            _grid.DrawGuides(_holder.transform, _preview.layer, place.Guides, pose.Y);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("drawing where the spot goes", ex);
+        }
+    }
+
+    private void ClearPreview()
+    {
+        if (_preview != null) Object.Destroy(_preview);
+
+        _preview = null;
+        _grid.ClearGuides();
     }
 
     /// <summary>
@@ -121,7 +181,7 @@ internal sealed class Ghosts
 
         // The arrow shows on the selected spot whether or not the grid is on, at the spot's own height.
         var facing = current != null && current.Map == floor ? current : null;
-        var arrow = facing == null ? new List<FloorTriangle>() : FacingArrow.Triangles(facing.Pose, FootprintOf(templates, facing.Type)?.MaxZ);
+        var arrow = facing == null ? new List<FloorTriangle>() : FacingArrow.Triangles(facing.Pose, FootprintOf(templates, facing.Type) is { } box ? -box.MinZ : null);
 
         _grid.Draw(_holder!.transform, layer, center, floorY ?? 0, gaps, arrow, facing?.Pose.Y ?? 0);
 
@@ -224,7 +284,14 @@ internal sealed class Ghosts
     private static Transform? Template(Boxes templates, EditedSpot spot)
     {
         if (templates.ByName.TryGetValue(spot.Name, out var own) && templates.Types[spot.Name] == spot.Type) return own;
-        if (templates.ByType.TryGetValue(spot.Type, out var model)) return model;
+
+        return Template(templates, spot.Type);
+    }
+
+    /// <summary>A box of that type, else any box.</summary>
+    private static Transform? Template(Boxes templates, int type)
+    {
+        if (templates.ByType.TryGetValue(type, out var model)) return model;
 
         foreach (var any in templates.ByType.Values) return any;
 

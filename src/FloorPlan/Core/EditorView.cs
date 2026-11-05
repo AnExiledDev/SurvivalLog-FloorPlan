@@ -8,9 +8,9 @@ namespace FloorPlan.Core;
 /// <summary>
 /// What the panel on the Layout screen needs to draw itself, from the plugin's side. Home is null when the character's
 /// home is one the mod does not know; Editor is null while the editor is closed. NarrowGaps is how many red gaps the
-/// floor in view shows, each narrower than MinGap meters.
+/// floor in view shows, each narrower than MinGap meters. Snap is whether spots placed with a click line up.
 /// </summary>
-public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap);
+public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true);
 
 /// <summary>
 /// The panel's view as JSON, every word already in the game's language, so the page script holds no text of its own and
@@ -47,6 +47,17 @@ public static class EditorView
 
         json.WriteString("note", Texts.Note(screen.Note, zh));
         json.WriteBoolean("placing", placing != null);
+        json.WriteBoolean("aligning", editor.Mode is ClickMode.Aligning);
+        json.WriteBoolean("snap", screen.Snap);
+        json.WriteString("snapLabel", (screen.Snap ? Texts.SnapIsOn : Texts.SnapIsOff).Pick(zh));
+        json.WriteBoolean("canNext", editor.Problems.Count > 0);
+
+        if (editor.ShownProblem is { } problem)
+        {
+            var kind = Texts.ProblemNames.TryGetValue(problem.Kind, out var phrase) ? phrase.Pick(zh) : problem.Kind.ToString();
+
+            json.WriteString("problem", Texts.ProblemLine.Say(zh, editor.ProblemIndex + 1, editor.Problems.Count, Texts.SlotType(problem.Type, zh), kind));
+        }
         json.WriteStartArray("types");
 
         foreach (var type in SlotTypes.Placeable)
@@ -143,6 +154,13 @@ public static class EditorView
         Word(json, "size", Texts.Size, zh);
         Word(json, "undo", Texts.Undo, zh);
         Word(json, "deselect", Texts.Deselect, zh);
+        Word(json, "slide", Texts.SlideTo, zh);
+        Word(json, "beside", Texts.AddBeside, zh);
+        Word(json, "inFront", Texts.InFront, zh);
+        Word(json, "lineUp", Texts.LineUp, zh);
+        Word(json, "floor", Texts.ThisFloor, zh);
+        Word(json, "check", Texts.CheckFloor, zh);
+        Word(json, "next", Texts.NextProblem, zh);
         json.WriteEndObject();
     }
 

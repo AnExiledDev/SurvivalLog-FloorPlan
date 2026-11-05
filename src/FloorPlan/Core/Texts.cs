@@ -36,6 +36,18 @@ public static class Texts
         public const string Undone = "undone";
         public const string NothingToUndo = "nothingToUndo";
         public const string NotSaved = "notSaved";
+        public const string Slid = "slid";
+        public const string AlreadyTouching = "alreadyTouching";
+        public const string NothingAhead = "nothingAhead";
+        public const string AddedBeside = "addedBeside";
+        public const string AlignClickSpot = "alignClickSpot";
+        public const string AlignClickOther = "alignClickOther";
+        public const string Aligned = "aligned";
+        public const string NoProblems = "noProblems";
+        public const string CheckFirst = "checkFirst";
+        public const string ProblemShown = "problemShown";
+        public const string SnapOn = "snapOn";
+        public const string SnapOff = "snapOff";
     }
 
     public static readonly IReadOnlyDictionary<string, Phrase> Notes = new Dictionary<string, Phrase>
@@ -59,6 +71,28 @@ public static class Texts
         [Keys.Undone] = new("Undone.", "已撤销。"),
         [Keys.NothingToUndo] = new("Nothing to undo.", "没有可撤销的操作。"),
         [Keys.NotSaved] = new("Could not save the layout file. See BepInEx/floor-plan.log.", "无法保存布局文件，详见 BepInEx/floor-plan.log。"),
+        [Keys.Slid] = new("Slid until it touched.", "已滑动到贴紧为止。"),
+        [Keys.AlreadyTouching] = new("It already touches on that side.", "这一侧已经贴紧了。"),
+        [Keys.NothingAhead] = new("Nothing that way to slide up to.", "这个方向没有可以贴靠的东西。"),
+        [Keys.AddedBeside] = new("Spot added beside it and selected. Press again to add the next one.", "已在旁边添加家具槽位并选中。再按一次可继续添加。"),
+        [Keys.AlignClickSpot] = new("Click the spot to line it up with, or Cancel.", "点击要对齐的家具槽位，或点「取消」。"),
+        [Keys.AlignClickOther] = new("Click a different spot to line it up with.", "请点击另一个家具槽位来对齐。"),
+        [Keys.Aligned] = new("Lined up: same turn, edges in line.", "已对齐：朝向相同，边缘对齐。"),
+        [Keys.NoProblems] = new("No problems found on this floor.", "这一层没有发现问题。"),
+        [Keys.CheckFirst] = new("Click Check floor first.", "请先点「检查楼层」。"),
+        [Keys.ProblemShown] = new("The spot with the problem is selected.", "已选中有问题的家具槽位。"),
+        [Keys.SnapOn] = new("Snap is on: spots you add or move line up with walls and nearby spots.", "吸附已开启：添加或移动的家具槽位会与墙壁和附近的家具槽位对齐。"),
+        [Keys.SnapOff] = new("Snap is off: spots go exactly where you click.", "吸附已关闭：家具槽位会放在点击的位置。"),
+    };
+
+    /// <summary>What each kind of problem Check floor finds says about its spot.</summary>
+    public static readonly IReadOnlyDictionary<ProblemKind, Phrase> ProblemNames = new Dictionary<ProblemKind, Phrase>
+    {
+        [ProblemKind.Overlap] = new("overlaps another spot", "与另一个家具槽位重叠"),
+        [ProblemKind.InWall] = new("reaches into a wall", "伸进了墙里"),
+        [ProblemKind.Doorway] = new("stands in a doorway", "挡住了门口"),
+        [ProblemKind.Unreachable] = new("can't be walked up to from the front", "角色无法从正面走到它跟前"),
+        [ProblemKind.Narrow] = new("has a gap beside it too narrow to walk through", "旁边的空隙太窄，无法通过"),
     };
 
     public static readonly IReadOnlyDictionary<int, Phrase> SlotTypeNames = new Dictionary<int, Phrase>
@@ -116,6 +150,17 @@ public static class Texts
         new("One press moves 10 cm (one grid square) or turns 15 deg.", "每按一次移动 10 厘米（网格一格），或旋转 15 度。"),
         new("One press moves 1 m (ten grid squares) or turns 90 deg.", "每按一次移动 1 米（网格十格），或旋转 90 度。"),
     };
+
+    public static readonly Phrase SlideTo = new("Slide until it touches", "滑动到贴紧");
+    public static readonly Phrase AddBeside = new("Add beside", "在旁边添加");
+    public static readonly Phrase InFront = new("In front", "前方");
+    public static readonly Phrase LineUp = new("Line up with", "对齐到");
+    public static readonly Phrase ThisFloor = new("This floor", "本层");
+    public static readonly Phrase CheckFloor = new("Check floor", "检查楼层");
+    public static readonly Phrase NextProblem = new("Next problem", "下一个问题");
+    public static readonly Phrase SnapIsOn = new("Snap: on", "吸附：开");
+    public static readonly Phrase SnapIsOff = new("Snap: off", "吸附：关");
+    public static readonly Phrase ProblemLine = new("Problem {0} of {1}: this {2} spot {3}.", "问题 {0}/{1}：这个{2}家具槽位{3}。");
 
     public static readonly Phrase GapHint = new("Red floor between spots is too narrow to walk through (under {0} squares). Your character can't reach furniture behind it.", "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。");
 

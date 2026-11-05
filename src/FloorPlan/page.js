@@ -201,7 +201,7 @@
     (view.types || []).forEach(function (type) { adds.appendChild(button(type.label, 'add|' + type.t, true, type.on ? 'fp-on' : '')); });
     panel.appendChild(adds);
 
-    if (view.placing) panel.appendChild(row('fp-row', button(w.cancel, 'cancel', true, '')));
+    if (view.placing || view.aligning) panel.appendChild(row('fp-row', button(w.cancel, 'cancel', true, '')));
 
     panel.appendChild(el('div', 'fp-sect', w.selection));
 
@@ -218,6 +218,13 @@
         button(w.up, 'nudge|up', true, ''), button(w.forward, 'nudge|forward', true, ''), button(w.down, 'nudge|down', true, ''),
         button(w.left, 'nudge|left', true, ''), button(w.back, 'nudge|back', true, ''), button(w.right, 'nudge|right', true, '')));
       panel.appendChild(row('fp-row', button(w.turnLeft, 'turn|-1', true, ''), button(w.turnRight, 'turn|1', true, '')));
+      panel.appendChild(el('div', 'fp-sect', w.slide));
+      panel.appendChild(row('fp-row',
+        button(w.left, 'slide|left', true, ''), button(w.forward, 'slide|forward', true, ''),
+        button(w.back, 'slide|back', true, ''), button(w.right, 'slide|right', true, '')));
+      panel.appendChild(el('div', 'fp-sect', w.beside));
+      panel.appendChild(row('fp-row', button(w.left, 'beside|left', true, ''), button(w.right, 'beside|right', true, ''), button(w.inFront, 'beside|front', true, '')));
+      panel.appendChild(row('fp-row', button(w.lineUp, 'align', true, view.aligning ? 'fp-on' : '')));
 
       if (sel.sizes && sel.sizes.length) {
         var sizes = row();
@@ -237,6 +244,9 @@
     panel.appendChild(steps);
     if (view.stepHint) panel.appendChild(el('div', 'fp-hint', view.stepHint));
     if (view.gapHint) panel.appendChild(el('div', 'fp-note fp-warn', view.gapHint));
+    panel.appendChild(el('div', 'fp-sect', w.floor));
+    panel.appendChild(row('fp-row', button(w.check, 'check', true, ''), button(w.next, 'next', !!view.canNext, ''), button(view.snapLabel, 'snap', true, view.snap ? 'fp-on' : '')));
+    if (view.problem) panel.appendChild(el('div', 'fp-note fp-warn', view.problem));
     panel.appendChild(row('fp-row', button(w.undo, 'undo', !!view.canUndo, '')));
 
     if (view.summary) panel.appendChild(el('div', 'fp-small', view.summary));

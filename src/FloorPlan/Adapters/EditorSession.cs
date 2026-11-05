@@ -6,7 +6,9 @@ using UnityEngine;
 namespace FloorPlan.Adapters;
 
 /// <summary>The editor's keys, each KeyCode.None when unbound.</summary>
-internal sealed record EditorKeys(KeyCode Left, KeyCode Right, KeyCode Forward, KeyCode Back, KeyCode Up, KeyCode Down, KeyCode TurnLeft, KeyCode TurnRight, KeyCode Undo)
+internal sealed record EditorKeys(
+    KeyCode Left, KeyCode Right, KeyCode Forward, KeyCode Back, KeyCode Up, KeyCode Down, KeyCode TurnLeft, KeyCode TurnRight, KeyCode Undo,
+    KeyCode SlideLeft = KeyCode.None, KeyCode SlideRight = KeyCode.None, KeyCode SlideAway = KeyCode.None, KeyCode SlideNear = KeyCode.None, KeyCode PlaceFreely = KeyCode.None)
 {
     public static readonly EditorKeys None = new(KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None);
 }
@@ -47,6 +49,11 @@ internal sealed class EditorSession
     private bool _wasChinese;
     private float _nextLanguageCheck;
     private bool _isFixPending;
+    private bool _snap = true;
+    private bool _hasPreview;
+    private bool _isPreviewDirty;
+    private Vector3 _lastMouse;
+    private bool _wasFree;
 
     public EditorSession(GameHome game, WebPage page, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, Action<string> log)
     {
@@ -68,6 +75,17 @@ internal sealed class EditorSession
     }
 
     public void UseKeys(EditorKeys keys) => _keys = keys;
+
+    /// <summary>Saves the Snap setting when the panel's Snap button is clicked; the setting then calls UseSnap.</summary>
+    public Action<bool> SaveSnap { get; set; } = _ => { };
+
+    /// <summary>Called on the main thread at start and after each change of the Snap setting.</summary>
+    public void UseSnap(bool snap)
+    {
+        _snap = snap;
+        _isViewDirty = true;
+        _isPreviewDirty = true;
+    }
 
     /// <summary>Called on the main thread at start and after each change of the grid settings.</summary>
     public void UseWalk(WalkSettings walk)
@@ -100,6 +118,8 @@ internal sealed class EditorSession
             if (Time.unscaledTime >= _nextLanguageCheck) CheckLanguage();
             if (_isViewDirty) ShowPanel();
             if (_areBoxesDirty) DrawBoxes();
+
+            Preview();
         }
 
         _page.KeepInstalled(Time.unscaledTime);
@@ -170,10 +190,24 @@ internal sealed class EditorSession
             PageCommand.Turn turn => editor.Turn(turn.Direction),
             PageCommand.Size size => editor.Resize(size.Type),
             PageCommand.Delete => editor.Delete(),
+            PageCommand.Slide slide => editor.Slide(slide.Direction, x, z),
+            PageCommand.Beside beside => editor.AddBeside(beside.Side, x, z, _walk.MinGap > 0 ? _walk.MinGap : WalkGaps.DefaultMinGap),
+            PageCommand.Align => editor.StartAlign(),
+            PageCommand.Check => editor.Check(Floors.IsKnown(_viewFloor) ? _viewFloor : editor.Current?.Map ?? 0, _walk.MinGap),
+            PageCommand.Next => editor.NextProblem(),
+            PageCommand.Snap => ToggleSnap(!_snap),
             PageCommand.Undo => editor.Undo(),
             PageCommand.Deselect => editor.Deselect(),
             _ => Outcome.Unchanged(_note),
         });
+    }
+
+    private Outcome ToggleSnap(bool snap)
+    {
+        SaveSnap(snap);
+        UseSnap(snap);
+
+        return Outcome.Unchanged(snap ? Texts.Keys.SnapOn : Texts.Keys.SnapOff);
     }
 
     private static Outcome Stepped(Editor editor, int index)
@@ -198,7 +232,9 @@ internal sealed class EditorSession
 
         if (!_layouts.TryGetValue(home.Key, out var layout)) _layouts[home.Key] = layout = _store.Load(home);
 
-        _editor = new Editor(layout, spots);
+        var walls = new HomeWalls(spots, _log);
+
+        _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf));
         _note = Texts.Keys.ClickToSelect;
         _areBoxesDirty = true;
         ClickCatcher.Clear();
@@ -247,7 +283,14 @@ internal sealed class EditorSession
 
         if (editor.Mode is ClickMode.Placing)
         {
-            Apply(click.Floor == 0 ? Outcome.Unchanged(Texts.Keys.NotAFloor) : editor.ClickFloor(click.FloorPoint.x, click.FloorPoint.y, click.FloorPoint.z, click.Floor));
+            Apply(click.Floor == 0 ? Outcome.Unchanged(Texts.Keys.NotAFloor) : editor.ClickFloor(click.FloorPoint.x, click.FloorPoint.y, click.FloorPoint.z, click.Floor, IsSnapping()));
+
+            return;
+        }
+
+        if (editor.Mode is ClickMode.Aligning)
+        {
+            Apply(click.Spot == null ? Outcome.Unchanged(Texts.Keys.AlignClickSpot) : editor.ClickSpot(click.Spot));
 
             return;
         }
@@ -268,6 +311,48 @@ internal sealed class EditorSession
         if (Pressed(keys.TurnLeft)) Handle(new PageCommand.Turn(-1));
         if (Pressed(keys.TurnRight)) Handle(new PageCommand.Turn(1));
         if (Pressed(keys.Undo)) Handle(new PageCommand.Undo());
+        if (Pressed(keys.SlideLeft)) Handle(new PageCommand.Slide(NudgeDirection.Left));
+        if (Pressed(keys.SlideRight)) Handle(new PageCommand.Slide(NudgeDirection.Right));
+        if (Pressed(keys.SlideAway)) Handle(new PageCommand.Slide(NudgeDirection.Forward));
+        if (Pressed(keys.SlideNear)) Handle(new PageCommand.Slide(NudgeDirection.Back));
+    }
+
+    /// <summary>Snapping is on unless the Place freely key is held (and the player is not typing).</summary>
+    private bool IsSnapping()
+    {
+        var key = _keys.PlaceFreely;
+
+        return _snap && !(key != KeyCode.None && Input.GetKey(key) && !IsTyping());
+    }
+
+    /// <summary>
+    /// While a spot is being placed, shows where a click would put it, drawn again only when the mouse moves, the Place
+    /// freely key changes or the boxes were drawn again.
+    /// </summary>
+    private void Preview()
+    {
+        if (_editor is not { Mode: ClickMode.Placing } editor)
+        {
+            if (_hasPreview) _ghosts.ShowPreview(null);
+
+            _hasPreview = false;
+
+            return;
+        }
+
+        var mouse = Input.mousePosition;
+        var isFree = !IsSnapping();
+
+        if (_hasPreview && !_isPreviewDirty && mouse == _lastMouse && isFree == _wasFree) return;
+
+        _lastMouse = mouse;
+        _wasFree = isFree;
+        _isPreviewDirty = false;
+        _hasPreview = true;
+
+        var (floor, point) = ClickCatcher.Hover(mouse);
+
+        _ghosts.ShowPreview(floor == 0 ? null : editor.Preview(point.x, point.y, point.z, floor, !isFree));
     }
 
     private static bool Pressed(KeyCode key) => Hotkey.Fires(key != KeyCode.None, () => Input.GetKeyDown(key), IsTyping);
@@ -328,7 +413,7 @@ internal sealed class EditorSession
 
         var path = _home == null ? "" : LayoutStore.ShownPath(_home);
 
-        _page.Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap)));
+        _page.Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap)));
     }
 
     private void DrawBoxes()
@@ -339,6 +424,9 @@ internal sealed class EditorSession
 
         if (_editor == null) _ghosts.Clear();
         else gaps = _ghosts.Show(_editor, _viewFloor, _walk);
+
+        // Drawing the boxes takes the preview away; it comes back on this frame.
+        _isPreviewDirty = true;
 
         // The panel's red-gap line follows what the floor shows.
         if (gaps != _narrowGaps) _isViewDirty = true;

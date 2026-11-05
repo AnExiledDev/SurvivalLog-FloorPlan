@@ -15,6 +15,11 @@ Changes work in the game at once: build on a new spot like any of the game's own
 [*][b]Move to[/b]: click it, then click the floor where the selected spot should go.[/*]
 [*][b]Nudge and turn[/b]: arrow buttons move the selected spot left, right, away, near, up or down, as the camera looks. Steps of 1 cm and 1 degree, 10 cm and 15 degrees, or 1 m and 90 degrees.[/*]
 [*][b]Grid, walk gaps and facing arrow[/b]: a grid of 10 cm squares (one square per normal step) around the selected spot, red floor where two spots are too close to walk between, and an arrow showing which way the selected spot faces.[/*]
+[*][b]Slide until it touches[/b]: slide the selected spot until it meets a wall, flush, or another spot, 2 cm short.[/*]
+[*][b]Add beside[/b]: add a copy of the selected spot right next to it or in front of it, turned the same way. Press again to add the next one along.[/*]
+[*][b]Snap[/b]: a spot you click into place turns its back to a wall nearby and goes flush, and lines up with the spots near it. A box shows where it will land. Turn it off with the Snap button, or hold a key to place one freely.[/*]
+[*][b]Line up with[/b]: the selected spot takes another spot's turn and lines up with it.[/*]
+[*][b]Check floor[/b]: finds spots that overlap, reach into a wall, block a doorway, can't be walked up to, or leave a gap too narrow to walk through, and shows them one by one.[/*]
 [*][b]Size[/b]: change a small, medium or large spot to either of the other two sizes.[/*]
 [*][b]Delete, Reset and Undo[/b]: delete a spot you added, put one of the game's spots back where the game has it, or undo the last change.[/*]
 [*][b]Saved as you go[/b]: every change is saved at once to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
@@ -26,7 +31,7 @@ Changes work in the game at once: build on a new spot like any of the game's own
 Doors, windows and tower defense spots cannot be changed.
 
 [size=5]Hotkeys[/size]
-Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font] and [font=Courier New]Undo[/font] in the config to use the keyboard while the editor is open. Keys do nothing while you type in a text box.
+Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font], [font=Courier New]Undo[/font], [font=Courier New]SlideLeft[/font], [font=Courier New]SlideRight[/font], [font=Courier New]SlideAway[/font] and [font=Courier New]SlideNear[/font] in the config to use the keyboard while the editor is open. Hold [font=Courier New]PlaceFreely[/font] while you click to place a spot without snapping. Keys do nothing while you type in a text box.
 
 [size=5]Known issues[/size]
 [list]
@@ -85,6 +90,11 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]选中家具槽位[/b]：在场景中点击它的方框，查看类型、楼层、房间、精确到厘米的位置和旋转角度。[/*]
 [*][b]移到[/b]：点「移到」，再点击地面，把选中的槽位移过去。[/*]
 [*][b]微调和旋转[/b]：方向按钮按镜头方向把选中的槽位向左、右、远、近、上、下移动。步长可选 1 厘米/1 度、10 厘米/15 度或 1 米/90 度。[/*]
+[*][b]滑动到贴紧[/b]：将选中的槽位滑动到贴紧墙壁，或停在另一个槽位前 2 厘米处。[/*]
+[*][b]在旁边添加[/b]：在选中槽位的旁边或前方添加一个朝向相同的副本。再按一次可继续添加。[/*]
+[*][b]吸附[/b]：点击放下的槽位靠近墙壁时会背对墙壁并贴紧，并与附近的槽位对齐。地面上的方框显示它将落下的位置。可用「吸附」按钮关闭，或按住一个按键自由放置。[/*]
+[*][b]对齐到[/b]：选中的槽位采用另一个槽位的朝向并与之对齐。[/*]
+[*][b]检查楼层[/b]：找出重叠、伸进墙里、挡住门口、无法走到跟前或旁边空隙太窄的槽位，并逐个显示。[/*]
 [*][b]网格、通行间隙与朝向箭头[/b]：选中槽位周围的地面显示 10 厘米的网格（每格为一步），两个槽位之间过窄无法通行时地面显示为红色，箭头显示选中槽位的朝向。[/*]
 [*][b]尺寸[/b]：小、中、大槽位可以改成另外两种尺寸。[/*]
 [*][b]删除、恢复和撤销[/b]：删除你添加的槽位，把游戏原有的槽位恢复原样，或撤销上一步更改。[/*]
@@ -97,7 +107,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 门、窗和塔防装置槽位无法更改。
 
 [size=5]快捷键[/size]
-编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font] 和 [font=Courier New]Undo[/font]，在编辑器打开时用键盘操作。输入文字时按键不响应。
+编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font]、[font=Courier New]Undo[/font]、[font=Courier New]SlideLeft[/font]、[font=Courier New]SlideRight[/font]、[font=Courier New]SlideAway[/font] 和 [font=Courier New]SlideNear[/font]，在编辑器打开时用键盘操作。点击时按住 [font=Courier New]PlaceFreely[/font] 可不吸附地放置槽位。输入文字时按键不响应。
 
 [size=5]已知问题[/size]
 [list]

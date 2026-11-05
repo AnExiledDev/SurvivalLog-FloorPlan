@@ -6,8 +6,8 @@ namespace FloorPlan.Core;
 public readonly record struct FloorTriangle((double X, double Z) A, (double X, double Z) B, (double X, double Z) C);
 
 /// <summary>
-/// The arrow the editor draws on the selected spot to show which way it faces: from the spot's point along its own
-/// forward (z) axis, past the front of its box, so it turns with the spot.
+/// The arrow the editor draws on the selected spot to show which way it faces: from the spot's point out of the front
+/// of its box (the spot's own -z side; its back, +z, is the side that goes against a wall), so it turns with the spot.
 /// </summary>
 public static class FacingArrow
 {
@@ -29,7 +29,8 @@ public static class FacingArrow
         var shaft = ShaftWidth / 2.0;
         var head = HeadWidth / 2.0;
 
-        (double X, double Z) At(double x, double z) => Footprint.ToWorld(pose, x, z);
+        // The arrow is built pointing along +z and turned half round, so it points out of the front.
+        (double X, double Z) At(double x, double z) => Footprint.ToWorld(pose, -x, -z);
 
         return new List<FloorTriangle>
         {

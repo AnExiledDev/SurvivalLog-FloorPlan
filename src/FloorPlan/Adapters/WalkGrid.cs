@@ -33,10 +33,15 @@ internal sealed class WalkGrid
     private static readonly Color Major = new(1f, 1f, 1f, 0.5f);
     private static readonly Color Red = new(1f, 0.12f, 0.08f, 0.55f);
     private static readonly Color Arrow = new(1f, 0.78f, 0.25f, 0.9f);
+    private static readonly Color Guide = new(0.3f, 0.85f, 1f, 0.9f);
+
+    private const float GuideWidth = 0.025f;
 
     private readonly Action<string> _report;
     private readonly Dictionary<Color, Material> _materials = new();
     private readonly List<Mesh> _meshes = new();
+    private readonly List<Mesh> _guideMeshes = new();
+    private GameObject? _guides;
     private Shader? _shader;
     private bool _isShaderLooked;
 
@@ -86,9 +91,48 @@ internal sealed class WalkGrid
         }
 
         _meshes.Clear();
+        ClearGuides();
     }
 
-    private void Make(Transform parent, int layer, string name, Color color, List<(FloorRect Area, double Y)> quads, float lift)
+    /// <summary>
+    /// The lines a placed spot lined up with, at height y, under their own object so they are drawn again each frame
+    /// without touching the grid.
+    /// </summary>
+    public void DrawGuides(Transform parent, int layer, IReadOnlyList<GuideLine> guides, double y)
+    {
+        ClearGuides();
+
+        if (guides.Count == 0 || Shader() is null) return;
+
+        _guides = new GameObject("FloorPlan_guides") { layer = layer };
+        _guides.transform.SetParent(parent, false);
+
+        var quads = new List<(FloorRect, double)>();
+        var half = GuideWidth / 2.0;
+
+        foreach (var line in guides)
+        {
+            quads.Add((new FloorRect(Math.Min(line.X1, line.X2) - half, Math.Min(line.Z1, line.Z2) - half, Math.Max(line.X1, line.X2) + half, Math.Max(line.Z1, line.Z2) + half), y));
+        }
+
+        Make(_guides.transform, layer, "FloorPlan_guide", Guide, quads, Lift * 2.5f, _guideMeshes);
+    }
+
+    public void ClearGuides()
+    {
+        foreach (var mesh in _guideMeshes)
+        {
+            if (mesh != null) Object.Destroy(mesh);
+        }
+
+        _guideMeshes.Clear();
+
+        if (_guides != null) Object.Destroy(_guides);
+
+        _guides = null;
+    }
+
+    private void Make(Transform parent, int layer, string name, Color color, List<(FloorRect Area, double Y)> quads, float lift, List<Mesh>? meshes = null)
     {
         var vertices = new Vector3[quads.Count * 4];
         var triangles = new int[quads.Count * 6];
@@ -115,7 +159,7 @@ internal sealed class WalkGrid
             triangles[t + 5] = v + 3;
         }
 
-        Build(parent, layer, name, color, vertices, triangles);
+        Build(parent, layer, name, color, vertices, triangles, meshes);
     }
 
     /// <summary>The arrow sits above the grid and the red so neither hides it.</summary>
@@ -140,7 +184,7 @@ internal sealed class WalkGrid
         Build(parent, layer, "FloorPlan_facing", Arrow, vertices, triangles);
     }
 
-    private void Build(Transform parent, int layer, string name, Color color, Vector3[] vertices, int[] triangles)
+    private void Build(Transform parent, int layer, string name, Color color, Vector3[] vertices, int[] triangles, List<Mesh>? meshes = null)
     {
         var colors = new Color[vertices.Length];
 
@@ -152,7 +196,7 @@ internal sealed class WalkGrid
 
         var mesh = new Mesh { name = name };
 
-        _meshes.Add(mesh);
+        (meshes ?? _meshes).Add(mesh);
 
         if (vertices.Length > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
 

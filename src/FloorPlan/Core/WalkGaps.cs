@@ -63,6 +63,12 @@ public static class WalkGaps
     /// <summary>Rounding from many 10 cm steps in floats must not turn a gap of exactly the minimum red.</summary>
     private const double Tolerance = 0.001;
 
+    /// <summary>
+    /// Boxes this close are side by side on purpose (the editor leaves a 2 cm gap between spots it puts together): the
+    /// floor between them is no way through, so it is not a narrow gap.
+    /// </summary>
+    public const double Touching = 0.05;
+
     /// <summary>The boxes on that floor of every spot a character walks around, as each one is now.</summary>
     public static List<WalkBox> Boxes(Editor editor, int map, Func<int, Footprint?> footprintOf)
     {
@@ -79,7 +85,7 @@ public static class WalkGaps
         return boxes;
     }
 
-    /// <summary>Every gap between two boxes that is wider than nothing and narrower than minGap.</summary>
+    /// <summary>Every gap between two boxes that is wider than touching and narrower than minGap.</summary>
     public static List<NarrowGap> Narrow(IReadOnlyList<WalkBox> boxes, double minGap)
     {
         var gaps = new List<NarrowGap>();
@@ -104,8 +110,8 @@ public static class WalkGaps
         // Positive when apart along that axis, negative when they overlap along it.
         var gapX = Math.Max(b.MinX - a.MaxX, a.MinX - b.MaxX);
         var gapZ = Math.Max(b.MinZ - a.MaxZ, a.MinZ - b.MaxZ);
-        var isApartX = gapX > Tolerance;
-        var isApartZ = gapZ > Tolerance;
+        var isApartX = gapX > Touching;
+        var isApartZ = gapZ > Touching;
 
         if (!isApartX && !isApartZ) return null;
 

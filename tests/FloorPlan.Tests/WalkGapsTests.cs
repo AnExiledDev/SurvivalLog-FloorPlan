@@ -187,28 +187,28 @@ public class WalkHintTests
         System.Text.Json.JsonDocument.Parse(EditorView.Json(new EditorScreen(Homes.WageSlave, editor, Texts.Keys.ClickToSelect, "x", false, gaps, 0.5))).RootElement;
 }
 
-/// <summary>The arrow on the selected spot shows which way it faces, so it must point along the spot's forward and turn with it.</summary>
+/// <summary>The arrow on the selected spot shows which way it faces, so it must point out of the spot's front (its -z side, away from the wall its back goes against) and turn with it.</summary>
 public class FacingArrowTests
 {
     private static (double X, double Z) Tip(System.Collections.Generic.List<FloorTriangle> arrow) => arrow[2].B;
 
     [Fact]
-    public void An_unturned_spot_points_forward_past_the_front_of_its_box()
+    public void An_unturned_spot_points_out_of_its_front_toward_world_minus_z()
     {
         var arrow = FacingArrow.Triangles(new Pose(2, 0, 3, 0, 0, 0), 0.6);
         var tip = Tip(arrow);
 
         Assert.Equal(2, tip.X, 6);
-        Assert.Equal(3 + 0.6 + FacingArrow.Overhang, tip.Z, 6);
-        Assert.All(arrow, t => Assert.All(new[] { t.A, t.B, t.C }, p => Assert.True(p.Z >= 3 - 1e-9)));
+        Assert.Equal(3 - 0.6 - FacingArrow.Overhang, tip.Z, 6);
+        Assert.All(arrow, t => Assert.All(new[] { t.A, t.B, t.C }, p => Assert.True(p.Z <= 3 + 1e-9)));
     }
 
     [Fact]
-    public void A_spot_turned_a_quarter_right_points_to_world_x()
+    public void A_spot_turned_a_quarter_right_points_to_world_minus_x()
     {
         var tip = Tip(FacingArrow.Triangles(new Pose(2, 0, 3, 0, 90, 0), 0.6));
 
-        Assert.Equal(2 + 0.6 + FacingArrow.Overhang, tip.X, 6);
+        Assert.Equal(2 - 0.6 - FacingArrow.Overhang, tip.X, 6);
         Assert.Equal(3, tip.Z, 6);
     }
 
@@ -217,6 +217,6 @@ public class FacingArrowTests
     {
         var tip = Tip(FacingArrow.Triangles(new Pose(0, 0, 0, 0, 180, 0), null));
 
-        Assert.Equal(-(0.5 + FacingArrow.Overhang), tip.Z, 6);
+        Assert.Equal(0.5 + FacingArrow.Overhang, tip.Z, 6);
     }
 }

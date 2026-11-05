@@ -17,7 +17,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.2.4";
+    private const string Version = "0.3.0";
 
     public override void Load()
     {
@@ -41,6 +41,16 @@ public sealed class Plugin : BasePlugin
                 "在家具槽位编辑器中，两个家具槽位之间的间隙小于此值（米）时显示为红色，因为角色无法通过。0.5 即网格五格。设为 0 则关闭红色提示。",
                 new AcceptableValueRange<double>(0.0, 3.0)));
         var undo = Key("Undo", "Undoes the last change in the spot editor.", "撤销家具槽位编辑器中的上一步更改。");
+        var snap = Config.Bind("Editor", "Snap", true,
+            "In the spot editor, a spot you add or move with a click lines up as it goes down: near a wall it turns its back to the wall and goes flush, and it lines up with the edges of walls and spots near it. A box shows where it will go. The panel's Snap button changes this too. Set to false to put spots exactly where you click.\n" +
+            "在家具槽位编辑器中，点击添加或移动的家具槽位放下时会自动对齐：靠近墙壁时背靠墙壁并贴紧，并与附近墙壁和家具槽位的边缘对齐。会显示一个方框标出放置位置。面板上的「吸附」按钮也可切换此项。设为 false 则放在点击的确切位置。");
+        var slideLeft = Key("SlideLeft", "Slides the selected spot left, as the camera looks, until it touches a wall or another spot.", "将选中的家具槽位向左滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。");
+        var slideRight = Key("SlideRight", "Slides the selected spot right, as the camera looks, until it touches a wall or another spot.", "将选中的家具槽位向右滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。");
+        var slideAway = Key("SlideAway", "Slides the selected spot away from the camera until it touches a wall or another spot.", "将选中的家具槽位向远离镜头的方向滑动，直到贴紧墙壁或其他家具槽位。");
+        var slideNear = Key("SlideNear", "Slides the selected spot toward the camera until it touches a wall or another spot.", "将选中的家具槽位向靠近镜头的方向滑动，直到贴紧墙壁或其他家具槽位。");
+        var placeFreely = Config.Bind("Keys", "PlaceFreely", Enum.Parse<KeyCode>(Hotkey.DefaultKey),
+            "Hold while you click to add or move a spot, and it goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.\n" +
+            "添加或移动家具槽位时按住此键再点击，家具槽位会放在点击的确切位置，不自动对齐。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上的「吸附」按钮可关闭对齐。输入文字时不响应。");
         var log = new FloorPlanLog(Log, Path.Combine(Paths.BepInExRootPath, "floor-plan.log"));
         var harmony = new Harmony(Guid);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
@@ -59,8 +69,10 @@ public sealed class Plugin : BasePlugin
 
         OptionalLive.Watch(enabled, session.UseEnabled);
         OptionalLive.Watch(
-            () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value)),
-            left, right, away, near, up, down, turnLeft, turnRight, undo);
+            () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value, slideLeft.Value, slideRight.Value, slideAway.Value, slideNear.Value, placeFreely.Value)),
+            left, right, away, near, up, down, turnLeft, turnRight, undo, slideLeft, slideRight, slideAway, slideNear, placeFreely);
+        session.SaveSnap = value => snap.Value = value;
+        OptionalLive.Watch(snap, session.UseSnap);
         OptionalLive.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
 
         FloorDumper.Instance = new FloorDumper(game, Path.Combine(Paths.BepInExRootPath, "floor-plan-dumps"), Version, log.Write);

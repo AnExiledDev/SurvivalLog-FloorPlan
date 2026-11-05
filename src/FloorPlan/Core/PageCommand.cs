@@ -38,6 +38,23 @@ public abstract record PageCommand
 
     public sealed record Delete : PageCommand;
 
+    /// <summary>Slide the selected spot that way until it touches something.</summary>
+    public sealed record Slide(NudgeDirection Direction) : PageCommand;
+
+    /// <summary>Add a copy of the selected spot beside it.</summary>
+    public sealed record Beside(BesideSide Side) : PageCommand;
+
+    /// <summary>The next click on a spot lines the selected spot up with it.</summary>
+    public sealed record Align : PageCommand;
+
+    /// <summary>Look over the floor in view for problems.</summary>
+    public sealed record Check : PageCommand;
+
+    public sealed record Next : PageCommand;
+
+    /// <summary>Turn snapping on or off.</summary>
+    public sealed record Snap : PageCommand;
+
     public sealed record Undo : PageCommand;
 
     public sealed record Deselect : PageCommand;
@@ -70,6 +87,12 @@ public abstract record PageCommand
             ("turn", 2) when parts[1] is "1" or "-1" => new Turn(parts[1] == "1" ? 1 : -1),
             ("size", 2) when TryNumber(parts[1], out var size) && SlotTypes.IsSize(size) => new Size(size),
             ("delete", 1) => new Delete(),
+            ("slide", 2) when Core.Nudge.Parse(parts[1]) is { } way && way is not (NudgeDirection.Up or NudgeDirection.Down) => new Slide(way),
+            ("beside", 2) when SideOf(parts[1]) is { } side => new Beside(side),
+            ("align", 1) => new Align(),
+            ("check", 1) => new Check(),
+            ("next", 1) => new Next(),
+            ("snap", 1) => new Snap(),
             ("undo", 1) => new Undo(),
             ("deselect", 1) => new Deselect(),
             ("ready", 1) => new Ready(),
@@ -77,6 +100,14 @@ public abstract record PageCommand
             _ => new Unknown(message),
         };
     }
+
+    private static BesideSide? SideOf(string text) => text switch
+    {
+        "left" => BesideSide.Left,
+        "right" => BesideSide.Right,
+        "front" => BesideSide.Front,
+        _ => null,
+    };
 
     private static bool TryNumber(string text, out int number) => int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number);
 }

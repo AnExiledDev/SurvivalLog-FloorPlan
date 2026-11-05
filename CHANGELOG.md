@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0
+
+- **Slide until it touches**: the Left, Away, Near and Right buttons under the selected spot slide it until it meets a wall, flush, or another spot, with a 2 cm gap left between the two.
+- **Add beside**: Left and Right add a copy of the selected spot right next to it, 2 cm away and turned the same way. In front adds one in front of it with room to walk between. The new spot is selected, so press again to add the next one along.
+- **Snap**: a spot you add or move with a click lines up as it goes down. Near a wall it turns its back to the wall and goes flush; it lines its edges up with the spots near it, or goes 2 cm beside one. A box shows where it will land and blue lines show what it lined up with. The Snap button on the panel turns it off, or hold `PlaceFreely` while you click.
+- **Line up with**: click it, then click another spot. The selected spot takes that spot's turn and lines up with it: backs in line when they stand side by side, sides in line when one stands in front of the other.
+- **Check floor**: looks over the floor in view for spots that overlap, reach into a wall, stand in a doorway, can't be walked up to from the front, or have a gap beside them too narrow to walk through. It selects the first one and names the problem; Next problem goes to the next.
+- The facing arrow on the selected spot pointed out of its back. It now points out of its front, the side your character uses it from.
+- Two spots 2 cm apart no longer show red floor between them.
+- New setting `Snap` and new keys `SlideLeft`, `SlideRight`, `SlideAway`, `SlideNear` and `PlaceFreely`, all unbound by default.
+
 ## 0.2.4
 
 - With Cheat Menu installed, its Mod tests tab has a Dump floor button that saves each floor of your home to `BepInEx/floor-plan-dumps`, for planning spots.
