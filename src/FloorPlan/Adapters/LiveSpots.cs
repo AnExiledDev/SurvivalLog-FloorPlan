@@ -13,7 +13,8 @@ namespace FloorPlan.Adapters;
 /// points in the loaded map (where furniture stands and where a character stands to use it), and its marker under
 /// BuildingPos (the box the Layout screen shows and clicks). Rows go in for all three homes as soon as the table is
 /// there; points and markers only for the home that is loaded. Every apply first puts back what the game had, so a
-/// spot taken out of a layout goes back to the game's own. Everything fails soft and is reported once.
+/// spot taken out of a layout goes back to the game's own. Spots made for furniture placed freely go in the same way,
+/// each a copy of one game spot of its type. Everything fails soft and is reported once.
 /// </summary>
 internal sealed class LiveSpots
 {
@@ -25,6 +26,8 @@ internal sealed class LiveSpots
     private const float LastRootWait = 30f;
 
     private readonly IReadOnlyDictionary<string, FloorLayout> _layouts;
+    private readonly FreeSpots _free;
+    private int _freeVersion = -1;
     private readonly Func<int> _playerSelectId;
     private readonly Action<string> _log;
     private readonly HashSet<string> _reported = new();
@@ -47,6 +50,8 @@ internal sealed class LiveSpots
     private readonly Dictionary<string, Transform> _markers = new();
     private readonly Dictionary<string, Pose> _originalMarkers = new();
     private readonly List<GameObject> _clones = new();
+    private readonly Dictionary<string, Transform> _clonesByName = new();
+    private readonly Dictionary<int, FreeTemplate?> _freeTemplates = new();
     private float _rootWait = FirstRootWait;
     private float _nextRootSearch;
 
@@ -54,9 +59,10 @@ internal sealed class LiveSpots
     private readonly HashSet<string> _moved = new();
     private float _nextCheck;
 
-    public LiveSpots(IReadOnlyDictionary<string, FloorLayout> layouts, Func<int> playerSelectId, Action<string> log)
+    public LiveSpots(IReadOnlyDictionary<string, FloorLayout> layouts, FreeSpots free, Func<int> playerSelectId, Action<string> log)
     {
         _layouts = layouts;
+        _free = free;
         _playerSelectId = playerSelectId;
         _log = log;
     }
@@ -81,6 +87,45 @@ internal sealed class LiveSpots
     /// <summary>Whether the loaded home's markers are found and its spots are in place, so its furniture can be checked.</summary>
     public bool IsHomeReady => _map != IntPtr.Zero && _markersMap == _map && _root != null;
 
+    /// <summary>
+    /// Where a spot is now in the loaded home: a free spot where it was made, a game spot where its marker is (moved by a
+    /// layout or not), a layout's new spot where its copy is; null when the home has no such spot.
+    /// </summary>
+    public Pose? CurrentPose(string name)
+    {
+        if (_free.Find(name) is { } entry) return entry.Spot.Pose;
+
+        if (_markers.TryGetValue(name, out var marker) && marker != null) return GameHome.PoseOf(marker);
+
+        return _clonesByName.TryGetValue(name, out var clone) && clone != null ? GameHome.PoseOf(clone) : null;
+    }
+
+    /// <summary>Where a character stands to use the furniture on that spot of the loaded map, as the map has it now.</summary>
+    public FloorSpot? StandAt(string name)
+    {
+        var actions = MapOf(GameSingleton.Existing<ConfigManager>())?._BuildingNodeActionPosMap_k__BackingField;
+
+        if (actions == null || !actions.TryGetValue(name, out var stand)) return null;
+
+        return new FloorSpot(stand.x, stand.y, stand.z);
+    }
+
+    /// <summary>
+    /// Where a character would stand to use a piece of that type on a free spot at that pose: the stand point of the game
+    /// spot a free spot of that type copies, carried along to the pose. Null while the home is not ready.
+    /// </summary>
+    public FloorSpot? StandOf(int type, Pose pose)
+    {
+        if (FreeTemplateOf(type) is not { } template || template.Points.Action is not { } action) return null;
+
+        var stand = SpotMath.Follow(template.Pose, pose, action);
+
+        return new FloorSpot(stand.X, stand.Y, stand.Z);
+    }
+
+    /// <summary>Where the furniture on a free spot of that type at that pose stands: the copied spot's point, carried along.</summary>
+    public Pose? SpotPointOf(int type, Pose pose) => FreeTemplateOf(type) is { } template ? SpotMath.Follow(template.Pose, pose, template.Points.Spot) : null;
+
     /// <summary>Called every frame: applies again when the game made a new table or map, or loaded a home.</summary>
     public void Tick()
     {
@@ -90,7 +135,7 @@ internal sealed class LiveSpots
 
         _nextCheck = now + CheckSeconds;
 
-        if (IsTableNew() || IsMapNew()) Apply();
+        if (IsTableNew() || IsMapNew() || _free.Version != _freeVersion) Apply();
         else if (_root == null && _map != IntPtr.Zero && now >= _nextRootSearch) ApplyLoadedHomeSafely();
     }
 
@@ -122,6 +167,7 @@ internal sealed class LiveSpots
         {
             if (GameSingleton.Existing<ConfigManager>() is not { } config) return;
 
+            _freeVersion = _free.Version;
             ApplyRows(config);
             ApplyLoadedHome(config);
         }
@@ -176,21 +222,19 @@ internal sealed class LiveSpots
             {
                 if (table.ContainsKey(added.Id)) continue;
 
-                table.Add(added.Id, new Config_MapSlot
-                {
-                    ID = added.Id,
-                    MapID = added.Map,
-                    Name = added.Name,
-                    IsOpen = true,
-                    DemoTwoIsOpen = true,
-                    Type = added.Type,
-                    Room = added.Room,
-                    IsExtendable = false,
-                    UnlockTag = "",
-                    TowerRow = 0,
-                });
+                table.Add(added.Id, NewRow(added.Id, added.Name, added.Type, added.Map, added.Room));
                 _addedRows.Add(added.Id);
                 _touched.Add(added.Name);
+            }
+
+            // Every home's free spots: a save of any of them may be loaded next, and its furniture needs its rows by then.
+            foreach (var entry in _free.All)
+            {
+                if (table.ContainsKey(entry.Id)) continue;
+
+                table.Add(entry.Id, NewRow(entry.Id, entry.Name, entry.Spot.Type, entry.Spot.Map, entry.Spot.Room));
+                _addedRows.Add(entry.Id);
+                _touched.Add(entry.Name);
             }
 
             config.InitMapSlotNameMap();
@@ -203,6 +247,20 @@ internal sealed class LiveSpots
             ReportOnce("writing the spot table", ex);
         }
     }
+
+    private static Config_MapSlot NewRow(int id, string name, int type, int map, int room) => new()
+    {
+        ID = id,
+        MapID = map,
+        Name = name,
+        IsOpen = true,
+        DemoTwoIsOpen = true,
+        Type = type,
+        Room = room,
+        IsExtendable = false,
+        UnlockTag = "",
+        TowerRow = 0,
+    };
 
     private void RestoreRows(Il2CppSystem.Collections.Generic.Dictionary<int, Config_MapSlot> table)
     {
@@ -257,19 +315,88 @@ internal sealed class LiveSpots
 
         // The markers are read even without a layout: the editor reads the game's spots through them.
         if (map == null || !FindMarkers(map.Pointer)) return;
-        if (Homes.Find(_playerSelectId()) is not { } home || !_layouts.TryGetValue(home.Key, out var layout)) return;
+        if (Homes.Find(_playerSelectId()) is not { } home) return;
 
-        foreach (var spot in layout.Spots)
+        if (_layouts.TryGetValue(home.Key, out var layout))
         {
+            foreach (var spot in layout.Spots)
+            {
+                try
+                {
+                    ApplySpot(map, spot);
+                }
+                catch (Exception ex)
+                {
+                    ReportOnce("placing a spot in the home", ex);
+                }
+            }
+        }
+
+        foreach (var entry in _free.All)
+        {
+            if (entry.Spot.HomeKey != home.Key) continue;
+
             try
             {
-                ApplySpot(map, spot);
+                ApplyFree(map, entry);
             }
             catch (Exception ex)
             {
-                ReportOnce("placing a spot in the home", ex);
+                ReportOnce("placing a free spot in the home", ex);
             }
         }
+    }
+
+    /// <summary>A free spot gets a copy of its type's template marker and the template's points, carried to where it was made.</summary>
+    private void ApplyFree(Config_Map map, FreeEntry entry)
+    {
+        if (FreeTemplateOf(entry.Spot.Type) is not { } template)
+        {
+            if (_reported.Add("no free template " + entry.Spot.Type)) _log($"no game spot of type {entry.Spot.Type} to copy, so free spots of that type are not placed");
+
+            return;
+        }
+
+        var copy = Object.Instantiate(template.Marker.gameObject, _root!);
+
+        copy.name = entry.Name;
+        SetPose(copy.transform, entry.Spot.Pose);
+        _clones.Add(copy);
+        _clonesByName[entry.Name] = copy.transform;
+        MovePoints(map, entry.Name, template.Name, template.Pose, entry.Spot.Pose);
+    }
+
+    /// <summary>
+    /// The game spot every free spot of that type copies in the loaded home, the same one every time: one of exactly that
+    /// type with a stand point if there is one, else of that type, else any floor spot with a stand point, else any floor
+    /// spot; ties go to the first name. Read as the game made it, whatever a layout did to it.
+    /// </summary>
+    private FreeTemplate? FreeTemplateOf(int type)
+    {
+        if (_freeTemplates.TryGetValue(type, out var known)) return known;
+
+        if (_root == null || _markersMap != _map || MapOf(GameSingleton.Existing<ConfigManager>()) is not { } map || map.Pointer != _map) return null;
+
+        FreeTemplate? best = null;
+        var bestScore = int.MaxValue;
+
+        foreach (var (name, marker) in _markers)
+        {
+            if (marker == null || OriginalRow(name) is not { } row || !SlotTypes.StandsOnFloor(row.Type)) continue;
+            if (OriginalMarker(name) is not { } pose) continue;
+            if ((_originalPoints.TryGetValue(name, out var kept) ? kept : Read(map, name)) is not { } points) continue;
+
+            var score = (row.Type == type ? 0 : 2) + (points.Action == null ? 1 : 0);
+            var isBetter = score < bestScore || score == bestScore && best is { } current && string.CompareOrdinal(name, current.Name) < 0;
+
+            if (isBetter) (best, bestScore) = (new FreeTemplate(name, marker, pose, points), score);
+        }
+
+        _freeTemplates[type] = best;
+
+        if (best is { } found && _reported.Add("free template " + type + " " + found.Name)) _log($"free spots of type {type} copy the game spot {found.Name}");
+
+        return best;
     }
 
     private void ApplySpot(Config_Map map, EditedSpot spot)
@@ -297,6 +424,7 @@ internal sealed class LiveSpots
         copy.name = spot.Name;
         SetPose(copy.transform, spot.Pose);
         _clones.Add(copy);
+        _clonesByName[spot.Name] = copy.transform;
         MovePoints(map, spot.Name, template.Name, template.Pose, spot.Pose);
     }
 
@@ -390,6 +518,7 @@ internal sealed class LiveSpots
         {
             // A new map is the game's own, untouched.
             _originalPoints.Clear();
+            _freeTemplates.Clear();
             _map = pointer;
 
             return;
@@ -455,6 +584,8 @@ internal sealed class LiveSpots
         _markers.Clear();
         _originalMarkers.Clear();
         _clones.Clear();
+        _clonesByName.Clear();
+        _freeTemplates.Clear();
 
         if (_root == null)
         {
@@ -514,6 +645,7 @@ internal sealed class LiveSpots
         }
 
         _clones.Clear();
+        _clonesByName.Clear();
         _originalMarkers.Clear();
     }
 
@@ -537,4 +669,7 @@ internal sealed class LiveSpots
 
     /// <summary>A spot's points in the map: where its furniture stands, and where a character stands to use it.</summary>
     private readonly record struct MapPoints(Pose Spot, Pose? Action);
+
+    /// <summary>The game spot free spots of a type copy: its marker, where the marker was, and its points as the game made them.</summary>
+    private readonly record struct FreeTemplate(string Name, Transform Marker, Pose Pose, MapPoints Points);
 }

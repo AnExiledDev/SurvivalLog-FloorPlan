@@ -13,6 +13,12 @@ internal sealed record WalkSettings(bool ShowGrid, double MinGap)
 }
 
 /// <summary>
+/// A piece placed freely as drawn on the floor: the area it covers (green when it fits), at floor height Y, with the
+/// room's grid lines around it, the red gaps beside it, its stand point and its facing arrow.
+/// </summary>
+internal sealed record FreeDrawing(FloorQuad Area, bool IsOk, double Y, IReadOnlyList<FloorQuad> Lines, IReadOnlyList<NarrowGap> Gaps, FloorSpot? Stand, IReadOnlyList<FloorTriangle> Arrow);
+
+/// <summary>
 /// Draws the editor's floor grid and the red strips between spots that are too close to walk between, as flat meshes
 /// just above the floor under the spot box holder. The material is made from a plain shader the game ships; when none
 /// is found nothing is drawn and the log says so.
@@ -33,6 +39,14 @@ internal sealed class WalkGrid
     private static readonly Color Major = new(1f, 1f, 1f, 0.5f);
     private static readonly Color Red = new(1f, 0.12f, 0.08f, 0.55f);
     private static readonly Color Arrow = new(1f, 0.78f, 0.25f, 0.9f);
+    private static readonly Color Green = new(0.3f, 1f, 0.4f, 0.45f);
+    private static readonly Color StandMark = new(0.35f, 0.75f, 1f, 0.8f);
+
+    /// <summary>How wide the free placement grid's lines are drawn.</summary>
+    public const double FreeLineWidth = 0.015;
+
+    /// <summary>How far the free placement grid reaches around the piece.</summary>
+    public const double FreeReach = 2.5;
 
     private readonly Action<string> _report;
     private readonly Dictionary<Color, Material> _materials = new();
@@ -77,6 +91,32 @@ internal sealed class WalkGrid
         Make(parent, layer, "FloorPlan_grid_major", Major, major, Lift * 1.2f);
     }
 
+    /// <summary>
+    /// Draws a piece placed freely under that parent: the floor it covers in green when it fits and red when not, the
+    /// room's grid around it, the red gaps beside it, where a character stands to use it and which way it faces.
+    /// </summary>
+    public void DrawFree(Transform parent, int layer, FreeDrawing drawing)
+    {
+        if (Shader() is null) return;
+
+        var lines = new List<(FloorQuad, double)>();
+
+        foreach (var line in drawing.Lines) lines.Add((line, drawing.Y));
+
+        if (lines.Count > 0) MakeTurned(parent, layer, "FloorPlan_free_grid", Minor, lines, Lift);
+
+        var red = new List<(FloorRect Area, double Y)>();
+
+        foreach (var gap in drawing.Gaps) red.Add((gap.Area, gap.Y));
+
+        if (red.Count > 0) Make(parent, layer, "FloorPlan_free_gaps", Red, red, Lift * 1.5f);
+
+        MakeTurned(parent, layer, "FloorPlan_free_piece", drawing.IsOk ? Green : Red, new List<(FloorQuad, double)> { (drawing.Area, drawing.Y) }, Lift * 1.3f);
+
+        if (drawing.Stand is { } stand) MakeTurned(parent, layer, "FloorPlan_free_stand", StandMark, new List<(FloorQuad, double)> { (FloorQuad.Square(stand.X, stand.Z, 0.12, 45), stand.Y) }, Lift * 1.8f);
+        if (drawing.Arrow.Count > 0) MakeArrow(parent, layer, drawing.Arrow, drawing.Y);
+    }
+
     /// <summary>The meshes go with the holder's objects; Unity keeps a mesh until it is destroyed itself.</summary>
     public void Clear()
     {
@@ -105,6 +145,37 @@ internal sealed class WalkGrid
             vertices[v + 3] = new Vector3((float)area.MaxX, h, (float)area.MinZ);
 
             // Clockwise seen from above, so the quad faces up.
+            var t = i * 6;
+
+            triangles[t] = v;
+            triangles[t + 1] = v + 1;
+            triangles[t + 2] = v + 2;
+            triangles[t + 3] = v;
+            triangles[t + 4] = v + 2;
+            triangles[t + 5] = v + 3;
+        }
+
+        Build(parent, layer, name, color, vertices, triangles);
+    }
+
+    /// <summary>Turned rectangles, each given by its corners in order around it.</summary>
+    private void MakeTurned(Transform parent, int layer, string name, Color color, List<(FloorQuad Area, double Y)> quads, float lift)
+    {
+        var vertices = new Vector3[quads.Count * 4];
+        var triangles = new int[quads.Count * 6];
+
+        for (var i = 0; i < quads.Count; i++)
+        {
+            var (area, y) = quads[i];
+            var h = (float)y + lift;
+            var v = i * 4;
+
+            // A, D, C, B: the same turn as Make's corners, so the quad faces up the same way.
+            vertices[v] = new Vector3((float)area.A.X, h, (float)area.A.Z);
+            vertices[v + 1] = new Vector3((float)area.D.X, h, (float)area.D.Z);
+            vertices[v + 2] = new Vector3((float)area.C.X, h, (float)area.C.Z);
+            vertices[v + 3] = new Vector3((float)area.B.X, h, (float)area.B.Z);
+
             var t = i * 6;
 
             triangles[t] = v;

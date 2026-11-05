@@ -241,7 +241,7 @@ internal sealed class FurnitureFixer
     }
 
     /// <summary>The loaded game, at home in a normal game, or null.</summary>
-    private static Game? LoadedHome()
+    internal static Game? LoadedHome()
     {
         var world = GameSingleton.Existing<BattleLogicWorld>();
         var config = GameSingleton.Existing<ConfigManager>();
@@ -272,7 +272,7 @@ internal sealed class FurnitureFixer
         if (_reported.Add(what)) _log($"{what} failed (reported once): {ex}");
     }
 
-    private sealed record Game(BattleLogicWorld World, ConfigManager Config, AgentManager Agents, LeadingRole Role, Config_Map Map);
+    internal sealed record Game(BattleLogicWorld World, ConfigManager Config, AgentManager Agents, LeadingRole Role, Config_Map Map);
 
     /// <summary>The game's side of each place displaced furniture can go. Each answers false when it failed.</summary>
     private sealed class Targets : IDisplaceTargets

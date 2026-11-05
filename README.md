@@ -6,6 +6,20 @@ Every home in Survival Log comes with a fixed set of furniture spots: a few smal
 
 Changes work in the game at once: build on a new spot like any of the game's own, and furniture on a spot you move moves with it.
 
+You can also skip spots altogether: place a package or move a piece of furniture onto any open floor, lined up with a grid, wherever it fits.
+
+## Free placement
+
+- **Anywhere on open floor**: while you place a package or move a piece that stands on the floor (small, medium, large, central or bed), click any open floor on the Layout screen and the piece goes there. The spot editor must be closed.
+- **Lined up with the room**: the piece snaps to a grid that follows the room's own spots, one square the size of a small spot (`GridStep`), so it sits in line with the game's own furniture.
+- **See it before you click**: the piece is drawn under the mouse, green where it fits and red where it does not, with an arrow for the way it will face and the grid around it. Floor beside it that is too narrow to walk through shows red.
+- **Turn it first**: **Turn left** and **Turn right** on the panel turn the piece a quarter turn. A piece you move starts the way it faces now; a new package starts the way you turned the last one.
+- **Only where it fits**: a piece can't go on other furniture, in front of a door (`DoorClearance`), where deliveries are put down, into a wall, off the floor, outside the home, in a part of the home that is not open yet, or in a room the game keeps it out of. It also needs room in front to stand and use it, and can't block where you stand to use other furniture. A message says what is in the way.
+- **The game's spots still work**: click one of the game's own spots of the right size and the game places the piece as it always does. A game spot that a freely placed piece stands in the way of can't be used until you move that piece.
+- **The game does the rest**: your character walks over and builds or moves the piece as with any spot, and the game's own checks still apply.
+- **Saved with your game**: furniture placed freely stays where you put it when you save and load.
+- Turn free placement off with `Enabled` under `[FreePlacement]`. Furniture already placed freely stays where it is.
+
 ## Features
 
 - **Floor Plan panel**: while the game's Layout screen is open, a panel sits on the right of the screen, styled like Layout's own buttons. It names the home you are in and has an **Edit spots** button that opens the editor. **Done** closes it.
@@ -39,14 +53,15 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 | `NudgeLeft`, `NudgeRight` | Move the selected spot left or right, as the camera looks. |
 | `NudgeAway`, `NudgeNear` | Move the selected spot away from the camera or toward it. |
 | `NudgeUp`, `NudgeDown` | Move the selected spot up or down. |
-| `TurnLeft`, `TurnRight` | Turn the selected spot. |
+| `TurnLeft`, `TurnRight` | Turn the selected spot. With the editor closed, turn a piece you are placing freely. |
 | `Undo` | Undo the last change. |
 
 ## Known issues and limits
 
 - While you edit one of the game's own spots, its original box stays where the game has it. The editor's box shows the new place.
 - The editor works only on the Layout screen at home.
-
+- Pieces placed freely don't show in the spot editor, and the editor can't move them. Move them with the game's own move instead.
+- Free placement only places furniture that stands on the floor. Wall-hanging and tabletop furniture still go on spots.
 ## Requirements
 
 - Survival Log 1.1.20151.
@@ -56,8 +71,9 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 
 ## Uninstall
 
-Furniture on a spot Floor Plan added has no spot without the mod, so take it out first:
+Furniture on a spot Floor Plan added, or placed freely, has no spot without the mod, so take it out first:
 
-1. Open the Layout screen in each home you changed, click **Edit spots**, delete every spot you added and **Reset** every game spot you changed.
-2. Click **Done**. The furniture on deleted spots is taken out as described above.
-3. Save, quit, and delete `FloorPlan.dll` from `BepInEx\plugins`. The layout files in `BepInEx\config\FloorPlan` can be deleted too.
+1. Move every piece you placed freely onto one of the game's own spots.
+2. Open the Layout screen in each home you changed, click **Edit spots**, delete every spot you added and **Reset** every game spot you changed.
+3. Click **Done**. The furniture on deleted spots is taken out as described above.
+4. Save, quit, and delete `FloorPlan.dll` from `BepInEx\plugins`. The layout files in `BepInEx\config\FloorPlan` can be deleted too.

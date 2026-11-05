@@ -10,6 +10,14 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `ShowGrid` | `true` | While a spot is selected in the spot editor, draws a grid on the floor around it. One square is one 10 cm step; every fifth line is stronger. |
 | `MinWalkGap` | `0.5` | Floor between two spots shows red in the spot editor when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. `0` turns the red off. |
 
+## FreePlacement
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `Enabled` | `true` | On the Layout screen, while you place a package or move a piece that stands on the floor, click any open floor to put it there. It snaps to the room's grid and only goes where it fits. The game's own spots still work. `false` places only on the game's spots; furniture already placed freely stays. |
+| `GridStep` | `1` | The size of one free placement grid square, in meters, from `0.1` to `1`. `1` is the size of a small spot, so pieces line up with the game's own furniture; smaller squares let you place more finely. |
+| `DoorClearance` | `1` | How far in front of and behind a door, in meters, free placement keeps the floor clear, from `0` to `2`. |
+
 ## Keys
 
 | Setting | Default | What it does |
@@ -20,11 +28,11 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `NudgeNear` | `None` | Moves the selected spot toward the camera. |
 | `NudgeUp` | `None` | Moves the selected spot up. |
 | `NudgeDown` | `None` | Moves the selected spot down. |
-| `TurnLeft` | `None` | Turns the selected spot to the left. |
-| `TurnRight` | `None` | Turns the selected spot to the right. |
+| `TurnLeft` | `None` | Turns the selected spot to the left. With the editor closed, turns a piece you are placing freely. |
+| `TurnRight` | `None` | Turns the selected spot to the right. With the editor closed, turns a piece you are placing freely. |
 | `Undo` | `None` | Undoes the last change in the spot editor. |
 
-Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypad4`. `None`, the default, leaves the key unbound: the panel has a button for every action. The keys work only while the spot editor is open on the Layout screen, and do nothing while you type in a text box. A nudge or turn moves by the step picked on the panel.
+Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypad4`. `None`, the default, leaves the key unbound: the panel has a button for every action. The keys work only while the spot editor is open on the Layout screen (the turn keys also while you place a piece freely), and do nothing while you type in a text box. A nudge or turn moves by the step picked on the panel.
 
 ## Layout files
 

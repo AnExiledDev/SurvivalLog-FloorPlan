@@ -179,16 +179,30 @@
     panel.id = PANEL_ID;
     panel.className = 'unity-interactive';
     panel.setAttribute('data-version', String(version));
-    panel.appendChild(row('fp-head', el('div', 'fp-title', w.title), view.home ? button(view.open ? w.closeEditor : w.openEditor, 'toggle', true, view.open ? 'fp-on' : '') : null));
+    var canEdit = view.home && view.edit !== false;
+
+    panel.appendChild(row('fp-head', el('div', 'fp-title', w.title), canEdit ? button(view.open ? w.closeEditor : w.openEditor, 'toggle', true, view.open ? 'fp-on' : '') : null));
 
     if (view.home) panel.appendChild(el('div', 'fp-sub', view.home));
     if (view.unknown) panel.appendChild(el('div', 'fp-note', view.unknown));
     if (view.open) drawEditor(panel, w, el, button, row);
+    else if (view.free) drawFree(panel, w, el, button, row);
 
     panel.addEventListener('click', onClick);
     panel.addEventListener('mousedown', function (e) { e.stopPropagation(); });
 
     return panel;
+  }
+
+  function drawFree(panel, w, el, button, row) {
+    var free = view.free;
+
+    panel.appendChild(el('div', 'fp-sect', free.title));
+    panel.appendChild(el('div', 'fp-note', free.note));
+    panel.appendChild(row('fp-row', button(w.turnLeft, 'freeturn|-1', true), button(w.turnRight, 'freeturn|1', true)));
+
+    if (!free.ok && free.problem) panel.appendChild(el('div', 'fp-note fp-warn', free.problem));
+    if (free.gapNote) panel.appendChild(el('div', 'fp-note fp-warn', free.gapNote));
   }
 
   function drawEditor(panel, w, el, button, row) {

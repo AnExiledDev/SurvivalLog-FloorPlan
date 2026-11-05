@@ -1,10 +1,20 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, and move or resize the game's own spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work in the game at once, and furniture moves with its spot.
+Summary: Place packages and furniture anywhere on open floor, lined up with a grid, or add new furniture spots and move or resize the game's own in an editor on the Layout screen. A piece shows green where it fits and red where not. Nudge spots by the centimeter or turn them by the degree. Each home keeps its own layout, and changes work in the game at once.
 
 Description (BBCode):
 Every home in Survival Log comes with a fixed set of furniture spots. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's own spots by the centimeter.
 
 Changes work in the game at once: build on a new spot like any of the game's own, and furniture on a spot you move moves with it.
+
+Or skip spots altogether: place a package or move a piece onto any open floor, lined up with a grid, wherever it fits.
+
+[size=5]Free placement[/size]
+[list]
+[*][b]Anywhere on open floor[/b]: while you place a package or move a piece that stands on the floor, click any open floor on the Layout screen and it goes there, snapped to a grid that follows the room's own spots. One square is the size of a small spot.[/*]
+[*][b]See it before you click[/b]: the piece shows under the mouse, green where it fits and red where not, with an arrow for the way it will face. [b]Turn left[/b] and [b]Turn right[/b] on the panel turn it.[/*]
+[*][b]Only where it fits[/b]: not on other furniture, in front of a door, where deliveries are put down, in a wall, outside the home, in a part of the home that is not open yet, or in a room the game keeps it out of. A message says what is in the way.[/*]
+[*][b]The game's spots still work[/b], your character still walks over and builds it, and furniture placed freely stays put when you save and load.[/*]
+[/list]
 
 [size=5]Main features[/size]
 [list]
@@ -26,11 +36,13 @@ Changes work in the game at once: build on a new spot like any of the game's own
 Doors, windows and tower defense spots cannot be changed.
 
 [size=5]Hotkeys[/size]
-Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font] and [font=Courier New]Undo[/font] in the config to use the keyboard while the editor is open. Keys do nothing while you type in a text box.
+Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font] and [font=Courier New]Undo[/font] in the config to use the keyboard while the editor is open. [font=Courier New]TurnLeft[/font] and [font=Courier New]TurnRight[/font] also turn a piece you are placing freely. Keys do nothing while you type in a text box.
 
 [size=5]Known issues[/size]
 [list]
 [*]While you edit one of the game's own spots, its original box stays where the game has it. The editor's box shows the new place.[/*]
+[*]Pieces placed freely don't show in the spot editor. Move them with the game's own move.[/*]
+[*]Free placement only places furniture that stands on the floor. Wall-hanging and tabletop furniture still go on spots.[/*]
 [/list]
 
 [center][img]https://sldb.core-directive.com/img/mods-banner.jpg[/img]
@@ -55,6 +67,7 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 
 [size=5]Uninstall[/size]
 [list=1]
+[*]Move every piece you placed freely onto one of the game's own spots.[/*]
 [*]In each home you changed, open the Layout screen, click [b]Edit spots[/b], delete every spot you added and [b]Reset[/b] every game spot you changed.[/*]
 [*]Click [b]Done[/b]. Furniture on deleted spots is taken out as above.[/*]
 [*]Save, quit, and delete [font=Courier New]FloorPlan.dll[/font] from [font=Courier New]BepInEx\plugins[/font].[/*]
@@ -77,6 +90,16 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 更改会立即在游戏中生效：新增的槽位可以像游戏原有的槽位一样摆放家具，移动槽位时上面的家具也会跟着移动。
 
+也可以完全不用槽位：把包裹或家具放在任意空地上，对齐网格，放得下就行。
+
+[size=5]自由摆放[/size]
+[list]
+[*][b]任意空地[/b]：在「布局」界面放置包裹或移动落地家具时，点击任意空地，家具就会放到那里，并对齐沿房间原有槽位排列的网格。每格与小槽位一样大。[/*]
+[*][b]点击前先预览[/b]：家具显示在鼠标下方，能放下时为绿色，不能时为红色，箭头显示它的朝向。用面板上的「左转」和「右转」调整朝向。[/*]
+[*][b]只放在放得下的地方[/b]：不能放在其他家具上、门前、包裹送达时放下的位置、墙内、家外面、家里还没有开放的部分，或游戏不允许放这件家具的房间。会有提示说明被什么挡住。[/*]
+[*][b]游戏原有的槽位照常可用[/b]，角色照常走过去摆放，自由摆放的家具在存档和读档后留在原处。[/*]
+[/list]
+
 [size=5]主要功能[/size]
 [list]
 [*][b]户型规划面板[/b]：位于「布局」界面右侧，样式与「布局」自带的按钮一致。点「编辑家具槽位」打开编辑器，点「完成」关闭。[/*]
@@ -97,11 +120,13 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 门、窗和塔防装置槽位无法更改。
 
 [size=5]快捷键[/size]
-编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font] 和 [font=Courier New]Undo[/font]，在编辑器打开时用键盘操作。输入文字时按键不响应。
+编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font] 和 [font=Courier New]Undo[/font]，在编辑器打开时用键盘操作。[font=Courier New]TurnLeft[/font] 和 [font=Courier New]TurnRight[/font] 也能旋转正在自由摆放的家具。输入文字时按键不响应。
 
 [size=5]已知问题[/size]
 [list]
 [*]编辑游戏原有的槽位时，它原来的方框仍留在原处，编辑器的方框显示新位置。[/*]
+[*]自由摆放的家具不会显示在家具槽位编辑器中，请用游戏自带的移动功能移动它们。[/*]
+[*]自由摆放只能放置落地家具。挂壁和桌上家具仍然放在槽位上。[/*]
 [/list]
 
 [size=5]前置要求[/size]
@@ -123,6 +148,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 [size=5]卸载[/size]
 [list=1]
+[*]把所有自由摆放的家具移到游戏原有的槽位上。[/*]
 [*]在每个改过的家中打开「布局」界面，点「编辑家具槽位」，删除所有你添加的槽位，并把改过的游戏槽位「恢复」。[/*]
 [*]点「完成」，已删除槽位上的家具会按上面的方式取出。[/*]
 [*]存档并退出，然后从 [font=Courier New]BepInEx\plugins[/font] 删除 [font=Courier New]FloorPlan.dll[/font]。[/*]

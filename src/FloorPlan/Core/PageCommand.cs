@@ -36,6 +36,9 @@ public abstract record PageCommand
 
     public sealed record Size(int Type) : PageCommand;
 
+    /// <summary>Turn the piece being placed freely a quarter: 1 clockwise seen from above, -1 the other way.</summary>
+    public sealed record FreeTurn(int Direction) : PageCommand;
+
     public sealed record Delete : PageCommand;
 
     public sealed record Undo : PageCommand;
@@ -68,6 +71,7 @@ public abstract record PageCommand
             ("step", 2) when TryNumber(parts[1], out var index) && index < Core.Nudge.Distances.Length => new Step(index),
             ("nudge", 2) when Core.Nudge.Parse(parts[1]) is { } direction => new Nudge(direction),
             ("turn", 2) when parts[1] is "1" or "-1" => new Turn(parts[1] == "1" ? 1 : -1),
+            ("freeturn", 2) when parts[1] is "1" or "-1" => new FreeTurn(parts[1] == "1" ? 1 : -1),
             ("size", 2) when TryNumber(parts[1], out var size) && SlotTypes.IsSize(size) => new Size(size),
             ("delete", 1) => new Delete(),
             ("undo", 1) => new Undo(),

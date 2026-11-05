@@ -10,7 +10,14 @@ namespace FloorPlan.Core;
 /// home is one the mod does not know; Editor is null while the editor is closed. NarrowGaps is how many red gaps the
 /// floor in view shows, each narrower than MinGap meters.
 /// </summary>
-public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap);
+public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, FreeView? Free = null, bool CanEdit = true);
+
+/// <summary>
+/// The free placement part of the panel, shown while a package or a move waits on the Layout screen. Problem is why the
+/// piece can't go where the mouse is (None when it fits or the mouse is off the floor); NarrowGaps counts the red gaps
+/// beside it.
+/// </summary>
+public sealed record FreeView(FreeProblem Problem, int NarrowGaps);
 
 /// <summary>
 /// The panel's view as JSON, every word already in the game's language, so the page script holds no text of its own and
@@ -32,8 +39,11 @@ public static class EditorView
             if (screen.Home == null) json.WriteString("unknown", Texts.UnknownHome.Pick(zh));
 
             json.WriteBoolean("open", screen.Editor != null);
+            json.WriteBoolean("edit", screen.CanEdit);
 
             if (screen.Editor is { } editor) Open(json, editor, screen, zh);
+
+            if (screen.Free is { } free && screen.Editor == null) Free(json, free, zh);
 
             json.WriteEndObject();
         }
@@ -78,6 +88,19 @@ public static class EditorView
         json.WriteBoolean("canUndo", editor.Layout.CanUndo);
         json.WriteString("summary", Texts.Summary.Say(zh, editor.Layout.NewCount, editor.Layout.ChangedCount, screen.FilePath));
         json.WriteString("notLive", Texts.NotLive.Pick(zh));
+    }
+
+    private static void Free(Utf8JsonWriter json, FreeView free, bool zh)
+    {
+        json.WriteStartObject("free");
+        json.WriteString("title", Texts.FreeTitle.Pick(zh));
+        json.WriteString("note", Texts.FreeNote.Pick(zh));
+        json.WriteBoolean("ok", free.Problem == FreeProblem.None);
+
+        if (free.Problem != FreeProblem.None) json.WriteString("problem", Texts.FreeProblemText(free.Problem, zh));
+        if (free.NarrowGaps > 0) json.WriteString("gapNote", Texts.FreeGapNote.Pick(zh));
+
+        json.WriteEndObject();
     }
 
     private static void Selection(Utf8JsonWriter json, Editor editor, bool zh)

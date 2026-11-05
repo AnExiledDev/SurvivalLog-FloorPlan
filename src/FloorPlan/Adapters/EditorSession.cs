@@ -31,6 +31,7 @@ internal sealed class EditorSession
     private readonly Dictionary<string, FloorLayout> _layouts;
     private readonly LiveSpots _live;
     private readonly FurnitureFixer _fixer;
+    private readonly FreePlacer _free;
     private readonly HashSet<int> _seenViewFloors = new();
 
     private bool _isEnabled = true;
@@ -48,9 +49,10 @@ internal sealed class EditorSession
     private float _nextLanguageCheck;
     private bool _isFixPending;
 
-    public EditorSession(GameHome game, WebPage page, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, Action<string> log)
+    public EditorSession(GameHome game, WebPage page, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, FreePlacer free, Action<string> log)
     {
         _layouts = layouts;
+        _free = free;
         _live = live;
         _fixer = fixer;
         _game = game;
@@ -82,7 +84,14 @@ internal sealed class EditorSession
 
         KeepLive();
 
-        var isInLayout = _isEnabled && _game.IsInLayout();
+        var isLayoutOpen = _game.IsInLayout();
+
+        // Free placement works with the spot editor closed, so the panel shows while a piece waits even with the editor off.
+        _free.Update(isLayoutOpen, _editor != null, _walk.MinGap);
+
+        if (_free.TakeViewChanged()) _isViewDirty = true;
+
+        var isInLayout = (_isEnabled || _free.IsActive) && isLayoutOpen;
 
         if (!isInLayout)
         {
@@ -97,6 +106,7 @@ internal sealed class EditorSession
             while (ClickCatcher.TryTake(out var click)) Click(click);
 
             if (_editor != null) Keys();
+            else if (_free.IsActive) FreeKeys();
             if (Time.unscaledTime >= _nextLanguageCheck) CheckLanguage();
             if (_isViewDirty) ShowPanel();
             if (_areBoxesDirty) DrawBoxes();
@@ -146,8 +156,18 @@ internal sealed class EditorSession
 
         if (!_wasInLayout) return;
 
+        if (command is PageCommand.FreeTurn freeTurn)
+        {
+            _free.Turn(freeTurn.Direction);
+
+            return;
+        }
+
         if (command is PageCommand.Toggle)
         {
+            // The editor stays shut while it is turned off, and while a piece waits for a spot (its button is hidden then).
+            if (!_isEnabled || (_editor == null && _free.IsActive)) return;
+
             if (_editor == null) OpenEditor();
             else CloseEditor();
 
@@ -238,6 +258,7 @@ internal sealed class EditorSession
         if (!_isFixPending || !_live.IsHomeReady) return;
 
         _isFixPending = false;
+        _free.AdoptPlaced();
         _fixer.Fix(true);
     }
 
@@ -268,6 +289,13 @@ internal sealed class EditorSession
         if (Pressed(keys.TurnLeft)) Handle(new PageCommand.Turn(-1));
         if (Pressed(keys.TurnRight)) Handle(new PageCommand.Turn(1));
         if (Pressed(keys.Undo)) Handle(new PageCommand.Undo());
+    }
+
+    /// <summary>With the editor closed and a piece waiting for a spot, the turn keys turn the piece.</summary>
+    private void FreeKeys()
+    {
+        if (Pressed(_keys.TurnLeft)) _free.Turn(-1);
+        if (Pressed(_keys.TurnRight)) _free.Turn(1);
     }
 
     private static bool Pressed(KeyCode key) => Hotkey.Fires(key != KeyCode.None, () => Input.GetKeyDown(key), IsTyping);
@@ -319,7 +347,7 @@ internal sealed class EditorSession
         _wasChinese = GameLanguage.IsChinese();
         _nextLanguageCheck = Time.unscaledTime + LanguageCheckSeconds;
 
-        if (!_isEnabled)
+        if (!_isEnabled && !_free.IsActive)
         {
             _page.Show(null);
 
@@ -328,7 +356,7 @@ internal sealed class EditorSession
 
         var path = _home == null ? "" : LayoutStore.ShownPath(_home);
 
-        _page.Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap)));
+        _page.Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _free.View, _isEnabled && !_free.IsActive)));
     }
 
     private void DrawBoxes()

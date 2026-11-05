@@ -119,6 +119,31 @@ public static class Texts
 
     public static readonly Phrase GapHint = new("Red floor between spots is too narrow to walk through (under {0} squares). Your character can't reach furniture behind it.", "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。");
 
+    public static readonly Phrase FreeTitle = new("Free placement", "自由摆放");
+    public static readonly Phrase FreeNote = new("Click anywhere on the floor. Green fits, red does not. Turn it before you click.", "点击地面任意位置放置。绿色表示可以放下，红色表示不行。请在点击前调整朝向。");
+    public static readonly Phrase FreeGapNote = new("Red floor beside it is too narrow to walk through.", "旁边的红色区域太窄，无法通过。");
+    public static readonly Phrase FreeBlockedSpot = new("Something placed freely is in the way of this spot.", "这个家具槽位被自由摆放的家具挡住了。");
+    public static readonly Phrase FreeNoSpot = new("Could not place it there. See BepInEx/floor-plan.log.", "无法放在那里，详见 BepInEx/floor-plan.log。");
+
+    /// <summary>Why a piece can't go where the player clicked, shown as the game's own pop text.</summary>
+    public static readonly IReadOnlyDictionary<FreeProblem, Phrase> FreeProblems = new Dictionary<FreeProblem, Phrase>
+    {
+        [FreeProblem.Overlap] = new("That overlaps furniture already there.", "与已有的家具重叠。"),
+        [FreeProblem.Door] = new("Keep the floor by a door clear.", "门前后的地面需要留空。"),
+        [FreeProblem.Defense] = new("That overlaps a defense spot.", "与塔防装置的位置重叠。"),
+        [FreeProblem.Unload] = new("Packages are put down there when they arrive.", "那里是包裹送达时放下的位置。"),
+        [FreeProblem.CoversStand] = new("That covers where your character stands to use other furniture.", "会挡住角色使用其他家具时站的位置。"),
+        [FreeProblem.StandTaken] = new("There is no room in front of it to stand and use it.", "前方没有空间可以站着使用它。"),
+        [FreeProblem.OffFloor] = new("Part of it is off the floor.", "有一部分不在地面上。"),
+        [FreeProblem.Wall] = new("It goes into a wall.", "会嵌入墙内。"),
+        [FreeProblem.StandBlocked] = new("A wall is in front of it, so nobody could use it.", "前方是墙，无法使用。"),
+        [FreeProblem.Outside] = new("That is outside the home.", "那里在家外面。"),
+        [FreeProblem.Locked] = new("That part of the home is not open yet.", "家里的这部分还没有开放。"),
+        [FreeProblem.Room] = new("That can't go in this room.", "这件家具不能放在这个房间。"),
+    };
+
+    public static string FreeProblemText(FreeProblem problem, bool isChinese) => FreeProblems.TryGetValue(problem, out var phrase) ? phrase.Pick(isChinese) : "";
+
     public static string Note(string key, bool isChinese) => Notes.TryGetValue(key, out var phrase) ? phrase.Pick(isChinese) : "";
 
     public static string SlotType(int type, bool isChinese) => SlotTypeNames.TryGetValue(type, out var phrase) ? phrase.Pick(isChinese) : type.ToString(CultureInfo.InvariantCulture);

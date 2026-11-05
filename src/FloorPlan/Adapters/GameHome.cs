@@ -132,7 +132,7 @@ internal sealed class GameHome
     }
 
     /// <summary>The world, read through its field so the per-frame Layout check allocates nothing.</summary>
-    private BattleLogicWorld? World()
+    internal BattleLogicWorld? World()
     {
         try
         {

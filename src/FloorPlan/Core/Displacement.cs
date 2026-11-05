@@ -110,6 +110,9 @@ public static class FurnitureFixes
             // A spot name the game does not know and Floor Plan did not make belongs to someone else: left alone.
             if (!piece.SpotExists && !LiveRows.IsOurs(piece.Slot)) continue;
 
+            // A piece placed freely whose spot is not made yet (a save still loading) keeps its place: its spot comes from its name.
+            if (!piece.SpotExists && FreeSpotName.IsFree(piece.Slot)) continue;
+
             if (!piece.SpotExists || !piece.Fits)
             {
                 if (mayDisplace) fixes.Add(new FurnitureFix(piece.Id, piece.Slot, FixKind.Displace));
