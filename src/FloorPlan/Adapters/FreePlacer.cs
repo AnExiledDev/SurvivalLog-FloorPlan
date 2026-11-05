@@ -271,7 +271,7 @@ internal sealed class FreePlacer
 
         if (isSamePiece) return;
 
-        _log($"free placement on:{(waiting.IsMove ? "moving" : "placing")} a piece of type {waiting.Type} ({Texts.SlotType(waiting.Type, false)}), furniture {waiting.ConfigId}");
+        _log($"free placement on: {(waiting.IsMove ? "moving" : "placing")} a piece of type {waiting.Type} ({Texts.SlotType(waiting.Type, false)}), furniture {waiting.ConfigId}");
     }
 
     private void Stop()
