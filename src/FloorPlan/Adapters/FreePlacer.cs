@@ -93,6 +93,55 @@ internal sealed class FreePlacer
     /// <summary>Free placement's part of the panel, or null while no piece waits.</summary>
     public FreeView? View => _waiting == null ? null : new FreeView(_shownProblem, _shownGaps);
 
+    /// <summary>
+    /// What free placement checks a piece against right now, for a floor dump: the waiting piece's, or a small piece's
+    /// when none waits (then every room takes it). Null, with the reason, when the home can't be read.
+    /// </summary>
+    public FreeContext? DumpContext(out string reason)
+    {
+        reason = "";
+
+        var waiting = _waiting;
+        var isWaiting = waiting != null;
+
+        if (waiting == null)
+        {
+            if (Homes.Find(_game.PlayerSelectId()) is not { } home)
+            {
+                reason = "not in one of the homes";
+
+                return null;
+            }
+
+            waiting = new Waiting(false, -1, -1, SlotTypes.Small, null, null, home.Key);
+        }
+
+        Snapshot? snapshot;
+
+        try
+        {
+            snapshot = Build(waiting);
+        }
+        finally
+        {
+            // The walkable floor is read once per waiting piece; one read for a dump is not kept for the next piece.
+            if (!isWaiting)
+            {
+                _walk = null;
+                _isWalkLooked = false;
+            }
+        }
+
+        if (snapshot == null)
+        {
+            reason = "the home's spots can't be read";
+
+            return null;
+        }
+
+        return isWaiting ? snapshot.Context : snapshot.Context with { IsRoomAllowed = null };
+    }
+
     /// <summary>Called on the main thread at start and after each change of the free placement settings.</summary>
     public void UseSettings(FreeSettings settings)
     {

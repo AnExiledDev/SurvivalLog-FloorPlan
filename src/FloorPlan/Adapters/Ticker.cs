@@ -13,6 +13,7 @@ public sealed class Ticker : MonoBehaviour
     private const int MaxReportedFailures = 20;
 
     internal static EditorSession? Session;
+    internal static FloorDumper? Dumper;
     internal static Action<string> Log = _ => { };
     private static readonly HashSet<string> ReportedFailures = new();
 
@@ -25,6 +26,15 @@ public sealed class Ticker : MonoBehaviour
         try
         {
             Session?.Update();
+        }
+        catch (Exception ex)
+        {
+            ReportFailure(ex);
+        }
+
+        try
+        {
+            Dumper?.Update();
         }
         catch (Exception ex)
         {

@@ -9,6 +9,7 @@
 - The game's own spots still work as before. A game spot that a freely placed piece stands in the way of can't be used until you move that piece.
 - Furniture placed freely stays where you put it when you save and load the game.
 - New settings: `Enabled`, `GridStep` and `DoorClearance` under `[FreePlacement]`.
+- With Cheat Menu installed, its Mod tests tab has a **Dump floor in 5 seconds** button that saves every floor of the home with a screenshot to `BepInEx\floor-plan-dumps`, to help line up the grid.
 
 ## 0.2.3
 

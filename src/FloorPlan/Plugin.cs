@@ -81,7 +81,10 @@ public sealed class Plugin : BasePlugin
         OptionalLive.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
         OptionalLive.Watch(() => placer.UseSettings(new FreeSettings(freeEnabled.Value, gridStep.Value, doorClearance.Value)), freeEnabled, gridStep, doorClearance);
 
+        FloorDumper.Instance = new FloorDumper(placer, game, Path.Combine(Paths.BepInExRootPath, "floor-plan-dumps"), Version, log.Write);
+
         Ticker.Session = session;
+        Ticker.Dumper = FloorDumper.Instance;
         Ticker.Log = log.Write;
         AddComponent<Ticker>();
     }

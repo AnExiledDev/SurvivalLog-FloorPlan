@@ -32,6 +32,7 @@
     <Reference Include="$(Interop)\Vuplex.WebView.dll" Private="false" />
     <Reference Include="$(Interop)\UnityEngine.PhysicsModule.dll" Private="false" />
     <Reference Include="$(Interop)\UnityEngine.AIModule.dll" Private="false" />
+    <Reference Include="$(Interop)\UnityEngine.ScreenCaptureModule.dll" Private="false" />
     <Reference Include="$(Interop)\AOT.dll" Private="false" />
     <Reference Include="$(ToolkitDll)" Private="false" />
   </ItemGroup>

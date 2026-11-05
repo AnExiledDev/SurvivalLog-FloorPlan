@@ -39,6 +39,7 @@ You can also skip spots altogether: place a package or move a piece of furniture
 - **Furniture that no longer fits is taken out on Done**: when a spot gets smaller or a spot you added is deleted, the furniture on it is packed up when you click **Done**. It goes into [Package Bank](https://www.nexusmods.com/survivallog/mods/79) when that mod is installed, else to the yard. When the yard is full it goes into the shopping bags, then your backpack until it is full, then onto the floor by the front door. What a storage piece held is dropped where it stood, as when the game packs one up. A piece the game will not take down right now (someone is using it) stays, and the message says so.
 - **Put right on load**: when you load a game, furniture on a changed spot is moved to where the spot now is.
 - **Log file**: what the editor did is written to `BepInEx\floor-plan.log`.
+- **Test button**: with Cheat Menu installed, its Mod tests tab has **Dump floor in 5 seconds**, which saves every floor of the home with a screenshot to `BepInEx\floor-plan-dumps`: the spots, what stands on the floor, the grid and why each square refuses a piece. It is there to help line up the grid.
 
 Doors, windows and tower defense spots cannot be selected, added, moved or resized.
 
