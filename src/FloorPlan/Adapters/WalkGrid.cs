@@ -14,9 +14,10 @@ internal sealed record WalkSettings(bool ShowGrid, double MinGap)
 
 /// <summary>
 /// A piece placed freely as drawn on the floor: the area it covers (green when it fits), at floor height Y, with the
-/// grid's squares around it (red where nothing may go), the red gaps beside it, its stand point and its facing arrow.
+/// grid's squares around it (red where nothing may go), the red gaps beside it, its stand point, its facing arrow, and
+/// the stand point in the way (Taken, red) when that is why it does not fit.
 /// </summary>
-internal sealed record FreeDrawing(FloorQuad Area, bool IsOk, double Y, IReadOnlyList<FreeCell> Cells, IReadOnlyList<NarrowGap> Gaps, FloorSpot? Stand, IReadOnlyList<FloorTriangle> Arrow);
+internal sealed record FreeDrawing(FloorQuad Area, bool IsOk, double Y, IReadOnlyList<FreeCell> Cells, IReadOnlyList<NarrowGap> Gaps, FloorSpot? Stand, IReadOnlyList<FloorTriangle> Arrow, FloorSpot? Taken = null);
 
 /// <summary>
 /// Draws the editor's floor grid and the red strips between spots that are too close to walk between, as flat meshes
@@ -41,6 +42,7 @@ internal sealed class WalkGrid
     private static readonly Color Arrow = new(1f, 0.78f, 0.25f, 0.9f);
     private static readonly Color Green = new(0.3f, 1f, 0.4f, 0.45f);
     private static readonly Color StandMark = new(0.35f, 0.75f, 1f, 0.8f);
+    private static readonly Color TakenMark = new(1f, 0.12f, 0.08f, 0.9f);
 
     /// <summary>How wide each side of a free placement square is drawn: the line between two squares is twice this.</summary>
     public const double FreeLineWidth = 0.02;
@@ -126,6 +128,7 @@ internal sealed class WalkGrid
         MakeTurned(parent, layer, "FloorPlan_free_piece", drawing.IsOk ? Green : Red, new List<(FloorQuad, double)> { (drawing.Area, drawing.Y) }, Lift * 1.3f);
 
         if (drawing.Stand is { } stand) MakeTurned(parent, layer, "FloorPlan_free_stand", StandMark, new List<(FloorQuad, double)> { (FloorQuad.Square(stand.X, stand.Z, 0.12, 45), stand.Y) }, Lift * 1.8f);
+        if (drawing.Taken is { } taken) MakeTurned(parent, layer, "FloorPlan_free_taken", TakenMark, new List<(FloorQuad, double)> { (FloorQuad.Square(taken.X, taken.Z, 0.18, 45), taken.Y) }, Lift * 2.1f);
         if (drawing.Arrow.Count > 0) MakeArrow(parent, layer, drawing.Arrow, drawing.Y);
     }
 

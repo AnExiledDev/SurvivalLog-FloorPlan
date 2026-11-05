@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3
+
+- Furniture the game put down with no spot of its own (a workbench, a paper box, a telescope) now shows red where it stands, so a piece can no longer be placed inside it.
+- Things that hang on a wall or sit high up, like a torch, no longer block the floor under them.
+- A piece that comes within half a square of furniture beside it now goes flush against it, as it does with a wall.
+- When a piece is refused because the floor where someone stands to use it is taken, a red mark now shows that spot.
+
 ## 0.4.2
 
 - The squares shown around a piece now always line up with the piece itself, so its edges sit on the grid lines.

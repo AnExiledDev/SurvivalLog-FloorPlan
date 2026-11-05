@@ -8,8 +8,9 @@ using Xunit;
 namespace FloorPlan.Tests;
 
 /// <summary>
-/// The home's own boxes and floor as its physics would have them: what is in the way is any box over the area from just
-/// above the floor to table height, and the home's floor is one rectangle (or not known at all when Floor is null).
+/// The home's own boxes and floor as its physics would have them: what is in the way is every box over the area from
+/// just above the floor to table height, by name, and the home's floor is one rectangle (or not known at all when Floor
+/// is null).
 /// </summary>
 internal sealed class FakeShape : IHomeShape
 {
@@ -19,8 +20,8 @@ internal sealed class FakeShape : IHomeShape
 
     public IReadOnlyList<SceneBox> Boxes(int map, double floorY) => Things;
 
-    public SceneBox? BlockerAt(FloorQuad area, double floorY) =>
-        Things.FirstOrDefault(b => b.MinY < floorY + 1.0 && b.MaxY > floorY + 0.08 && area.Overlaps(b.Area, 0));
+    public IReadOnlyList<SceneBox> BlockersAt(FloorQuad area, double floorY) =>
+        Things.Where(b => b.MinY < floorY + 1.0 && b.MaxY > floorY + 0.08 && area.Overlaps(b.Area, 0)).OrderBy(b => b.Name, StringComparer.Ordinal).ToList();
 
     public bool? IsHomeFloor(int map, double x, double z, double floorY) =>
         Floor is { } f ? x >= f.MinX && x <= f.MaxX && z >= f.MinZ && z <= f.MaxZ : null;
@@ -160,10 +161,77 @@ public class FreeWallsTests
         var high = new FakeShape { Things = { Box("Cupboard", 2.0, 0, 3.0, 1.0, 1.3, 1.9) } };
         var touching = new FakeShape { Things = { Box("Railing", 2.95, -1, 3.4, 3) } };
 
-        Assert.Equal((FreeProblem.Blocked, "Shoes"), FreeCheck.Blocker(Piece(2.5, 0.5), shape));
-        Assert.Equal((FreeProblem.Wall, "Wall_02"), FreeCheck.Blocker(Piece(2.5, 0.5), wall));
-        Assert.Null(FreeCheck.Blocker(Piece(2.5, 0.5), high));
-        Assert.Null(FreeCheck.Blocker(Piece(2.5, 0.5), touching));
+        Assert.Equal((FreeProblem.Blocked, "Shoes"), FreeCheck.Blocker(Piece(2.5, 0.5), shape, FreeScene.Empty));
+        Assert.Equal((FreeProblem.Wall, "Wall_02"), FreeCheck.Blocker(Piece(2.5, 0.5), wall, FreeScene.Empty));
+        Assert.Null(FreeCheck.Blocker(Piece(2.5, 0.5), high, FreeScene.Empty));
+        Assert.Null(FreeCheck.Blocker(Piece(2.5, 0.5), touching, FreeScene.Empty));
+    }
+
+    [Fact]
+    public void Furniture_placed_with_no_spot_of_its_own_is_in_the_way_but_furniture_on_a_spot_is_left_to_the_spot()
+    {
+        var placed = new FakeShape { Things = { Box("Workbench", 2.1, 0.1, 2.9, 0.9, 0, 0.9) with { IsPlaced = true } } };
+        var prop = new FakeShape { Things = { Box("Shoes", 2.4, 0.4, 2.7, 0.7, 0, 0.2) } };
+        var onSpot = Scene(Thing("Map1_Small_2", 2.5, 0.5, 0.45));
+        var offSpot = Scene(Thing("Map1_Small_2", 4.5, 0.5, 0.45));
+
+        Assert.Equal((FreeProblem.Blocked, "Workbench"), FreeCheck.Blocker(Piece(2.5, 0.5), placed, FreeScene.Empty));
+        Assert.Equal((FreeProblem.Blocked, "Workbench"), FreeCheck.Blocker(Piece(2.5, 0.5), placed, offSpot));
+        Assert.Null(FreeCheck.Blocker(Piece(2.5, 0.5), placed, onSpot));
+        Assert.Equal((FreeProblem.Blocked, "Shoes"), FreeCheck.Blocker(Piece(2.5, 0.5), prop, onSpot));
+    }
+
+    [Fact]
+    public void What_hangs_half_a_meter_over_the_floor_leaves_the_squares_under_it_free_but_a_wall_does_not()
+    {
+        var torch = new FakeShape { Things = { Box("Torch", 2.4, 0.4, 2.6, 0.6, 0.92, 1.3) } };
+        var lowShelf = new FakeShape { Things = { Box("Shelf", 2.4, 0.4, 2.6, 0.6, 0.4, 0.9) } };
+        var raisedRailing = new FakeShape { Things = { Box("Railing_02", 2.4, -1, 2.6, 3, 0.6, 1.4) } };
+
+        Assert.Null(FreeCheck.Blocker(Piece(2.5, 0.5), torch, FreeScene.Empty));
+        Assert.Equal((FreeProblem.Blocked, "Shelf"), FreeCheck.Blocker(Piece(2.5, 0.5), lowShelf, FreeScene.Empty));
+        Assert.Equal((FreeProblem.Wall, "Railing_02"), FreeCheck.Blocker(Piece(2.5, 0.5), raisedRailing, FreeScene.Empty));
+    }
+
+    [Fact]
+    public void A_piece_within_half_a_square_of_furniture_beside_it_goes_flush_with_it()
+    {
+        var near = Scene(Thing("Sofa", 3.1, 0.5));
+        var far = Scene(Thing("Sofa", 3.3, 0.5));
+        var behind = Scene(Thing("Sofa", 3.1, 2.6));
+
+        Assert.Equal(2.1, FreePlacement.Aim(Context(null, near, nudge: false, step: 0.25), Floors.Ground, 2.0, 0, 0.5, 0).Spot.Pose.X, 6);
+        Assert.Equal(2.0, FreePlacement.Aim(Context(null, far, nudge: false, step: 0.25), Floors.Ground, 2.0, 0, 0.5, 0).Spot.Pose.X, 6);
+        Assert.Equal(2.0, FreePlacement.Aim(Context(null, behind, nudge: false, step: 0.25), Floors.Ground, 2.0, 0, 0.5, 0).Spot.Pose.X, 6);
+    }
+
+    [Fact]
+    public void Furniture_beside_the_piece_gives_the_face_nearer_than_a_wall_on_each_side()
+    {
+        var grid = new FreeGridFrame(0, 0, 0, 0.25);
+        var context = Context(null, Scene(Thing("Sofa", 3.1, 0.5), Thing("Chair", 0.4, 0.5, 0.3), Thing("Lamp", 2.0, 3.0, 0.2)));
+        var area = FloorQuad.Of(new Footprint(-0.5, -0.5, 0.5, 0.5), new Pose(2.0, 0, 0.5, 0, 0, 0));
+
+        var faces = FreePlacement.FacesBeside(context, grid, area, 0, new FreeFaces(1.2, 2.9, null, null));
+
+        Assert.Equal(new FreeFaces(1.2, 2.6, null, 2.8), faces);
+    }
+
+    [Fact]
+    public void A_stand_point_on_a_prop_is_refused_and_marked_but_a_wall_there_is_left_to_the_game()
+    {
+        var bucket = new FakeShape { Things = { Box("Bucket", 2.4, 1.5, 2.6, 1.7, 0, 0.3) } };
+        var wall = new FakeShape { Things = { Box("Wall_03", 1, 1.6, 4, 1.8) } };
+        FloorSpot? StandOf(int type, Pose pose) => new FloorSpot(pose.X, pose.Y, pose.Z + 1.1);
+
+        var onBucket = FreePlacement.Aim(Context(bucket, nudge: false, step: 0.25) with { StandOf = StandOf }, Floors.Ground, 2.6, 0, 0.5, 0);
+        var onWall = FreePlacement.Aim(Context(wall, nudge: false, step: 0.25) with { StandOf = StandOf }, Floors.Ground, 2.6, 0, 0.5, 0);
+
+        Assert.Equal(FreeProblem.StandTaken, onBucket.Verdict.Problem);
+        Assert.Equal("Bucket", onBucket.Verdict.With);
+        Assert.Equal(onBucket.Piece.Stand, onBucket.Verdict.At);
+        Assert.True(onWall.Verdict.IsOk);
+        Assert.Null(onWall.Verdict.At);
     }
 
     [Fact]

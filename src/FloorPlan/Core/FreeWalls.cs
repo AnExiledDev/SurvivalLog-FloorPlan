@@ -3,20 +3,23 @@ using System.Collections.Generic;
 
 namespace FloorPlan.Core;
 
-/// <summary>A box of the home's own (a wall, a railing, a prop of the scene) as the floor sees it: the floor it covers and how high it reaches.</summary>
-public sealed record SceneBox(string Name, FloorQuad Area, double MinY, double MaxY);
+/// <summary>
+/// A box of the home (a wall, a railing, a prop of the scene, or furniture placed in it when IsPlaced) as the floor
+/// sees it: the floor it covers and how high it reaches.
+/// </summary>
+public sealed record SceneBox(string Name, FloorQuad Area, double MinY, double MaxY, bool IsPlaced = false);
 
 /// <summary>
-/// The home as the game's physics has it, apart from the furniture placed in it. Boxes gives the boxes standing on that
-/// floor of the home near it; BlockerAt what of the home's own stands on the floor over that area, from just above the
-/// floor to about table height, or null; IsHomeFloor whether a point is over the home's own floor at about that height,
-/// or null when that floor's own floor can't be told.
+/// The home as the game's physics has it. Boxes gives the boxes standing on that floor of the home near it, apart from
+/// the furniture placed in it; BlockersAt everything over that area from just above the floor to about table height,
+/// first by name, with furniture placed in the home marked IsPlaced (the piece being moved left out); IsHomeFloor
+/// whether a point is over the home's own floor at about that height, or null when that floor's own floor can't be told.
 /// </summary>
 public interface IHomeShape
 {
     IReadOnlyList<SceneBox> Boxes(int map, double floorY);
 
-    SceneBox? BlockerAt(FloorQuad area, double floorY);
+    IReadOnlyList<SceneBox> BlockersAt(FloorQuad area, double floorY);
 
     bool? IsHomeFloor(int map, double x, double z, double floorY);
 }

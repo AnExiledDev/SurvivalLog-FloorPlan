@@ -442,7 +442,9 @@ internal sealed class FreePlacer
         var walk = Walk(game);
 
         // The home's own walls and floor don't change while a piece waits: read once per piece.
-        _shape ??= new HomeShape(spots, _log);
+        var selfAgent = waiting.IsMove ? waiting.Id : 0;
+
+        if (_shape == null || _shape.SelfAgent != selfAgent) _shape = new HomeShape(spots, selfAgent, _log);
         var openCache = new Dictionary<(long, long, long), bool>();
         var roomCache = new Dictionary<int, bool>();
         var configId = waiting.ConfigId;
@@ -843,7 +845,7 @@ internal sealed class FreePlacer
             var arrow = FacingArrow.Triangles(pose, box.MaxZ);
 
             _holder = new GameObject(HolderName);
-            _grid.DrawFree(_holder.transform, _snapshot?.Layer ?? 0, new FreeDrawing(aim.Piece.Area, aim.Verdict.IsOk, pose.Y, cells, aim.Verdict.Gaps, aim.Piece.Stand, arrow));
+            _grid.DrawFree(_holder.transform, _snapshot?.Layer ?? 0, new FreeDrawing(aim.Piece.Area, aim.Verdict.IsOk, pose.Y, cells, aim.Verdict.Gaps, aim.Piece.Stand, arrow, aim.Verdict.At));
         }
         catch (Exception ex)
         {

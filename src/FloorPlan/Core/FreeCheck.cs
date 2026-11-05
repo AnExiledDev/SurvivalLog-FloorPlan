@@ -169,8 +169,11 @@ public enum FreeProblem
     Blocked,
 }
 
-/// <summary>Whether a piece can go there, what is in the way (a spot name) when not, and the floor too narrow to walk around it.</summary>
-public sealed record FreeVerdict(FreeProblem Problem, string? With, FloorQuad Area, IReadOnlyList<NarrowGap> Gaps)
+/// <summary>
+/// Whether a piece can go there, what is in the way (a spot name) when not, and the floor too narrow to walk around it.
+/// At is where a character stands that is in question, when that is the problem (CoversStand, StandTaken).
+/// </summary>
+public sealed record FreeVerdict(FreeProblem Problem, string? With, FloorQuad Area, IReadOnlyList<NarrowGap> Gaps, FloorSpot? At = null)
 {
     public bool IsOk => Problem == FreeProblem.None;
 }
@@ -236,14 +239,53 @@ public static class FreeCheck
     public const double HomeFloorInset = 0.1;
 
     /// <summary>
-    /// What of the home's own is in the way of the piece, or null: a wall (counted as one by FreeWalls) or anything
-    /// else the home has standing there.
+    /// Something whose bottom is this high over the floor or higher hangs over it (a torch or a lamp on a wall) and
+    /// leaves the floor under it free. A wall or railing counts however high its box starts.
     /// </summary>
-    public static (FreeProblem Problem, string Name)? Blocker(FreePiece piece, IHomeShape shape)
-    {
-        if (shape.BlockerAt(FloorQuad.Of(Inset(piece.Box, BlockerInset), piece.Pose), piece.Pose.Y) is not { } box) return null;
+    public const double HangsAbove = 0.5;
 
-        return (FreeWalls.IsWall(box, piece.Pose.Y) ? FreeProblem.Wall : FreeProblem.Blocked, box.Name);
+    /// <summary>
+    /// Furniture placed in the home counts as the spot it stands on when the middle of its box is this close to that
+    /// spot's box or inside it. Any other placed furniture (a piece the game put down with no spot of its own) is in
+    /// the way where it stands.
+    /// </summary>
+    public const double OnSpotReach = 0.05;
+
+    /// <summary>
+    /// What of the home is in the way of the piece, or null: a wall (counted as one by FreeWalls), anything else the home
+    /// has standing there, or furniture placed in the home that no spot in the scene accounts for. What hangs high over
+    /// the floor does not count, and neither does furniture on a spot, which the scene checks already.
+    /// </summary>
+    public static (FreeProblem Problem, string Name)? Blocker(FreePiece piece, IHomeShape shape, FreeScene scene)
+    {
+        var floorY = piece.Pose.Y;
+
+        foreach (var box in shape.BlockersAt(FloorQuad.Of(Inset(piece.Box, BlockerInset), piece.Pose), floorY))
+        {
+            var isWall = FreeWalls.IsWall(box, floorY);
+
+            if (!isWall && box.MinY >= floorY + HangsAbove || box.IsPlaced && IsOnSpot(box, floorY, scene)) continue;
+
+            return (isWall ? FreeProblem.Wall : FreeProblem.Blocked, box.Name);
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether the middle of a placed box is on the box of a piece of furniture in the scene, the piece being moved included.</summary>
+    private static bool IsOnSpot(SceneBox box, double floorY, FreeScene scene)
+    {
+        var bounds = box.Area.Bounds;
+        var (x, z) = ((bounds.MinX + bounds.MaxX) / 2, (bounds.MinZ + bounds.MaxZ) / 2);
+
+        foreach (var obstacle in scene.Obstacles)
+        {
+            if (obstacle.Kind != ObstacleKind.Furniture || Math.Abs(obstacle.Y - floorY) > SameFloor) continue;
+
+            if (obstacle.Area.Contains(x, z, -OnSpotReach)) return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -290,7 +332,7 @@ public static class FreeCheck
         var area = piece.Area;
         var gaps = Gaps(piece, area, scene, minGap);
 
-        FreeVerdict Fail(FreeProblem problem, string? with) => new(problem, with, area, gaps);
+        FreeVerdict Fail(FreeProblem problem, string? with, FloorSpot? at = null) => new(problem, with, area, gaps, at);
 
         foreach (var obstacle in scene.Obstacles)
         {
@@ -303,7 +345,7 @@ public static class FreeCheck
         {
             if (stand.Name == piece.Self || Math.Abs(stand.Y - piece.Pose.Y) > SameFloor) continue;
 
-            if (area.Contains(stand.X, stand.Z, OverlapTolerance)) return Fail(FreeProblem.CoversStand, stand.Name);
+            if (area.Contains(stand.X, stand.Z, OverlapTolerance)) return Fail(FreeProblem.CoversStand, stand.Name, new FloorSpot(stand.X, stand.Y, stand.Z));
         }
 
         if (piece.Stand is { } own)
@@ -313,7 +355,7 @@ public static class FreeCheck
                 if (obstacle.Name == piece.Self || obstacle.Kind is not (ObstacleKind.Furniture or ObstacleKind.Defense)) continue;
                 if (Math.Abs(obstacle.Y - own.Y) > SameFloor) continue;
 
-                if (obstacle.Area.Contains(own.X, own.Z, OverlapTolerance)) return Fail(FreeProblem.StandTaken, obstacle.Name);
+                if (obstacle.Area.Contains(own.X, own.Z, OverlapTolerance)) return Fail(FreeProblem.StandTaken, obstacle.Name, own);
             }
         }
 

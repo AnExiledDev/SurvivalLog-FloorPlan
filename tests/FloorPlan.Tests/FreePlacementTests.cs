@@ -310,6 +310,7 @@ public class FreeCheckTests
         var scene = new FreeScene(Array.Empty<FreeObstacle>(), new[] { new StandPoint("fridge", 0.2, 0, 0.1) });
 
         Assert.Equal(FreeProblem.CoversStand, Check(Piece(0, 0), scene).Problem);
+        Assert.Equal(new FloorSpot(0.2, 0, 0.1), Check(Piece(0, 0), scene).At);
         Assert.True(Check(Piece(0, 0, self: "fridge"), scene).IsOk);
     }
 
@@ -319,6 +320,7 @@ public class FreeCheckTests
         var scene = Scene(Thing("sofa", 0, 1.5));
 
         Assert.Equal(FreeProblem.StandTaken, Check(Piece(0, 0, stand: new FloorSpot(0, 0, 1.2)), scene).Problem);
+        Assert.Equal(new FloorSpot(0, 0, 1.2), Check(Piece(0, 0, stand: new FloorSpot(0, 0, 1.2)), scene).At);
         Assert.True(Check(Piece(0, 0, stand: new FloorSpot(0, 0, 0.9)), scene).IsOk);
     }
 
@@ -516,8 +518,9 @@ public class FreeAimTests
     public void A_shut_part_of_the_home_says_so_before_the_room_does_and_the_red_gaps_still_show()
     {
         var spots = new[] { new GameSpot("shut-room", SlotTypes.Small, Floors.Ground, 4, new Pose(1, 0, 1, 0, 0, 0)) };
-        // The piece snaps to the square from 0.5 to 1.5 each way; the table is 0.3 m beside it.
-        var scene = new FreeScene(new[] { new FreeObstacle("table", ObstacleKind.Furniture, 0, FloorQuad.Square(2.3, 1, 0.5, 0)) }, Array.Empty<StandPoint>());
+        // The piece snaps to the square from 0.5 to 1.5 each way; the table beside it is turned off the grid, so the piece
+        // does not go flush with it, and its nearest corner is about 0.2 m away.
+        var scene = new FreeScene(new[] { new FreeObstacle("table", ObstacleKind.Furniture, 0, FloorQuad.Square(2.3, 1, 0.5, 10)) }, Array.Empty<StandPoint>());
         var context = new FreeContext("student", SlotTypes.Small, null, spots, scene, null, FreeGrid.DefaultFootprint, (_, _) => null, 1.0, 0.5, 0.5, _ => false, (_, _, _) => false);
         var verdict = FreePlacement.Aim(context, Floors.Ground, 1.2, 0, 0.8, 0).Verdict;
 

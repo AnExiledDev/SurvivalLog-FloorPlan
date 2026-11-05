@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
 using FloorPlan.Core;
+using GameCore.HotUpdate;
+using GameCore.HotUpdate.Battle.Show;
 using UnityEngine;
 
 namespace FloorPlan.Adapters;
 
 /// <summary>
 /// The home's own walls, railings, props and floor as its physics has them, for free placement. Furniture placed in the
-/// home (under the game's FurnitureRoot) is left out: free placement checks that against the spots. The home's floor is
+/// home (under the game's FurnitureRoot) is no wall, and is marked as placed where it is in the way: free placement
+/// checks what stands on a spot against the spots, and the rest by its colliders. The piece being moved is left out
+/// (its collider map id is the agent id the game moves). The home's floor is
 /// the big slab of ground under the game's own floor spots. The scene does not change while a piece waits, so what is
 /// read is kept until the next piece. Every read fails soft: a read that throws counts as nothing there, and the first
 /// failure is logged.
@@ -54,13 +58,16 @@ internal sealed class HomeShape : IHomeShape
     private readonly Dictionary<(int, long), IReadOnlyList<SceneBox>> _boxes = new();
     private readonly Dictionary<int, bool> _isPlaced = new();
     private readonly Dictionary<(int, long, long, long), bool> _floor = new();
-    private readonly Dictionary<(long, long, long, long, long, long, long, long, long), SceneBox?> _blockers = new();
+    private readonly Dictionary<(long, long, long, long, long, long, long, long, long), IReadOnlyList<SceneBox>> _blockers = new();
+    private readonly Dictionary<int, bool> _isSelf = new();
+    private readonly long _selfAgent;
     private readonly HashSet<int> _allSlabs = new();
     private bool _hasFailed;
 
-    public HomeShape(IReadOnlyList<GameSpot> spots, Action<string> log)
+    public HomeShape(IReadOnlyList<GameSpot> spots, long selfAgent, Action<string> log)
     {
         _spots = spots;
+        _selfAgent = selfAgent;
         _log = log;
 
         var obstacles = MaskOf("Obstacles");
@@ -70,6 +77,9 @@ internal sealed class HomeShape : IHomeShape
         _wallMask = obstacles | obstaclesFurniture;
         _blockMask = _wallMask | MaskOf("Furniture");
     }
+
+    /// <summary>The agent id of the piece being moved, or 0 for a package.</summary>
+    public long SelfAgent => _selfAgent;
 
     /// <summary>How many floor slabs the floor of that map has, for the log and the floor dump.</summary>
     public int SlabCount(int map) => SlabsOf(map).Count;
@@ -125,18 +135,18 @@ internal sealed class HomeShape : IHomeShape
         return boxes;
     }
 
-    public SceneBox? BlockerAt(FloorQuad area, double floorY)
+    public IReadOnlyList<SceneBox> BlockersAt(FloorQuad area, double floorY)
     {
         var key = (Cm(area.A.X), Cm(area.A.Z), Cm(area.B.X), Cm(area.B.Z), Cm(area.C.X), Cm(area.C.Z), Cm(area.D.X), Cm(area.D.Z), Cm(floorY));
 
         if (_blockers.TryGetValue(key, out var known)) return known;
         if (_blockers.Count > MaxKept) _blockers.Clear();
 
-        SceneBox? found = null;
+        IReadOnlyList<SceneBox> found = Array.Empty<SceneBox>();
 
         try
         {
-            found = FindBlocker(area, floorY);
+            found = FindBlockers(area, floorY);
         }
         catch (Exception ex)
         {
@@ -224,12 +234,14 @@ internal sealed class HomeShape : IHomeShape
     }
 
     /// <summary>
-    /// The first thing of the home's own over the area, by name, from just above the floor to about table height: a box
-    /// turned with the area, so a piece turned on the grid is checked on its own floor.
+    /// Everything over the area, by name, from just above the floor to about table height: looked for in a box turned
+    /// with the area, so a piece turned on the grid is checked on its own floor.
     /// </summary>
-    private SceneBox? FindBlocker(FloorQuad area, double floorY)
+    private IReadOnlyList<SceneBox> FindBlockers(FloorQuad area, double floorY)
     {
-        if (_blockMask == 0) return null;
+        var found = new List<SceneBox>();
+
+        if (_blockMask == 0) return found;
 
         var dx = area.B.X - area.A.X;
         var dz = area.B.Z - area.A.Z;
@@ -242,18 +254,42 @@ internal sealed class HomeShape : IHomeShape
 
         // Turning by ry takes the box's own x axis to (cos ry, -sin ry) on the floor: along A to B.
         var ry = along < 1e-9 ? 0f : (float)(Math.Atan2(-dz, dx) * 180.0 / Math.PI);
-        SceneBox? first = null;
 
         foreach (var collider in Physics.OverlapBox(center, half, Quaternion.Euler(0, ry, 0), _blockMask, QueryTriggerInteraction.Ignore))
         {
-            if (collider == null || IsPlaced(collider) || _allSlabs.Contains(collider.GetInstanceID())) continue;
+            if (collider == null || _allSlabs.Contains(collider.GetInstanceID())) continue;
+
+            var isPlaced = IsPlaced(collider);
+
+            if (isPlaced && IsSelf(collider)) continue;
 
             var box = collider.TryCast<BoxCollider>() is { } boxCollider ? BoxOf(boxCollider) : BoundsOf(collider);
 
-            if (first == null || string.CompareOrdinal(box.Name, first.Name) < 0) first = box;
+            found.Add(isPlaced ? box with { IsPlaced = true } : box);
         }
 
-        return first;
+        found.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
+
+        return found;
+    }
+
+    /// <summary>Whether the collider is the piece being moved, as the game's collider map knows it.</summary>
+    private bool IsSelf(Collider collider)
+    {
+        if (_selfAgent == 0) return false;
+
+        var id = collider.GetInstanceID();
+
+        if (_isSelf.TryGetValue(id, out var known)) return known;
+
+        var isSelf = false;
+
+        if (GameSingleton.IsCreated<BattleShowWorld>() && BaseSingleton<BattleShowWorld>.Instance?.__ColliderMapManager_k__BackingField is { } colliders)
+        {
+            isSelf = colliders.GetInstanceId(id) == _selfAgent;
+        }
+
+        return _isSelf[id] = isSelf;
     }
 
     /// <summary>Whether the collider belongs to furniture placed in the home.</summary>

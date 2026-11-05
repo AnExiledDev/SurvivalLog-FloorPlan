@@ -111,7 +111,7 @@ public static class FreePlacement
         var faces = WallsOf(context, map, floorY, frame.Theta)?.FacesAt(x, z) ?? default;
         var grid = FreeWalls.Align(frame, faces, x, z);
         var box = context.FootprintOf(context.Type);
-        var first = AimAt(context, map, room, grid, box, FreeGrid.Snap(grid, box, turn, x, floorY, z, faces));
+        var first = AimAt(context, map, room, grid, box, SnapBeside(context, grid, box, turn, x, floorY, z, faces));
 
         if (first.Verdict.IsOk || !context.Nudge || first.Verdict.Problem is FreeProblem.Locked or FreeProblem.Room) return first;
 
@@ -122,7 +122,7 @@ public static class FreePlacement
         foreach (var (du, dv) in Neighbors)
         {
             var (sx, sz) = grid.ToWorld(cu + du * grid.Step, cv + dv * grid.Step);
-            var pose = FreeGrid.Snap(grid, box, turn, sx, floorY, sz, faces);
+            var pose = SnapBeside(context, grid, box, turn, sx, floorY, sz, faces);
 
             if (!tried.Add(pose) || !FloorQuad.Of(box, pose).Contains(x, z, -(grid.Step / 2 - 1e-6))) continue;
 
@@ -173,6 +173,90 @@ public static class FreePlacement
         return cells;
     }
 
+    /// <summary>
+    /// The snap, then flush with furniture beside the piece: a piece that comes within half a square of the side of a
+    /// piece of furniture next to it (or a little into it) goes flush with that side, as it does with a wall. The
+    /// nearer of a wall's face and a piece's side on each side wins.
+    /// </summary>
+    private static Pose SnapBeside(FreeContext context, FreeGridFrame grid, Footprint box, int turn, double x, double floorY, double z, FreeFaces walls)
+    {
+        var pose = FreeGrid.Snap(grid, box, turn, x, floorY, z, walls);
+        var faces = FacesBeside(context, grid, FloorQuad.Of(box, pose), floorY, walls);
+
+        return faces == walls ? pose : FreeGrid.Snap(grid, box, turn, x, floorY, z, faces);
+    }
+
+    /// <summary>
+    /// The wall faces given, with the sides of the furniture beside that area put in where they are nearer: furniture
+    /// on the same floor, turned with the grid, that runs alongside the area by more than FurnitureSlack and has its
+    /// middle on the far side of the area's middle.
+    /// </summary>
+    public static FreeFaces FacesBeside(FreeContext context, FreeGridFrame grid, FloorQuad area, double floorY, FreeFaces walls)
+    {
+        var piece = Span(grid, area);
+        var (lowU, highU, lowV, highV) = (walls.LowU, walls.HighU, walls.LowV, walls.HighV);
+
+        foreach (var obstacle in context.Scene.Obstacles)
+        {
+            if (obstacle.Kind != ObstacleKind.Furniture || obstacle.Name == context.Self || Math.Abs(obstacle.Y - floorY) > FreeCheck.SameFloor) continue;
+            if (!IsAlong(grid, obstacle.Area)) continue;
+
+            var other = Span(grid, obstacle.Area);
+
+            if (Math.Min(piece.MaxV, other.MaxV) - Math.Max(piece.MinV, other.MinV) > FreeCheck.FurnitureSlack)
+            {
+                if (other.MaxU < piece.MidU) lowU = Max(lowU, other.MaxU);
+                else if (other.MinU > piece.MidU) highU = Min(highU, other.MinU);
+            }
+
+            if (Math.Min(piece.MaxU, other.MaxU) - Math.Max(piece.MinU, other.MinU) > FreeCheck.FurnitureSlack)
+            {
+                if (other.MaxV < piece.MidV) lowV = Max(lowV, other.MaxV);
+                else if (other.MinV > piece.MidV) highV = Min(highV, other.MinV);
+            }
+        }
+
+        return new FreeFaces(lowU, highU, lowV, highV);
+    }
+
+    private readonly record struct GridSpan(double MinU, double MaxU, double MinV, double MaxV)
+    {
+        public double MidU => (MinU + MaxU) / 2;
+
+        public double MidV => (MinV + MaxV) / 2;
+    }
+
+    private static GridSpan Span(FreeGridFrame grid, FloorQuad area)
+    {
+        var span = new GridSpan(double.MaxValue, double.MinValue, double.MaxValue, double.MinValue);
+
+        foreach (var (x, z) in area.Corners)
+        {
+            var (u, v) = grid.ToGrid(x, z);
+
+            span = new GridSpan(Math.Min(span.MinU, u), Math.Max(span.MaxU, u), Math.Min(span.MinV, v), Math.Max(span.MaxV, v));
+        }
+
+        return span;
+    }
+
+    /// <summary>Whether the area's sides run along the grid's axes, within FreeWalls.AngleSlack.</summary>
+    private static bool IsAlong(FreeGridFrame grid, FloorQuad area)
+    {
+        var (au, av) = grid.ToGrid(area.A.X, area.A.Z);
+        var (bu, bv) = grid.ToGrid(area.B.X, area.B.Z);
+
+        if (Math.Abs(bu - au) + Math.Abs(bv - av) < 1e-9) return false;
+
+        var angle = Math.Abs(Math.Atan2(bv - av, bu - au) * 180.0 / Math.PI) % 90.0;
+
+        return Math.Min(angle, 90.0 - angle) <= FreeWalls.AngleSlack;
+    }
+
+    private static double Max(double? face, double side) => face is { } f && f > side ? f : side;
+
+    private static double Min(double? face, double side) => face is { } f && f < side ? f : side;
+
     /// <summary>The eight squares around one, the four beside it first.</summary>
     private static readonly (int U, int V)[] Neighbors = { (1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, 1), (1, -1), (-1, -1) };
 
@@ -218,9 +302,16 @@ public static class FreePlacement
 
         var verdict = FreeCheck.Check(piece, context.Scene, context.Walk, context.AgentRadius, context.MinGap);
 
-        if (verdict.IsOk && context.Shape is { } home && FreeCheck.Blocker(piece, home) is { } blocker)
+        if (verdict.IsOk && context.Shape is { } home)
         {
-            verdict = verdict with { Problem = blocker.Problem, With = blocker.Name };
+            if (FreeCheck.Blocker(piece, home, context.Scene) is { } blocker)
+            {
+                verdict = verdict with { Problem = blocker.Problem, With = blocker.Name };
+            }
+            else if (piece.Stand is { } stand && StandBlocker(stand, home, context.Scene) is { } name)
+            {
+                verdict = verdict with { Problem = FreeProblem.StandTaken, With = name, At = stand };
+            }
         }
 
         // The game checks the spot made for the piece by where it is, not by the spots near it: a spot of the game's own
@@ -235,6 +326,21 @@ public static class FreePlacement
         }
 
         return verdict;
+    }
+
+    /// <summary>Half the square of floor a character's feet take, tried for what stands where they stand.</summary>
+    public const double StandFeet = 0.05;
+
+    /// <summary>
+    /// What stands where a character would stand to use the piece, or null: a prop of the home or furniture with no spot
+    /// of its own. A wall there is left to the game, which pulls a stand point in off a wall itself.
+    /// </summary>
+    private static string? StandBlocker(FloorSpot stand, IHomeShape shape, FreeScene scene)
+    {
+        var half = FreeCheck.BlockerInset + StandFeet;
+        var point = new FreePiece(null, new Pose(stand.X, stand.Y, stand.Z, 0, 0, 0), new Footprint(-half, -half, half, half), null);
+
+        return FreeCheck.Blocker(point, shape, scene) is { Problem: FreeProblem.Blocked } blocker ? blocker.Name : null;
     }
 
     /// <summary>The turn of the grid of the room clicked, for the quarter turn a new piece starts at.</summary>

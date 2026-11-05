@@ -10,7 +10,7 @@ Or skip spots altogether: place a package or move a piece onto any open floor, l
 
 [size=5]Free placement[/size]
 [list]
-[*][b]Anywhere on open floor[/b]: while you place a package or move a piece that stands on the floor, click any open floor on the Layout screen and it goes there, snapped to a grid that lines up with the nearest wall, and flush against a wall it comes near. One square is the size of a small spot.[/*]
+[*][b]Anywhere on open floor[/b]: while you place a package or move a piece that stands on the floor, click any open floor on the Layout screen and it goes there, snapped to a grid that lines up with the nearest wall, and flush against a wall or furniture it comes near. One square is the size of a small spot.[/*]
 [*][b]See it before you click[/b]: the piece shows under the mouse, green where it fits and red where not, with an arrow for the way it will face, and the grid around the mouse shows every square it can't go on in red. [b]Turn left[/b] and [b]Turn right[/b] on the panel turn it.[/*]
 [*][b]Only where it fits[/b]: not on other furniture, in front of a door, where deliveries are put down, outside the home, in a part of the home that is not open yet, or in a room the game keeps it out of, and not through the home's own walls, railings or props. A message says what is in the way, and a piece that doesn't fit moves one square over when it fits there.[/*]
 [*][b]The game's spots still work[/b], your character still walks over and builds it, and furniture placed freely stays put when you save and load.[/*]
@@ -94,7 +94,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 [size=5]自由摆放[/size]
 [list]
-[*][b]任意空地[/b]：在「布局」界面放置包裹或移动落地家具时，点击任意空地，家具就会放到那里，并对齐最近的墙面排列的网格，靠近墙时会紧贴墙面。每格与小槽位一样大。[/*]
+[*][b]任意空地[/b]：在「布局」界面放置包裹或移动落地家具时，点击任意空地，家具就会放到那里，并对齐最近的墙面排列的网格，靠近墙或旁边的家具时会紧贴过去。每格与小槽位一样大。[/*]
 [*][b]点击前先预览[/b]：家具显示在鼠标下方，能放下时为绿色，不能时为红色，箭头显示它的朝向，鼠标周围的网格会把放不下的格子标成红色。用面板上的「左转」和「右转」调整朝向。[/*]
 [*][b]只放在放得下的地方[/b]：不能放在其他家具上、门前、包裹送达时放下的位置、家外面、家里还没有开放的部分，或游戏不允许放这件家具的房间，也不能穿过家里原有的墙、栏杆或摆设。会有提示说明被什么挡住；放不下时，如果挪一格能放下，家具会自动挪过去。[/*]
 [*][b]游戏原有的槽位照常可用[/b]，角色照常走过去摆放，自由摆放的家具在存档和读档后留在原处。[/*]
