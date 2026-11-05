@@ -17,7 +17,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.2.3";
+    private const string Version = "0.2.4";
 
     public override void Load()
     {
@@ -63,7 +63,9 @@ public sealed class Plugin : BasePlugin
             left, right, away, near, up, down, turnLeft, turnRight, undo);
         OptionalLive.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
 
+        FloorDumper.Instance = new FloorDumper(game, Path.Combine(Paths.BepInExRootPath, "floor-plan-dumps"), Version, log.Write);
         Ticker.Session = session;
+        Ticker.Dumper = FloorDumper.Instance;
         Ticker.Log = log.Write;
         AddComponent<Ticker>();
     }

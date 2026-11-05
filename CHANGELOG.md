@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- With Cheat Menu installed, its Mod tests tab has a Dump floor button that saves each floor of your home to `BepInEx/floor-plan-dumps`, for planning spots.
+
 ## 0.2.3
 
 - An arrow on the floor shows which way the selected spot faces, and turns with it.
