@@ -9,7 +9,8 @@ using Pose = FloorPlan.Core.Pose;
 namespace FloorPlan.Adapters;
 
 /// <summary>
-/// The editor's own spot boxes on the Layout screen: one for every new or changed spot, and one for the selected spot,
+/// The editor's own spot boxes on the Layout screen: one for every new or changed spot, one for each game spot still
+/// locked (the game hides its box), and one for the selected spot,
 /// each a copy of a game spot's box of the same type, so it looks like the game's own. The selected one shows in the
 /// game's hover look. They sit under one holder outside BuildingPos, so the game never counts them, and go away when
 /// the editor closes.
@@ -59,6 +60,12 @@ internal sealed class Ghosts
             var spots = new List<EditedSpot>(editor.Layout.Spots);
 
             if (editor.Current is { } current && editor.Layout.Find(current.Name) == null) spots.Add(current);
+
+            var drawn = new HashSet<string>();
+
+            foreach (var spot in spots) drawn.Add(spot.Name);
+
+            spots.AddRange(HiddenSpots.ToDraw(editor.GameSpots, drawn, name => templates.ByName.TryGetValue(name, out var box) && box != null && box.gameObject.activeSelf));
 
             _holder = new GameObject(HolderName);
 

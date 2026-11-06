@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- The editor now shows every furniture spot in the home, including the ones you have not unlocked yet. The game hides a locked spot's box on the Layout screen, so before this it could not be seen, selected or moved.
+
 ## 0.3.1
 
 - Now uses Exiled's Toolkit for its shared parts, so it needs Exiled's Toolkit 0.19.0 or newer.
