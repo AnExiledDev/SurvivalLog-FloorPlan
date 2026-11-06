@@ -41,6 +41,11 @@ public static class Texts
         public const string ProblemShown = "problemShown";
         public const string SnapOn = "snapOn";
         public const string SnapOff = "snapOff";
+        public const string OnLocked = "onLocked";
+        public const string Bought = "bought";
+        public const string BuyFailed = "buyFailed";
+        public const string BoughtStillLocked = "boughtStillLocked";
+        public const string NotBuyable = "notBuyable";
     }
 
     public static readonly IReadOnlyDictionary<string, Phrase> Notes = new Dictionary<string, Phrase>
@@ -76,6 +81,11 @@ public static class Texts
         [Keys.ProblemShown] = new("The spot with the problem is selected.", "已选中有问题的家具槽位。"),
         [Keys.SnapOn] = new("Snap is on: spots you add or move line up with walls and nearby spots.", "吸附已开启：添加或移动的家具槽位会与墙壁和附近的家具槽位对齐。"),
         [Keys.SnapOff] = new("Snap is off: spots go exactly where you click.", "吸附已关闭：家具槽位会放在点击的位置。"),
+        [Keys.OnLocked] = new("That would put it into a locked spot. Pick another place.", "这样会与一个未解锁的家具槽位重叠，请换个位置。"),
+        [Keys.Bought] = new("Spot unlocked.", "家具槽位已解锁。"),
+        [Keys.BuyFailed] = new("The game did not take the purchase. See BepInEx/floor-plan.log.", "游戏未完成购买，详见 BepInEx/floor-plan.log。"),
+        [Keys.BoughtStillLocked] = new("Talent learned, but the spot is still locked. See BepInEx/floor-plan.log.", "已学会天赋，但家具槽位仍未解锁，详见 BepInEx/floor-plan.log。"),
+        [Keys.NotBuyable] = new("This spot can't be bought right now.", "这个家具槽位现在无法购买。"),
     };
 
     /// <summary>What each kind of problem Check floor finds says about its spot.</summary>
@@ -144,11 +154,20 @@ public static class Texts
         new("One press moves 1 m (ten grid squares) or turns 90 deg.", "每按一次移动 1 米（网格十格），或旋转 90 度。"),
     };
 
+    public static readonly Phrase FineTune = new("Fine tune", "微调");
+    public static readonly Phrase Locked = new("Locked", "未解锁");
+    public static readonly Phrase LockedNotForSale = new("Locked. It opens as you open up this part of your home.", "未解锁。随着家中这一部分开放而解锁。");
+    public static readonly Phrase LockedShownOnly = new("Locked. Learn the talent {0} ({1} Planning Points) to open it.", "未解锁。学会天赋「{0}」（{1} 信念点）即可解锁。");
+    public static readonly Phrase LockedBuyable = new("Locked. Opened by the talent {0}.", "未解锁。由天赋「{0}」解锁。");
+    public static readonly Phrase LockedTooFew = new("Locked. The talent {0} costs {1} Planning Points; you have {2}.", "未解锁。天赋「{0}」需要 {1} 信念点，你有 {2}。");
+    public static readonly Phrase LockedNeedsTalents = new("Locked. The talent {0} needs other talents learned first, on the talent screen.", "未解锁。天赋「{0}」需要先在天赋界面学会其他天赋。");
+    public static readonly Phrase LockedOwned = new("Locked, though you have the talent {0}.", "未解锁，虽然你已拥有天赋「{0}」。");
+    public static readonly Phrase BuyFor = new("Unlock for {0} Planning Points", "花费 {0} 信念点解锁");
+
     public static readonly Phrase SlideTo = new("Slide until it touches", "滑动到贴紧");
     public static readonly Phrase AddBeside = new("Add beside", "在旁边添加");
     public static readonly Phrase InFront = new("In front", "前方");
     public static readonly Phrase LineUp = new("Line up with", "对齐到");
-    public static readonly Phrase ThisFloor = new("This floor", "本层");
     public static readonly Phrase CheckFloor = new("Check floor", "检查楼层");
     public static readonly Phrase NextProblem = new("Next problem", "下一个问题");
     public static readonly Phrase SnapIsOn = new("Snap: on", "吸附：开");

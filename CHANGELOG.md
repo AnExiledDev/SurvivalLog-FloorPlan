@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- **A tidier panel**: with nothing selected it shows Add a spot, Check floor and Undo. Select a spot and you get its card: Move to, its sizes, and Delete or Reset. The nudge, turn, step, slide, add beside and line up buttons are under **Fine tune**, closed until you open it. Add a spot opens its list of types the same way.
+- **Locked spots**: select a locked spot and the panel says which Expansion talent opens it and what it costs.
+- **Unlock from the editor**: with the new `BuyInEditor` setting on, a locked spot gets an Unlock button. It learns the talent for you, at its own Planning Points cost and with the same talents needed first as on the talent screen. Off by default.
+- **Every spot open for free**: the new `AllFree` setting opens every locked furniture spot without its talent. Off by default.
+- A spot can no longer be added, moved, turned, resized or slid into a locked spot.
+- The editor panel no longer shows the "This floor" heading.
+
 ## 0.3.2
 
 - The editor now shows every furniture spot in the home, including the ones you have not unlocked yet. The game hides a locked spot's box on the Layout screen, so before this it could not be seen, selected or moved.

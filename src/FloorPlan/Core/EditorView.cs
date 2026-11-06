@@ -9,9 +9,10 @@ namespace FloorPlan.Core;
 /// <summary>
 /// What the panel on the Layout screen needs to draw itself, from the plugin's side. Home is null when the character's
 /// home is one the mod does not know; Editor is null while the editor is closed. NarrowGaps is how many red gaps the
-/// floor in view shows, each narrower than MinGap meters. Snap is whether spots placed with a click line up.
+/// floor in view shows, each narrower than MinGap meters. Snap is whether spots placed with a click line up. Lock is
+/// where the selected spot stands on being unlocked.
 /// </summary>
-public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true);
+public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true, LockState? Lock = null);
 
 /// <summary>
 /// The panel's view as JSON, every word already in the game's language, so the page script holds no text of its own and
@@ -71,7 +72,7 @@ public static class EditorView
         }
 
         json.WriteEndArray();
-        Selection(json, editor, zh);
+        Selection(json, editor, screen.Lock, zh);
         json.WriteStartArray("steps");
 
         for (var i = 0; i < Texts.StepLabels.Length; i++)
@@ -92,7 +93,7 @@ public static class EditorView
         json.WriteString("notLive", Texts.NotLive.Pick(zh));
     }
 
-    private static void Selection(Utf8JsonWriter json, Editor editor, bool zh)
+    private static void Selection(Utf8JsonWriter json, Editor editor, LockState? lockState, bool zh)
     {
         if (editor.Current is not { } spot)
         {
@@ -129,6 +130,48 @@ public static class EditorView
         }
 
         json.WriteEndArray();
+        Lock(json, lockState, zh);
+        json.WriteEndObject();
+    }
+
+    /// <summary>A locked spot gets a line saying how it opens, and a buy button when buying in the editor is on.</summary>
+    private static void Lock(Utf8JsonWriter json, LockState? state, bool zh)
+    {
+        var line = state switch
+        {
+            LockState.NotForSale => Texts.LockedNotForSale.Pick(zh),
+            LockState.ShownOnly shown => Texts.LockedShownOnly.Say(zh, shown.Talent, shown.Cost),
+            LockState.Buyable buyable => Texts.LockedBuyable.Say(zh, buyable.Talent),
+            LockState.TooFewPoints few => Texts.LockedTooFew.Say(zh, few.Talent, few.Cost, few.Points),
+            LockState.NeedsOtherTalents needs => Texts.LockedNeedsTalents.Say(zh, needs.Talent),
+            LockState.OwnedStillLocked owned => Texts.LockedOwned.Say(zh, owned.Talent),
+            _ => null,
+        };
+
+        if (line == null)
+        {
+            json.WriteNull("lock");
+
+            return;
+        }
+
+        var cost = state switch
+        {
+            LockState.Buyable buyable => buyable.Cost,
+            LockState.TooFewPoints few => few.Cost,
+            LockState.NeedsOtherTalents needs => needs.Cost,
+            _ => (int?)null,
+        };
+
+        json.WriteStartObject("lock");
+        json.WriteString("line", line);
+
+        if (cost is { } price)
+        {
+            json.WriteString("buy", Texts.BuyFor.Say(zh, price));
+            json.WriteBoolean("canBuy", state is LockState.Buyable);
+        }
+
         json.WriteEndObject();
     }
 
@@ -159,9 +202,10 @@ public static class EditorView
         Word(json, "beside", Texts.AddBeside, zh);
         Word(json, "inFront", Texts.InFront, zh);
         Word(json, "lineUp", Texts.LineUp, zh);
-        Word(json, "floor", Texts.ThisFloor, zh);
         Word(json, "check", Texts.CheckFloor, zh);
         Word(json, "next", Texts.NextProblem, zh);
+        Word(json, "fineTune", Texts.FineTune, zh);
+        Word(json, "locked", Texts.Locked, zh);
         json.WriteEndObject();
     }
 

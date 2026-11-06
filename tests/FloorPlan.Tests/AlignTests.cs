@@ -595,6 +595,7 @@ public class AlignPanelTests
     {
         var page = OnLayout(ViewOf(Selected()));
 
+        page.Click("panelButton('local|fine')");
         page.Click("panelButton('slide|left')");
         page.Click("panelButton('slide|forward')");
         page.Click("panelButton('beside|right')");
@@ -624,7 +625,7 @@ public class AlignPanelTests
         var editor = Selected();
         var before = OnLayout(ViewOf(editor));
 
-        Assert.True(before.Is("panelButton('next').disabled"));
+        Assert.False(before.Is("panelButton('next')"));
 
         editor.Check(Floors.Ground, 0.5);
 

@@ -59,6 +59,9 @@ public abstract record PageCommand
 
     public sealed record Deselect : PageCommand;
 
+    /// <summary>Learn the talent that opens the selected locked spot.</summary>
+    public sealed record Buy : PageCommand;
+
     /// <summary>The page script just installed itself.</summary>
     public sealed record Ready : PageCommand;
 
@@ -95,6 +98,7 @@ public abstract record PageCommand
             ("snap", 1) => new Snap(),
             ("undo", 1) => new Undo(),
             ("deselect", 1) => new Deselect(),
+            ("buy", 1) => new Buy(),
             ("ready", 1) => new Ready(),
             ("noscript", 1) => new NoScript(),
             _ => new Unknown(message),

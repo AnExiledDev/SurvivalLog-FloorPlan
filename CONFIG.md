@@ -11,6 +11,13 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `Snap` | `true` | A spot you add or move with a click lines up as it goes down: near a wall it turns its back to it and goes flush, and it lines up with the edges of walls and spots near it. A box shows where it will land. The panel's Snap button changes this too. `false` puts spots exactly where you click. |
 | `MinWalkGap` | `0.5` | Floor between two spots shows red in the spot editor when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. `0` turns the red off. |
 
+## Unlocks
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `AllFree` | `false` | Opens every locked furniture spot in your home for free, so you can build on the extra spots without learning their Expansion talents. Turn it off again and the spots lock as before; furniture already on them stays. |
+| `BuyInEditor` | `false` | In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you, at the talent's own Planning Points cost and with the same talents needed first as on the talent screen. |
+
 ## Keys
 
 | Setting | Default | What it does |

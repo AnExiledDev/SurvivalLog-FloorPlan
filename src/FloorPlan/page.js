@@ -16,6 +16,8 @@
   var version = 0;
   var placed = null;
   var hasReportedPlaced = false;
+  var fineOpen = false;
+  var addOpen = false;
 
   function send(message) {
     if (etk) etk.send(PREFIX, message);
@@ -35,6 +37,8 @@
     '#fp-panel .fp-line{font-weight:400;color:#f3d38a}',
     '#fp-panel .fp-small{font-size:11px;font-weight:400;color:rgba(235,163,8,.65);word-break:break-all}',
     '#fp-panel .fp-hint{font-size:11px;font-weight:400;color:rgba(235,163,8,.65)}',
+    '#fp-panel .fp-rule{border-top:1px solid rgba(235,163,8,.25);margin:2px 0}',
+    '#fp-panel .fp-lock{border-color:rgba(158,158,158,.5);background-color:rgba(158,158,158,.1);color:#e0e0e0}',
     '#fp-panel .fp-warn{border-color:rgba(229,57,53,.6);background-color:rgba(229,57,53,.12);color:#ff8a80}',
     '#fp-panel .fp-btn{position:relative;font-family:inherit;background-color:rgba(12,12,14,.8);border:1px solid rgba(235,163,8,.4);color:#EBA308;font-size:13px;font-weight:700;padding:6px 10px;cursor:pointer;letter-spacing:1px;white-space:nowrap;transition:background-color .15s,border-color .15s}',
     '#fp-panel .fp-btn:hover:not(:disabled){background-color:rgba(235,163,8,.15);border-color:rgba(235,163,8,.7)}',
@@ -150,66 +154,82 @@
     return panel;
   }
 
+  // Only what applies shows: with nothing selected, adding and checking; with a spot selected, its card with the few
+  // things most changes need, and every finer tool folded under Fine tune until it is opened. Which folds are open is
+  // the page's own, kept across redraws.
   function drawEditor(panel, w, el, button, row) {
     var sel = view.sel;
-    var adds = row();
 
     if (view.note) panel.appendChild(el('div', 'fp-note', view.note));
+    if (view.placing || view.aligning) panel.appendChild(row('fp-row', button(w.cancel, 'cancel', true, 'fp-on')));
 
-    panel.appendChild(el('div', 'fp-sect', w.add));
-    (view.types || []).forEach(function (type) { adds.appendChild(button(type.label, 'add|' + type.t, true, type.on ? 'fp-on' : '')); });
-    panel.appendChild(adds);
+    if (sel) drawSelected(panel, sel, w, el, button, row);
 
-    if (view.placing || view.aligning) panel.appendChild(row('fp-row', button(w.cancel, 'cancel', true, '')));
+    panel.appendChild(el('div', 'fp-rule'));
+    panel.appendChild(row('fp-row',
+      button((addOpen ? '- ' : '+ ') + w.add, 'local|add', true, addOpen ? 'fp-on' : ''),
+      button(w.check, 'check', true, ''),
+      view.canNext ? button(w.next, 'next', true, '') : null,
+      button(w.undo, 'undo', !!view.canUndo, '')));
 
-    panel.appendChild(el('div', 'fp-sect', w.selection));
+    if (addOpen || isPlacingNew()) {
+      var adds = row();
 
-    if (!sel) {
-      panel.appendChild(el('div', 'fp-line', w.none));
-    } else {
-      panel.appendChild(el('div', 'fp-line', sel.type + ' - ' + sel.state));
-      panel.appendChild(el('div', 'fp-small', sel.name));
-      panel.appendChild(el('div', 'fp-line', sel.where));
-      panel.appendChild(el('div', 'fp-line', sel.pos));
-      panel.appendChild(el('div', 'fp-line', sel.turn));
-      panel.appendChild(row('fp-row', button(sel.moving ? w.cancel : w.moveTo, sel.moving ? 'cancel' : 'move', true, sel.moving ? 'fp-on' : ''), button(w.deselect, 'deselect', true, '')));
-      panel.appendChild(row('fp-grid',
-        button(w.up, 'nudge|up', true, ''), button(w.forward, 'nudge|forward', true, ''), button(w.down, 'nudge|down', true, ''),
-        button(w.left, 'nudge|left', true, ''), button(w.back, 'nudge|back', true, ''), button(w.right, 'nudge|right', true, '')));
-      panel.appendChild(row('fp-row', button(w.turnLeft, 'turn|-1', true, ''), button(w.turnRight, 'turn|1', true, '')));
-      panel.appendChild(el('div', 'fp-sect', w.slide));
-      panel.appendChild(row('fp-row',
-        button(w.left, 'slide|left', true, ''), button(w.forward, 'slide|forward', true, ''),
-        button(w.back, 'slide|back', true, ''), button(w.right, 'slide|right', true, '')));
-      panel.appendChild(el('div', 'fp-sect', w.beside));
-      panel.appendChild(row('fp-row', button(w.left, 'beside|left', true, ''), button(w.right, 'beside|right', true, ''), button(w.inFront, 'beside|front', true, '')));
-      panel.appendChild(row('fp-row', button(w.lineUp, 'align', true, view.aligning ? 'fp-on' : '')));
-
-      if (sel.sizes && sel.sizes.length) {
-        var sizes = row();
-
-        sel.sizes.forEach(function (size) { sizes.appendChild(button(size.label, 'size|' + size.t, true, size.on ? 'fp-on' : '')); });
-        panel.appendChild(el('div', 'fp-sect', w.size));
-        panel.appendChild(sizes);
-      }
-
-      panel.appendChild(row('fp-row', button(sel.del, 'delete', !!sel.canDel, 'fp-danger')));
+      (view.types || []).forEach(function (type) { adds.appendChild(button(type.label, 'add|' + type.t, true, type.on ? 'fp-on' : '')); });
+      panel.appendChild(adds);
     }
 
+    if (view.problem) panel.appendChild(el('div', 'fp-note fp-warn', view.problem));
+    if (view.gapHint) panel.appendChild(el('div', 'fp-note fp-warn', view.gapHint));
+    panel.appendChild(row('fp-row', button(view.snapLabel, 'snap', true, view.snap ? 'fp-on' : '')));
+    if (view.summary) panel.appendChild(el('div', 'fp-small', view.summary));
+    if (view.notLive) panel.appendChild(el('div', 'fp-small', view.notLive));
+  }
+
+  function drawSelected(panel, sel, w, el, button, row) {
+    panel.appendChild(row('fp-head', el('div', 'fp-sect', w.selection), button('x', 'deselect', true, '')));
+    panel.appendChild(el('div', 'fp-line', sel.type + ' - ' + sel.state + ' - ' + sel.where));
+
+    if (sel.lock) {
+      panel.appendChild(el('div', 'fp-note fp-lock', sel.lock.line));
+      if (sel.lock.buy) panel.appendChild(row('fp-row', button(sel.lock.buy, 'buy', !!sel.lock.canBuy, 'fp-on')));
+    }
+
+    var main = row('fp-row', button(sel.moving ? w.cancel : w.moveTo, sel.moving ? 'cancel' : 'move', true, sel.moving ? 'fp-on' : ''));
+
+    (sel.sizes || []).forEach(function (size) { main.appendChild(button(size.label, 'size|' + size.t, true, size.on ? 'fp-on' : '')); });
+    main.appendChild(button(sel.del, 'delete', !!sel.canDel, 'fp-danger'));
+    panel.appendChild(main);
+    panel.appendChild(row('fp-row', button((fineOpen ? '- ' : '+ ') + w.fineTune, 'local|fine', true, fineOpen ? 'fp-on' : '')));
+
+    // Line up with sits in Fine tune; while it waits for a click its button stays in view.
+    if (fineOpen || view.aligning) drawFineTune(panel, sel, w, el, button, row);
+  }
+
+  function drawFineTune(panel, sel, w, el, button, row) {
     var steps = row();
 
+    panel.appendChild(el('div', 'fp-small', sel.name));
+    panel.appendChild(el('div', 'fp-small', sel.pos + '  ' + sel.turn));
     (view.steps || []).forEach(function (step, i) { steps.appendChild(button(step.label, 'step|' + i, true, step.on ? 'fp-on' : '')); });
     panel.appendChild(el('div', 'fp-sect', w.step));
     panel.appendChild(steps);
     if (view.stepHint) panel.appendChild(el('div', 'fp-hint', view.stepHint));
-    if (view.gapHint) panel.appendChild(el('div', 'fp-note fp-warn', view.gapHint));
-    panel.appendChild(el('div', 'fp-sect', w.floor));
-    panel.appendChild(row('fp-row', button(w.check, 'check', true, ''), button(w.next, 'next', !!view.canNext, ''), button(view.snapLabel, 'snap', true, view.snap ? 'fp-on' : '')));
-    if (view.problem) panel.appendChild(el('div', 'fp-note fp-warn', view.problem));
-    panel.appendChild(row('fp-row', button(w.undo, 'undo', !!view.canUndo, '')));
+    panel.appendChild(row('fp-grid',
+      button(w.up, 'nudge|up', true, ''), button(w.forward, 'nudge|forward', true, ''), button(w.down, 'nudge|down', true, ''),
+      button(w.left, 'nudge|left', true, ''), button(w.back, 'nudge|back', true, ''), button(w.right, 'nudge|right', true, '')));
+    panel.appendChild(row('fp-row', button(w.turnLeft, 'turn|-1', true, ''), button(w.turnRight, 'turn|1', true, '')));
+    panel.appendChild(el('div', 'fp-sect', w.slide));
+    panel.appendChild(row('fp-row',
+      button(w.left, 'slide|left', true, ''), button(w.forward, 'slide|forward', true, ''),
+      button(w.back, 'slide|back', true, ''), button(w.right, 'slide|right', true, '')));
+    panel.appendChild(el('div', 'fp-sect', w.beside));
+    panel.appendChild(row('fp-row', button(w.left, 'beside|left', true, ''), button(w.right, 'beside|right', true, ''), button(w.inFront, 'beside|front', true, '')));
+    panel.appendChild(row('fp-row', button(w.lineUp, 'align', true, view.aligning ? 'fp-on' : '')));
+  }
 
-    if (view.summary) panel.appendChild(el('div', 'fp-small', view.summary));
-    if (view.notLive) panel.appendChild(el('div', 'fp-small', view.notLive));
+  function isPlacingNew() {
+    return (view.types || []).some(function (type) { return type.on; });
   }
 
   function onClick(e) {
@@ -221,7 +241,23 @@
 
     if (!node || !node.getAttribute || node.disabled) return;
 
-    send(node.getAttribute('data-act'));
+    var act = node.getAttribute('data-act');
+
+    if (act.indexOf('local|') === 0) {
+      toggleFold(act.substring(6));
+
+      return;
+    }
+
+    send(act);
+  }
+
+  // Folding a part of the panel open or shut changes nothing in the game, so the page redraws itself.
+  function toggleFold(which) {
+    if (which === 'fine') fineOpen = !fineOpen;
+    if (which === 'add') addOpen = !addOpen;
+
+    show(view);
   }
 
   window.__slfloorplan = { show: show };

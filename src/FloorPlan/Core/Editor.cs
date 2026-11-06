@@ -57,12 +57,15 @@ public sealed class Editor
     private const double WallLevelBand = 1.0;
 
     private readonly Dictionary<string, GameSpot> _gameSpots = new();
+    private readonly Func<string, bool> _isLocked;
     private List<Problem> _problems = new();
 
-    public Editor(FloorLayout layout, IEnumerable<GameSpot> gameSpots, Surroundings? around = null)
+    /// <param name="isLocked">Whether one of the game's spots is still locked; no spot may be put into a locked one.</param>
+    public Editor(FloorLayout layout, IEnumerable<GameSpot> gameSpots, Surroundings? around = null, Func<string, bool>? isLocked = null)
     {
         Layout = layout;
         Around = around ?? Surroundings.Plain;
+        _isLocked = isLocked ?? (_ => false);
 
         foreach (var spot in gameSpots) _gameSpots[spot.Name] = spot;
     }
@@ -92,6 +95,9 @@ public sealed class Editor
     public IEnumerable<GameSpot> GameSpots => _gameSpots.Values;
 
     public bool IsGameSpot(string name) => _gameSpots.ContainsKey(name);
+
+    /// <summary>Whether the spot is one of the game's own that is still locked.</summary>
+    public bool IsLocked(string name) => _gameSpots.ContainsKey(name) && _isLocked(name);
 
     /// <summary>Every spot of the home as it is now: the game's own, as edited where they were changed, and the new ones.</summary>
     public IEnumerable<EditedSpot> AllSpots
@@ -172,16 +178,23 @@ public sealed class Editor
 
         Mode = new ClickMode.Picking();
 
+        var room = NearestRoom(place.Pose, map);
+
         if (placing.NewType is { } type)
         {
-            Selected = Layout.Add(type, map, NearestRoom(place.Pose, map), place.Pose);
+            if (IsIntoLocked(null, new EditedSpot("", true, type, map, room, place.Pose))) return Outcome.Unchanged(Texts.Keys.OnLocked);
+
+            Selected = Layout.Add(type, map, room, place.Pose);
 
             return Outcome.Changed(Texts.Keys.Added);
         }
 
         var spot = Current!;
+        var moved = spot with { Map = map, Room = room, Pose = place.Pose };
 
-        Layout.Put(spot with { Map = map, Room = NearestRoom(place.Pose, map), Pose = place.Pose });
+        if (IsIntoLocked(spot, moved)) return Outcome.Unchanged(Texts.Keys.OnLocked);
+
+        Layout.Put(moved);
 
         return Outcome.Changed(Texts.Keys.Moved);
     }
@@ -239,10 +252,51 @@ public sealed class Editor
         if (distance is not { } d) return Outcome.Unchanged(Texts.Keys.NothingAhead);
         if (d <= Align.Tolerance) return Outcome.Unchanged(Texts.Keys.AlreadyTouching);
 
-        Layout.Put(spot with { Pose = Align.Moved(spot.Pose, way, d) });
-
-        return Outcome.Changed(Texts.Keys.Slid);
+        return Put(spot, spot with { Pose = Align.Moved(spot.Pose, way, d) }, Texts.Keys.Slid);
     }
+
+    /// <summary>Puts the changed spot into the layout, unless that pushes it into a locked spot it was clear of.</summary>
+    private Outcome Put(EditedSpot before, EditedSpot after, string note)
+    {
+        if (IsIntoLocked(before, after)) return Outcome.Unchanged(Texts.Keys.OnLocked);
+
+        Layout.Put(after);
+
+        return Outcome.Changed(note);
+    }
+
+    /// <summary>
+    /// Whether the spot as it would be reaches into a locked spot that it did not reach into before (none for a new
+    /// spot), so a spot already in one can still be moved out of it.
+    /// </summary>
+    public bool IsIntoLocked(EditedSpot? before, EditedSpot after)
+    {
+        foreach (var name in _gameSpots.Keys)
+        {
+            if (name == after.Name || !_isLocked(name) || SpotNamed(name) is not { } locked) continue;
+            if (!IsInto(after, locked)) continue;
+            if (before == null || !IsInto(before, locked)) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Whether two spots' boxes reach into each other on one level of one floor.</summary>
+    private bool IsInto(EditedSpot spot, EditedSpot other) =>
+        spot.Map == other.Map
+        && IsLevel(spot.Type, spot.Pose.Y, other)
+        && FloorCheck.IsInto(Around.FootprintOf(spot.Type).Around(spot.Pose), Around.FootprintOf(other.Type).Around(other.Pose));
+
+    /// <summary>
+    /// Whether another spot is on the level a spot of that type at that height lines up against: floor spots (and doors)
+    /// near its height for a floor spot, walls and windows for a wall spot, its own type otherwise.
+    /// </summary>
+    private static bool IsLevel(int type, double y, EditedSpot other) =>
+        SlotTypes.StandsOnFloor(type)
+            ? (SlotTypes.StandsOnFloor(other.Type) || other.Type == SlotTypes.Door) && Math.Abs(other.Pose.Y - y) < LevelBand
+            : type == SlotTypes.Wall
+                ? other.Type is SlotTypes.Wall or SlotTypes.Window && Math.Abs(other.Pose.Y - y) < WallLevelBand
+                : other.Type == type && Math.Abs(other.Pose.Y - y) < LevelBand;
 
     /// <summary>
     /// Adds a spot of the selected one's type and turn beside it: left or right as the camera looks, a tiny gap away,
@@ -257,8 +311,12 @@ public sealed class Editor
             ? Align.InFront(spot.Pose, footprint, walkGap)
             : Align.Beside(spot.Pose, footprint, Align.Way(side == BesideSide.Left ? NudgeDirection.Left : NudgeDirection.Right, cameraForwardX, cameraForwardZ)!.Value);
 
+        var room = NearestRoom(pose, spot.Map);
+
+        if (IsIntoLocked(null, new EditedSpot("", true, spot.Type, spot.Map, room, pose))) return Outcome.Unchanged(Texts.Keys.OnLocked);
+
         Mode = new ClickMode.Picking();
-        Selected = Layout.Add(spot.Type, spot.Map, NearestRoom(pose, spot.Map), pose);
+        Selected = Layout.Add(spot.Type, spot.Map, room, pose);
 
         return Outcome.Changed(Texts.Keys.AddedBeside);
     }
@@ -292,9 +350,7 @@ public sealed class Editor
 
         var pose = Align.AlignTo(spot.Pose, Around.FootprintOf(spot.Type), reference.Pose, Around.FootprintOf(reference.Type));
 
-        Layout.Put(spot with { Pose = pose });
-
-        return Outcome.Changed(Texts.Keys.Aligned);
+        return Put(spot, spot with { Pose = pose }, Texts.Keys.Aligned);
     }
 
     /// <summary>Looks over one floor (map) for problems and selects the spot of the first one.</summary>
@@ -330,19 +386,12 @@ public sealed class Editor
     public List<Block> BlocksFor(string? moving, int type, int map, double y)
     {
         var blocks = new List<Block>();
-        var isStanding = SlotTypes.StandsOnFloor(type);
 
         foreach (var other in AllSpots)
         {
             if (other.Name == moving || other.Map != map) continue;
 
-            var isLevel = isStanding
-                ? (SlotTypes.StandsOnFloor(other.Type) || other.Type == SlotTypes.Door) && Math.Abs(other.Pose.Y - y) < LevelBand
-                : type == SlotTypes.Wall
-                    ? other.Type is SlotTypes.Wall or SlotTypes.Window && Math.Abs(other.Pose.Y - y) < WallLevelBand
-                    : other.Type == type && Math.Abs(other.Pose.Y - y) < LevelBand;
-
-            if (isLevel) blocks.Add(new Block(Around.FootprintOf(other.Type).Around(other.Pose), false));
+            if (IsLevel(type, y, other)) blocks.Add(new Block(Around.FootprintOf(other.Type).Around(other.Pose), false));
         }
 
         if (type != SlotTypes.Tabletop)
@@ -359,9 +408,7 @@ public sealed class Editor
 
         var (dx, dy, dz) = Core.Nudge.Delta(direction, Step, cameraForwardX, cameraForwardZ);
 
-        Layout.Put(spot with { Pose = spot.Pose.Moved(dx, dy, dz) });
-
-        return Outcome.Changed(Texts.Keys.Moved);
+        return Put(spot, spot with { Pose = spot.Pose.Moved(dx, dy, dz) }, Texts.Keys.Moved);
     }
 
     /// <summary>Turns the selected spot by the step's angle: clockwise seen from above for a positive direction.</summary>
@@ -369,9 +416,7 @@ public sealed class Editor
     {
         if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
 
-        Layout.Put(spot with { Pose = spot.Pose.Turned(Math.Sign(direction) * Core.Nudge.Turns[Step]) });
-
-        return Outcome.Changed(Texts.Keys.Turned);
+        return Put(spot, spot with { Pose = spot.Pose.Turned(Math.Sign(direction) * Core.Nudge.Turns[Step]) }, Texts.Keys.Turned);
     }
 
     public Outcome Resize(int type)
@@ -380,9 +425,7 @@ public sealed class Editor
         if (!SlotTypes.IsSize(spot.Type) || !SlotTypes.IsSize(type)) return Outcome.Unchanged(Texts.Keys.OnlySizes);
         if (spot.Type == type) return Outcome.Unchanged(Texts.Keys.Selected);
 
-        Layout.Put(spot with { Type = type });
-
-        return Outcome.Changed(Texts.Keys.Resized);
+        return Put(spot, spot with { Type = type }, Texts.Keys.Resized);
     }
 
     /// <summary>Deletes a new spot, or puts a changed game spot back as the game has it.</summary>

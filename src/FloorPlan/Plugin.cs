@@ -20,7 +20,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.3.2";
+    private const string Version = "0.4.0";
 
     public override void Load()
     {
@@ -54,6 +54,12 @@ public sealed class Plugin : BasePlugin
         var placeFreely = Config.Bind("Keys", "PlaceFreely", Enum.Parse<KeyCode>(Hotkey.DefaultKey),
             "Hold while you click to add or move a spot, and it goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.\n" +
             "添加或移动家具槽位时按住此键再点击，家具槽位会放在点击的确切位置，不自动对齐。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上的「吸附」按钮可关闭对齐。输入文字时不响应。");
+        var allFree = Config.Bind("Unlocks", "AllFree", false,
+            "Opens every locked furniture spot in your home for free, so you can build on the extra spots without learning their Expansion talents. Turn it off again and the spots lock as before; furniture already on them stays.\n" +
+            "免费开放家中所有未解锁的家具槽位，无需学会对应的扩建天赋即可在额外的槽位上建造。再次关闭后这些槽位恢复锁定，已放在上面的家具保留。");
+        var buyInEditor = Config.Bind("Unlocks", "BuyInEditor", false,
+            "In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you, at the talent's own Planning Points cost and with the same talents needed first as on the talent screen.\n" +
+            "在家具槽位编辑器中选中未解锁的家具槽位时显示「解锁」按钮，直接为你学会对应的扩建天赋，花费与天赋界面相同的信念点，也需要先学会相同的前置天赋。");
         var log = new ModLog(Log, "floor-plan.log");
         var harmony = new Harmony(Guid);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
@@ -64,13 +70,20 @@ public sealed class Plugin : BasePlugin
 
         var live = new LiveSpots(layouts, game.PlayerSelectId, log.Write);
         var page = new WebPage(typeof(Plugin).Assembly, "FloorPlan.page.js", "window.__slfloorplan", PageCommand.Prefix + "noscript", log.Write);
-        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), log.Write);
+        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
         ClickCatcher.Apply(harmony, log.Write);
         LoadHook.Apply(harmony, log.Write);
+        UnlockPatches.Apply(harmony, log.Write);
 
         LiveSettings.Watch(enabled, session.UseEnabled);
+        LiveSettings.Watch(buyInEditor, session.UseBuying);
+        LiveSettings.Watch(allFree, isAllFree =>
+        {
+            UnlockPatches.UseAllFree(isAllFree);
+            session.LocksChanged();
+        });
         LiveSettings.Watch(
             () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value, slideLeft.Value, slideRight.Value, slideAway.Value, slideNear.Value, placeFreely.Value)),
             left, right, away, near, up, down, turnLeft, turnRight, undo, slideLeft, slideRight, slideAway, slideNear, placeFreely);

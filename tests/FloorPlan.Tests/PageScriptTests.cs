@@ -44,8 +44,13 @@ public class PageScriptTests
     public void The_panel_says_what_a_step_is_in_grid_squares_and_warns_about_red_floor()
     {
         var editor = NewEditor();
+
+        editor.ClickSpot(SmallSpot.Name);
+
         var plain = OnLayout(ViewOf(editor));
         var red = OnLayout(EditorView.Json(new EditorScreen(Homes.Student, editor, Texts.Keys.ClickToSelect, "x", false, 1, 0.5)));
+
+        plain.Click("panelButton('local|fine')");
 
         Assert.Contains("One press moves 10 cm (one grid square) or turns 15 deg.", plain.Text("panel().textContent"));
         Assert.DoesNotContain("too narrow", plain.Text("panel().textContent"));
@@ -79,6 +84,10 @@ public class PageScriptTests
     {
         var page = OnLayout(ViewOf(NewEditor()));
 
+        Assert.False(page.Is("panelButton('add|1')"));
+
+        page.Click("panelButton('local|add')");
+
         foreach (var type in SlotTypes.Placeable) Assert.True(page.Is($"panelButton('add|{type}')"), "no button for type " + type);
 
         foreach (var type in new[] { SlotTypes.Door, SlotTypes.Window, SlotTypes.Defense }) Assert.False(page.Is($"panelButton('add|{type}')"));
@@ -97,6 +106,11 @@ public class PageScriptTests
 
         var page = OnLayout(ViewOf(editor, Texts.Keys.Selected));
 
+        Assert.False(page.Is("panelButton('nudge|up')"));
+
+        page.Click("panelButton('local|fine')");
+
+        Assert.Empty(page.Sent);
         Assert.Contains("Map1_Small_1", page.Text("panel().textContent"));
         Assert.Contains("x 0.00  y 0.00  z 0.00", page.Text("panel().textContent"));
         Assert.Contains("turned 90 deg", page.Text("panel().textContent"));
@@ -115,9 +129,9 @@ public class PageScriptTests
     {
         var page = OnLayout(ViewOf(NewEditor()));
 
-        page.Click("panelButton('add|1').querySelector('.corner')");
+        page.Click("panelButton('check').querySelector('.corner')");
 
-        Assert.Equal(new PageCommand.Add(SlotTypes.Small), Assert.Single(page.Sent));
+        Assert.IsType<PageCommand.Check>(Assert.Single(page.Sent));
     }
 
     [Fact]
@@ -146,6 +160,8 @@ public class PageScriptTests
         editor.ClickSpot(WallSpot.Name);
 
         var page = OnLayout(ViewOf(editor));
+
+        page.Click("panelButton('local|fine')");
 
         Assert.True(page.Is("panelButton('nudge|left')"));
         Assert.False(page.Is("panelButton('size|1')"));
@@ -181,7 +197,7 @@ public class PageScriptTests
         page.Show(ViewOf(NewEditor()));
 
         Assert.False(page.Is("panel() === first"));
-        Assert.True(page.Is("panelButton('add|1')"));
+        Assert.True(page.Is("panelButton('check')"));
     }
 
     [Fact]

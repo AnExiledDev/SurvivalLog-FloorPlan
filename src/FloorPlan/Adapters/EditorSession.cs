@@ -37,6 +37,7 @@ internal sealed class EditorSession
     private readonly Dictionary<string, FloorLayout> _layouts;
     private readonly LiveSpots _live;
     private readonly FurnitureFixer _fixer;
+    private readonly SpotLocks _locks;
     private readonly HashSet<int> _seenViewFloors = new();
 
     private bool _isEnabled = true;
@@ -58,9 +59,11 @@ internal sealed class EditorSession
     private bool _isPreviewDirty;
     private Vector3 _lastMouse;
     private bool _wasFree;
+    private bool _isBuyingOn;
 
-    public EditorSession(GameHome game, WebPage page, PageMailbox inbox, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, Action<string> log)
+    public EditorSession(GameHome game, WebPage page, PageMailbox inbox, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, SpotLocks locks, Action<string> log)
     {
+        _locks = locks;
         _layouts = layouts;
         _live = live;
         _fixer = fixer;
@@ -80,6 +83,20 @@ internal sealed class EditorSession
     }
 
     public void UseKeys(EditorKeys keys) => _keys = keys;
+
+    /// <summary>Called on the main thread at start and after each change of the BuyInEditor setting.</summary>
+    public void UseBuying(bool isBuyingOn)
+    {
+        _isBuyingOn = isBuyingOn;
+        _isViewDirty = true;
+    }
+
+    /// <summary>Which spots are locked changed (the AllFree setting): the boxes and the panel are drawn again.</summary>
+    public void LocksChanged()
+    {
+        _areBoxesDirty = true;
+        _isViewDirty = true;
+    }
 
     /// <summary>Saves the Snap setting when the panel's Snap button is clicked; the setting then calls UseSnap.</summary>
     public Action<bool> SaveSnap { get; set; } = _ => { };
@@ -202,9 +219,22 @@ internal sealed class EditorSession
             PageCommand.Next => editor.NextProblem(),
             PageCommand.Snap => ToggleSnap(!_snap),
             PageCommand.Undo => editor.Undo(),
+            PageCommand.Buy => Buy(editor),
             PageCommand.Deselect => editor.Deselect(),
             _ => Outcome.Unchanged(_note),
         });
+    }
+
+    /// <summary>Learns the talent that opens the selected spot, then shows its box the way the game shows an open spot's.</summary>
+    private Outcome Buy(Editor editor)
+    {
+        if (!_isBuyingOn || editor.Selected is not { } name || !editor.IsGameSpot(name)) return Outcome.Unchanged(Texts.Keys.NotBuyable);
+
+        var note = _locks.Buy(name);
+
+        UnlockPatches.Refresh();
+
+        return Outcome.Unchanged(note);
     }
 
     private Outcome ToggleSnap(bool snap)
@@ -239,7 +269,7 @@ internal sealed class EditorSession
 
         var walls = new HomeWalls(spots, _log);
 
-        _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf));
+        _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf), _locks.IsLocked);
         _note = Texts.Keys.ClickToSelect;
         _areBoxesDirty = true;
         ClickCatcher.Clear();
@@ -418,7 +448,15 @@ internal sealed class EditorSession
 
         var path = _home == null ? "" : LayoutStore.ShownPath(_home);
 
-        Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap)));
+        Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap, SelectedLock())));
+    }
+
+    /// <summary>Where the selected spot stands on being unlocked, or null when nothing of the game's is selected.</summary>
+    private LockState? SelectedLock()
+    {
+        if (_editor?.Selected is not { } name || !_editor.IsGameSpot(name)) return null;
+
+        return _locks.StateOf(name, _isBuyingOn);
     }
 
     /// <summary>The view the panel on the Layout screen draws from, or null to take the panel away.</summary>
