@@ -13,7 +13,7 @@ public sealed record RowPlan(IReadOnlyList<SlotRow> Added, IReadOnlyList<SlotRow
 /// <summary>
 /// Turns the layouts of all three homes into rows of the game's MapSlot table. Every home's spots sit in that one
 /// table, so all layouts apply at once whichever home is loaded. A new spot's row id is fixed by its home and number,
-/// so it is the same every game start, well above the game's own ids (the highest is 305288).
+/// so it is the same every game start, well above the game's ids (the highest is 305288).
 /// </summary>
 public static class LiveRows
 {

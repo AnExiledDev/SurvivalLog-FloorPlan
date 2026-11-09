@@ -14,7 +14,7 @@ namespace FloorPlan.Adapters;
 /// points in the loaded map (where furniture stands and where a character stands to use it), and its marker under
 /// BuildingPos (the box the Layout screen shows and clicks). Rows go in for all three homes as soon as the table is
 /// there; points and markers only for the home that is loaded. Every apply first puts back what the game had, so a
-/// spot taken out of a layout goes back to the game's own. Everything fails soft and is reported once.
+/// spot taken out of a layout goes back to the game's. Everything fails soft and is reported once.
 /// </summary>
 internal sealed class LiveSpots
 {
@@ -389,7 +389,7 @@ internal sealed class LiveSpots
 
         if (pointer != _map)
         {
-            // A new map is the game's own, untouched.
+            // A new map is the game's, untouched.
             _originalPoints.Clear();
             _map = pointer;
 

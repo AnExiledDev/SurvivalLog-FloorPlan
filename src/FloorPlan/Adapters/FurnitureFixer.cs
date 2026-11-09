@@ -12,7 +12,7 @@ namespace FloorPlan.Adapters;
 
 /// <summary>
 /// Puts the loaded home's furniture right after its spots changed: a piece away from where its spot now is moves there
-/// with the game's own relocation (the one the Layout screen's install plan uses), and a piece that no longer fits its
+/// with the game's relocation (the one the Layout screen's install plan uses), and a piece that no longer fits its
 /// spot is sent away (see <see cref="Displacement"/>) and taken down the way the game returns furniture to a package,
 /// with its contents dropped where it stood. Only spots a layout touches are looked at, and only at home.
 /// </summary>
@@ -357,7 +357,7 @@ internal sealed class FurnitureFixer
             }
         }
 
-        /// <summary>The backpack, when it has room and carry weight left: the game's own check refuses otherwise.</summary>
+        /// <summary>The backpack, when it has room and carry weight left: the game's check refuses otherwise.</summary>
         public bool ToBackpack(int packageItemId)
         {
             try

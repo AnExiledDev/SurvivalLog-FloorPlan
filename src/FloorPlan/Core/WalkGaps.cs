@@ -52,7 +52,7 @@ public sealed record WalkBox(string Name, double Y, FloorRect Area);
 public readonly record struct NarrowGap(FloorRect Area, double Y);
 
 /// <summary>
-/// Where spots stand too close for a character to walk between them, the game's own spots included, since any of them
+/// Where spots stand too close for a character to walk between them, the game's spots included, since any of them
 /// can be moved. Walls are not known here, so a spot close to a wall is not caught.
 /// </summary>
 public static class WalkGaps

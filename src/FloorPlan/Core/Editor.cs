@@ -41,7 +41,7 @@ public readonly record struct Outcome(bool IsChanged, string Note)
 }
 
 /// <summary>
-/// The Floor Plan editor for one home: the layout being built, the game's own spots it starts from, what is selected,
+/// The Floor Plan editor for one home: the layout being built, the game's spots it starts from, what is selected,
 /// and what a click does. The notes it returns are keys into <see cref="Texts"/>.
 /// </summary>
 public sealed class Editor
@@ -96,10 +96,10 @@ public sealed class Editor
 
     public bool IsGameSpot(string name) => _gameSpots.ContainsKey(name);
 
-    /// <summary>Whether the spot is one of the game's own that is still locked.</summary>
+    /// <summary>Whether the spot is one of the game's that is still locked.</summary>
     public bool IsLocked(string name) => _gameSpots.ContainsKey(name) && _isLocked(name);
 
-    /// <summary>Every spot of the home as it is now: the game's own, as edited where they were changed, and the new ones.</summary>
+    /// <summary>Every spot of the home as it is now: the game's, as edited where they were changed, and the new ones.</summary>
     public IEnumerable<EditedSpot> AllSpots
     {
         get
@@ -116,7 +116,7 @@ public sealed class Editor
     /// <summary>The selected spot as it is now: as edited, or as the game has it while it is unchanged.</summary>
     public EditedSpot? Current => Selected == null ? null : SpotNamed(Selected);
 
-    /// <summary>Whether the selected spot is one of the game's own (a changed one included), not a new one.</summary>
+    /// <summary>Whether the selected spot is one of the game's (a changed one included), not a new one.</summary>
     public bool IsSelectedChanged => Selected != null && Layout.Find(Selected) is { IsNew: false };
 
     public Outcome Add(int type)

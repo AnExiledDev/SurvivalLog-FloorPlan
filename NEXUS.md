@@ -1,13 +1,13 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, and move or resize the game's own spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work in the game at once, and furniture moves with its spot.
+Summary: Add new furniture spots to your home, and move or resize the game's spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work in the game at once, and furniture moves with its spot.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/3-remove-with-care.png[/img]
 [img]https://sldb.core-directive.com/media/notice/beta.png[/img][/center]
 
-Every home in Survival Log comes with a fixed set of furniture spots. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's own spots by the centimeter.
+Every home in Survival Log comes with a fixed set of furniture spots. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's spots by the centimeter.
 
-Changes work in the game at once: build on a new spot like any of the game's own, and furniture on a spot you move moves with it.
+Changes work in the game at once: build on a new spot like any of the game's, and furniture on a spot you move moves with it.
 
 [size=5]Main features[/size]
 [list]
@@ -43,7 +43,7 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 
 [size=5]Known issues[/size]
 [list]
-[*]While you edit one of the game's own spots, its original box stays where the game has it. The editor's box shows the new place.[/*]
+[*]While you edit one of the game's spots, its original box stays where the game has it. The editor's box shows the new place.[/*]
 [/list]
 
 [center][img]https://sldb.core-directive.com/img/mods-banner.jpg[/img]

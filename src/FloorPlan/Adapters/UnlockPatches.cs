@@ -126,7 +126,7 @@ internal static class UnlockPatches
 
         if (!isChanged) return;
 
-        // The game's own filters decide which of the shown boxes the floor in view and a waiting package keep.
+        // The game's filters decide which of the shown boxes the floor in view and a waiting package keep.
         if (search._pendingFilterSlotType > 0) search.FilterBuildingPosSlots(search._pendingFilterSlotType);
         else if (search._pendingFilterFloorId > 0) search.OnSwitchFloor(search._pendingFilterFloorId);
     }

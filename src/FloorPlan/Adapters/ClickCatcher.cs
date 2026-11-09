@@ -13,7 +13,7 @@ namespace FloorPlan.Adapters;
 internal sealed record WorldClick(string? Spot, int Floor, Vector3 FloorPoint);
 
 /// <summary>
-/// While the editor is open, a click on the world belongs to it: the game's own click (CameraManager.OnSelectModel, which
+/// While the editor is open, a click on the world belongs to it: the game's click (CameraManager.OnSelectModel, which
 /// opens a spot's furniture list or picks up a piece) is skipped, and what the click landed on is queued for the next
 /// frame. Static because a Harmony prefix has nowhere else to look.
 /// </summary>

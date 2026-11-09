@@ -4,7 +4,7 @@ using ExiledToolkit.Kit;
 
 namespace FloorPlan.Core;
 
-/// <summary>The words the editor bar shows. Slot type names are the game's own (Config_SlotType).</summary>
+/// <summary>The words the editor bar shows. Slot type names are the game's (Config_SlotType).</summary>
 public static class Texts
 {
     /// <summary>The notes an editor action leaves on the bar, by key.</summary>

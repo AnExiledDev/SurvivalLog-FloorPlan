@@ -17,7 +17,7 @@ public readonly record struct AxisWay(int Axis, int Sign);
 
 /// <summary>
 /// The editor's lining-up tools, on spot boxes and walls as flat rectangles on the floor. A spot's back is its own +z
-/// side: the game's own spots stand with that side against a wall and are used from the other side. Next to a wall a
+/// side: the game's spots stand with that side against a wall and are used from the other side. Next to a wall a
 /// spot goes flush; next to another spot it keeps a tiny gap, so two boxes never share an edge.
 /// </summary>
 public static class Align

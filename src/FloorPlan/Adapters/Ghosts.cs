@@ -11,7 +11,7 @@ namespace FloorPlan.Adapters;
 /// <summary>
 /// The editor's own spot boxes on the Layout screen: one for every new or changed spot, one for each game spot still
 /// locked (the game hides its box), and one for the selected spot,
-/// each a copy of a game spot's box of the same type, so it looks like the game's own. The selected one shows in the
+/// each a copy of a game spot's box of the same type, so it looks like the game's. The selected one shows in the
 /// game's hover look. They sit under one holder outside BuildingPos, so the game never counts them, and go away when
 /// the editor closes.
 /// </summary>
@@ -113,7 +113,7 @@ internal sealed class Ghosts
         _holder = null;
     }
 
-    /// <summary>The box a spot of that type covers: as measured from the game's own box, else as Floor Plan knows it.</summary>
+    /// <summary>The box a spot of that type covers: as measured from the game's box, else as Floor Plan knows it.</summary>
     public Footprint FootprintOf(int type) => _footprints.TryGetValue(type, out var measured) && measured is { } box ? box : FloorDump.FootprintOf(type);
 
     /// <summary>

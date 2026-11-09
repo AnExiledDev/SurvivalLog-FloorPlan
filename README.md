@@ -2,9 +2,9 @@
 
 Add furniture spots to your home, and move or resize the ones the game gives you.
 
-Every home in Survival Log comes with a fixed set of furniture spots: a few small, medium and large ones, wall spots, tabletop spots and a bed. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's own spots by the centimeter.
+Every home in Survival Log comes with a fixed set of furniture spots: a few small, medium and large ones, wall spots, tabletop spots and a bed. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's spots by the centimeter.
 
-Changes work in the game at once: build on a new spot like any of the game's own, and furniture on a spot you move moves with it.
+Changes work in the game at once: build on a new spot like any of the game's, and furniture on a spot you move moves with it.
 
 ## Features
 
@@ -27,7 +27,7 @@ Changes work in the game at once: build on a new spot like any of the game's own
 - **Step**: three step sizes: 1 cm and 1 degree, 10 cm and 15 degrees, or 1 m and 90 degrees.
 - **Grid, walk gaps and facing arrow**: around the selected spot the floor shows a grid of 10 cm squares, one square per normal step. Floor between two spots shows red when it is too narrow for your character to walk through (`MinWalkGap`), and an arrow shows which way the selected spot faces.
 - **Size**: a small, medium or large spot can be changed to either of the other two sizes.
-- **Delete and Reset**: **Delete** removes a spot you added. On one of the game's own spots the same button is **Reset**, which puts it back where the game has it.
+- **Delete and Reset**: **Delete** removes a spot you added. On one of the game's spots the same button is **Reset**, which puts it back where the game has it.
 - **Undo**: takes back the last change, up to 200 changes.
 - **Saved as you go**: every change is saved at once to `BepInEx\config\FloorPlan\<home>.json`, and the panel shows how many spots are new and how many are changed.
 - **Live in the game**: a new spot is a real spot you can build on, and a moved or resized spot works where and as you put it, including where your character stands to use the furniture.
@@ -57,7 +57,7 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 
 ## Known issues and limits
 
-- While you edit one of the game's own spots, its original box stays where the game has it. The editor's box shows the new place.
+- While you edit one of the game's spots, its original box stays where the game has it. The editor's box shows the new place.
 - The editor works only on the Layout screen at home.
 - Snap, Slide and Check floor know the home's straight walls, read from the game when the editor opens a floor. A wall that is curved or not square to the house is not lined up with.
 - Check floor's walk test is a quick one on 10 cm squares. It looks at a spot from its front only, so a central spot reachable only from a side can be named when it is fine.
