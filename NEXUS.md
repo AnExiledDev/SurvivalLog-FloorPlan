@@ -2,7 +2,8 @@ Name: Floor Plan
 Summary: Add new furniture spots to your home, and move or resize the game's own spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work in the game at once, and furniture moves with its spot.
 
 Description (BBCode):
-[center][img]https://sldb.core-directive.com/media/notice/beta.png[/img][/center]
+[center][img]https://sldb.core-directive.com/media/save/3-remove-with-care.png[/img]
+[img]https://sldb.core-directive.com/media/notice/beta.png[/img][/center]
 
 Every home in Survival Log comes with a fixed set of furniture spots. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's own spots by the centimeter.
 
