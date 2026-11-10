@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Uses Exiled's Toolkit to hook the game. Nothing changes in play.
+
 ## 0.4.0
 
 - **A tidier panel**: with nothing selected it shows Add a spot, Check floor and Undo. Select a spot and you get its card: Move to, its sizes, and Delete or Reset. The nudge, turn, step, slide, add beside and line up buttons are under **Fine tune**, closed until you open it. Add a spot opens its list of types the same way.

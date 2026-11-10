@@ -1,8 +1,6 @@
-using System;
 using ExiledToolkit.Game;
 using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Logic;
-using HarmonyLib;
 
 namespace FloorPlan.Adapters;
 
@@ -15,18 +13,10 @@ internal static class LoadHook
 {
     private static bool _isLoaded;
 
-    public static void Apply(Harmony harmony, Action<string> log)
-    {
-        try
-        {
-            harmony.Patch(AccessTools.Method(typeof(SubSlotManager), nameof(SubSlotManager.ResolveOrphansOnLoad)), postfix: new HarmonyMethod(typeof(LoadHook), nameof(Loaded)));
-            log("listening for games being loaded");
-        }
-        catch (Exception ex)
-        {
-            log(HookFailure.Prefix + " SubSlotManager.ResolveOrphansOnLoad, furniture on changed spots is put right only after the next change: " + ex.Message);
-        }
-    }
+    public static void Apply(PatchKit hooks) =>
+        hooks.Patch(typeof(LoadHook), typeof(SubSlotManager), nameof(SubSlotManager.ResolveOrphansOnLoad), postfix: nameof(Loaded),
+            done: "listening for games being loaded",
+            consequence: "furniture on changed spots is put right only after the next change");
 
     /// <summary>True once after each load.</summary>
     public static bool TryTake()

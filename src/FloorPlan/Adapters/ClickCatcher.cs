@@ -4,7 +4,6 @@ using ExiledToolkit.Game;
 using FloorPlan.Core;
 using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Show;
-using HarmonyLib;
 using UnityEngine;
 
 namespace FloorPlan.Adapters;
@@ -23,8 +22,7 @@ internal static class ClickCatcher
     private const float Reach = 150f;
 
     private static readonly Queue<WorldClick> Clicks = new();
-    private static Action<string> _log = _ => { };
-    private static bool _hasReportedFailure;
+    private static PatchKit? _hooks;
 
     /// <summary>Set by the session while the editor is open on the Layout screen.</summary>
     public static bool IsCatching { get; set; }
@@ -32,19 +30,12 @@ internal static class ClickCatcher
     /// <summary>The floor the Layout screen shows, for a floor click whose collider is not named after one.</summary>
     public static int ViewFloor { get; set; }
 
-    public static void Apply(Harmony harmony, Action<string> log)
+    public static void Apply(PatchKit hooks)
     {
-        _log = log;
-
-        try
-        {
-            harmony.Patch(AccessTools.Method(typeof(CameraManager), "OnSelectModel", new[] { typeof(Vector2) }), prefix: new HarmonyMethod(typeof(ClickCatcher), nameof(Catch)));
-            log("listening for clicks on the world");
-        }
-        catch (Exception ex)
-        {
-            log(HookFailure.Prefix + " CameraManager.OnSelectModel, clicks on spots and floors will not reach the editor: " + ex.Message);
-        }
+        _hooks = hooks;
+        hooks.Patch(typeof(ClickCatcher), typeof(CameraManager), "OnSelectModel", new[] { typeof(Vector2) }, prefix: nameof(Catch),
+            done: "listening for clicks on the world",
+            consequence: "clicks on spots and floors will not reach the editor");
     }
 
     public static bool TryTake(out WorldClick click) => Clicks.TryDequeue(out click!);
@@ -79,9 +70,7 @@ internal static class ClickCatcher
         }
         catch (Exception ex)
         {
-            if (!_hasReportedFailure) _log("reading a click failed, it was passed on to the game (reported once): " + ex);
-
-            _hasReportedFailure = true;
+            _hooks?.Fail("reading a click, it was passed on to the game", ex);
 
             return true;
         }

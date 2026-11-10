@@ -7,7 +7,6 @@ using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Logic;
 using GameCore.HotUpdate.Battle.Show;
 using GameCore.Scripts;
-using HarmonyLib;
 using UnityEngine;
 
 namespace FloorPlan.Adapters;
@@ -26,17 +25,18 @@ internal static class UnlockPatches
     private const string BaseState = "State01";
 
     private static readonly HashSet<string> Revealed = new();
-    private static readonly HashSet<string> Reported = new();
-    private static Action<string> _log = _ => { };
+    private static PatchKit? _hooks;
     private static MapNodeSearch? _search;
 
     public static bool IsAllFree { get; private set; }
 
-    public static void Apply(Harmony harmony, Action<string> log)
+    public static void Apply(PatchKit hooks)
     {
-        _log = log;
-        Patch(harmony, AccessTools.Method(typeof(AreaUnlockConstants), nameof(AreaUnlockConstants.IsSlotUnlocked)), nameof(AfterIsSlotUnlocked), "AreaUnlockConstants.IsSlotUnlocked, AllFree will not open locked spots");
-        Patch(harmony, AccessTools.Method(typeof(MapNodeSearch), nameof(MapNodeSearch.ShowBuildingPos)), nameof(AfterShowBuildingPos), "MapNodeSearch.ShowBuildingPos, opened spots will show only after the game is loaded again");
+        _hooks = hooks;
+        hooks.Patch(typeof(UnlockPatches), typeof(AreaUnlockConstants), nameof(AreaUnlockConstants.IsSlotUnlocked), postfix: nameof(AfterIsSlotUnlocked),
+            consequence: "AllFree will not open locked spots");
+        hooks.Patch(typeof(UnlockPatches), typeof(MapNodeSearch), nameof(MapNodeSearch.ShowBuildingPos), postfix: nameof(AfterShowBuildingPos),
+            consequence: "opened spots will show only after the game is loaded again");
     }
 
     /// <summary>Called on the main thread at start and after each change of the AllFree setting.</summary>
@@ -55,21 +55,7 @@ internal static class UnlockPatches
         }
         catch (Exception ex)
         {
-            ReportOnce("showing opened spots", ex);
-        }
-    }
-
-    private static void Patch(Harmony harmony, System.Reflection.MethodBase? target, string postfix, string failure)
-    {
-        try
-        {
-            if (target == null) throw new MissingMethodException(failure);
-
-            harmony.Patch(target, postfix: new HarmonyMethod(typeof(UnlockPatches), postfix));
-        }
-        catch (Exception ex)
-        {
-            _log(HookFailure.Prefix + " " + failure + ": " + ex.Message);
+            _hooks?.Fail("showing opened spots", ex);
         }
     }
 
@@ -83,7 +69,7 @@ internal static class UnlockPatches
         }
         catch (Exception ex)
         {
-            ReportOnce("opening a spot for AllFree", ex);
+            _hooks?.Fail("opening a spot for AllFree", ex);
         }
     }
 
@@ -98,7 +84,7 @@ internal static class UnlockPatches
         }
         catch (Exception ex)
         {
-            ReportOnce("showing opened spots", ex);
+            _hooks?.Fail("showing opened spots", ex);
         }
     }
 
@@ -169,10 +155,5 @@ internal static class UnlockPatches
         var tag = config.Get_Config_MapPoint(slot.MapID)?._UnlockTag_k__BackingField;
 
         return string.IsNullOrEmpty(tag) || GameSingleton.Existing<BattleLogicWorld>()?._TagManager?.HasTag(tag) == true;
-    }
-
-    private static void ReportOnce(string what, Exception ex)
-    {
-        if (Reported.Add(what)) _log($"{what} failed (reported once): {ex}");
     }
 }

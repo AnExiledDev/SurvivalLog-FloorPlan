@@ -5,6 +5,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using ExiledToolkit;
+using ExiledToolkit.Game;
 using ExiledToolkit.Kit;
 using ExiledToolkit.Web;
 using FloorPlan.Adapters;
@@ -20,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.4.0";
+    private const string Version = "0.4.1";
 
     public override void Load()
     {
@@ -61,7 +62,7 @@ public sealed class Plugin : BasePlugin
             "In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you, at the talent's own Planning Points cost and with the same talents needed first as on the talent screen.\n" +
             "在家具槽位编辑器中选中未解锁的家具槽位时显示「解锁」按钮，直接为你学会对应的扩建天赋，花费与天赋界面相同的信念点，也需要先学会相同的前置天赋。");
         var log = new ModLog(Log, "floor-plan.log");
-        var harmony = new Harmony(Guid);
+        var hooks = new PatchKit(new Harmony(Guid), log.Write);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
         var game = new GameHome(log.Write);
         var layouts = new Dictionary<string, FloorLayout>();
@@ -73,9 +74,9 @@ public sealed class Plugin : BasePlugin
         var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
-        ClickCatcher.Apply(harmony, log.Write);
-        LoadHook.Apply(harmony, log.Write);
-        UnlockPatches.Apply(harmony, log.Write);
+        ClickCatcher.Apply(hooks);
+        LoadHook.Apply(hooks);
+        UnlockPatches.Apply(hooks);
 
         LiveSettings.Watch(enabled, session.UseEnabled);
         LiveSettings.Watch(buyInEditor, session.UseBuying);
