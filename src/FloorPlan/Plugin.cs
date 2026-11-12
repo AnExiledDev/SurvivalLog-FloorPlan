@@ -21,15 +21,15 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.4.1";
+    private const string Version = "0.4.2";
 
     public override void Load()
     {
         var enabled = Config.Bind("Editor", "Enabled", true,
             "Show the Floor Plan panel on the right of the game's Layout screen. Its Edit spots button opens the spot editor. Set to false to hide the panel.\n" +
             "在游戏「布局」界面右侧显示户型规划面板，点「编辑家具槽位」打开家具槽位编辑器。设为 false 则隐藏面板。");
-        var left = Key("NudgeLeft", "Moves the selected spot left, as the camera looks.", "将选中的家具槽位向左移动（以镜头方向为准）。");
-        var right = Key("NudgeRight", "Moves the selected spot right, as the camera looks.", "将选中的家具槽位向右移动（以镜头方向为准）。");
+        var left = Key("NudgeLeft", "Moves the selected spot left, as seen from the camera.", "将选中的家具槽位向左移动（以镜头方向为准）。");
+        var right = Key("NudgeRight", "Moves the selected spot right, as seen from the camera.", "将选中的家具槽位向右移动（以镜头方向为准）。");
         var away = Key("NudgeAway", "Moves the selected spot away from the camera.", "将选中的家具槽位向远离镜头的方向移动。");
         var near = Key("NudgeNear", "Moves the selected spot toward the camera.", "将选中的家具槽位向靠近镜头的方向移动。");
         var up = Key("NudgeUp", "Moves the selected spot up.", "将选中的家具槽位向上移动。");
@@ -37,8 +37,8 @@ public sealed class Plugin : BasePlugin
         var turnLeft = Key("TurnLeft", "Turns the selected spot to the left.", "将选中的家具槽位向左旋转。");
         var turnRight = Key("TurnRight", "Turns the selected spot to the right.", "将选中的家具槽位向右旋转。");
         var showGrid = Config.Bind("Editor", "ShowGrid", true,
-            "While a spot is selected in the spot editor, draw a grid on the floor around it. One square is one 10 cm step; every fifth line is stronger.\n" +
-            "在家具槽位编辑器中选中家具槽位时，在其周围的地面上显示网格。每格为一步 10 厘米，每五条线加粗一条。");
+            "While a spot is selected in the spot editor, draw a grid on the floor around it. Each square is one 10 cm step, and every fifth line is thicker.\n" +
+            "在家具槽位编辑器中选中家具槽位时，在其周围的地面上显示网格。每格为一步，即 10 厘米，每隔五条线有一条加粗。");
         var minGap = Config.Bind("Editor", "MinWalkGap", WalkGaps.DefaultMinGap,
             new ConfigDescription(
                 "In the spot editor, floor between two spots shows red when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. Set to 0 to turn the red off.\n" +
@@ -46,20 +46,20 @@ public sealed class Plugin : BasePlugin
                 new AcceptableValueRange<double>(0.0, 3.0)));
         var undo = Key("Undo", "Undoes the last change in the spot editor.", "撤销家具槽位编辑器中的上一步更改。");
         var snap = Config.Bind("Editor", "Snap", true,
-            "In the spot editor, a spot you add or move with a click lines up as it goes down: near a wall it turns its back to the wall and goes flush, and it lines up with the edges of walls and spots near it. A box shows where it will go. The panel's Snap button changes this too. Set to false to put spots exactly where you click.\n" +
+            "In the spot editor, a spot you add or move with a click lines up as it goes down: near a wall it turns its back to the wall and goes flush, and it lines up with the edges of walls and spots near it. A box on the floor shows where it will land. The panel's Snap button changes this too. Set to false to put spots exactly where you click.\n" +
             "在家具槽位编辑器中，点击添加或移动的家具槽位放下时会自动对齐：靠近墙壁时背靠墙壁并贴紧，并与附近墙壁和家具槽位的边缘对齐。会显示一个方框标出放置位置。面板上的「吸附」按钮也可切换此项。设为 false 则放在点击的确切位置。");
-        var slideLeft = Key("SlideLeft", "Slides the selected spot left, as the camera looks, until it touches a wall or another spot.", "将选中的家具槽位向左滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。");
-        var slideRight = Key("SlideRight", "Slides the selected spot right, as the camera looks, until it touches a wall or another spot.", "将选中的家具槽位向右滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。");
+        var slideLeft = Key("SlideLeft", "Slides the selected spot left, as seen from the camera, until it touches a wall or another spot.", "将选中的家具槽位向左滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。");
+        var slideRight = Key("SlideRight", "Slides the selected spot right, as seen from the camera, until it touches a wall or another spot.", "将选中的家具槽位向右滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。");
         var slideAway = Key("SlideAway", "Slides the selected spot away from the camera until it touches a wall or another spot.", "将选中的家具槽位向远离镜头的方向滑动，直到贴紧墙壁或其他家具槽位。");
         var slideNear = Key("SlideNear", "Slides the selected spot toward the camera until it touches a wall or another spot.", "将选中的家具槽位向靠近镜头的方向滑动，直到贴紧墙壁或其他家具槽位。");
         var placeFreely = Config.Bind("Keys", "PlaceFreely", Enum.Parse<KeyCode>(Hotkey.DefaultKey),
-            "Hold while you click to add or move a spot, and it goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.\n" +
+            "Hold this key while you click to add or move a spot, and the spot goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.\n" +
             "添加或移动家具槽位时按住此键再点击，家具槽位会放在点击的确切位置，不自动对齐。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上的「吸附」按钮可关闭对齐。输入文字时不响应。");
         var allFree = Config.Bind("Unlocks", "AllFree", false,
-            "Opens every locked furniture spot in your home for free, so you can build on the extra spots without learning their Expansion talents. Turn it off again and the spots lock as before; furniture already on them stays.\n" +
+            "Opens every locked furniture spot in your home for free, so you can build on the extra spots without learning their Expansion talents. Turn it off again and the spots lock again. Furniture already on them stays.\n" +
             "免费开放家中所有未解锁的家具槽位，无需学会对应的扩建天赋即可在额外的槽位上建造。再次关闭后这些槽位恢复锁定，已放在上面的家具保留。");
         var buyInEditor = Config.Bind("Unlocks", "BuyInEditor", false,
-            "In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you, at the talent's own Planning Points cost and with the same talents needed first as on the talent screen.\n" +
+            "In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first.\n" +
             "在家具槽位编辑器中选中未解锁的家具槽位时显示「解锁」按钮，直接为你学会对应的扩建天赋，花费与天赋界面相同的信念点，也需要先学会相同的前置天赋。");
         var log = new ModLog(Log, "floor-plan.log");
         var hooks = new PatchKit(new Harmony(Guid), log.Write);

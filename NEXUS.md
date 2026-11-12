@@ -1,5 +1,5 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, and move or resize the game's spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work in the game at once, and furniture moves with its spot.
+Summary: Add new furniture spots to your home, and move or resize the game's spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work in the game right away, and furniture moves with its spot.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/3-remove-with-care.png[/img]
@@ -7,33 +7,33 @@ Description (BBCode):
 
 Every home in Survival Log comes with a fixed set of furniture spots. Floor Plan adds a spot editor to the game's Layout screen, so you can place new spots exactly where you want them and move the game's spots by the centimeter.
 
-Changes work in the game at once: build on a new spot like any of the game's, and furniture on a spot you move moves with it.
+Changes work in the game right away. You build on a new spot like any other, and when you move a spot, the furniture on it moves too.
 
 [size=5]Main features[/size]
 [list]
-[*][b]Floor Plan panel[/b]: on the right of the Layout screen, styled like Layout's own buttons. [b]Edit spots[/b] opens the editor, [b]Done[/b] closes it.[/*]
+[*][b]Floor Plan panel[/b]: on the right of the Layout screen, styled like the Layout screen's buttons. [b]Edit spots[/b] opens the editor, [b]Done[/b] closes it.[/*]
 [*][b]Three homes, three layouts[/b]: Wage Slave's, Student's and Warehouse Manager's homes each have their own layout file.[/*]
 [*][b]Add a spot[/b]: pick Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed, then click the floor where it goes. It faces the same way as the nearest spot of its type.[/*]
-[*][b]Every spot shows[/b]: while the editor is open, every furniture spot has a box, including the ones not unlocked yet, so you can move and resize them too.[/*]
-[*][b]A tidy panel[/b]: only what applies shows. Select a spot for Move to, its sizes and Delete or Reset; the finer tools wait under Fine tune.[/*]
-[*][b]Locked spots[/b]: the panel names the Expansion talent that opens a locked spot and its cost, and no spot can be put on top of one.[/*]
-[*][b]Unlock from the editor[/b] (optional, off by default): an Unlock button learns that talent for its own Planning Points cost, with the same talents needed first as on the talent screen.[/*]
+[*][b]Every spot is shown[/b]: while the editor is open, every furniture spot has a box, including the ones you haven't unlocked yet, so you can move and resize those too.[/*]
+[*][b]A simple panel[/b]: it only shows the buttons you can use right now. Select a spot to get Move to, its sizes and Delete or Reset. The finer tools are under Fine tune.[/*]
+[*][b]Locked spots[/b]: the panel names the Expansion talent that unlocks a locked spot and what it costs. You can't put another spot on top of a locked one.[/*]
+[*][b]Unlock from the editor[/b] (optional, off by default): a locked spot gets an Unlock button that learns its talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first.[/*]
 [*][b]Every spot open for free[/b] (optional, off by default): one setting opens every locked furniture spot without its talent.[/*]
-[*][b]Select a spot[/b]: click its box in the world to see its type, floor, room, position to the centimeter and turn.[/*]
+[*][b]Select a spot[/b]: click its box in the world to see its type, floor and room, its exact position and which way it is turned.[/*]
 [*][b]Move to[/b]: click it, then click the floor where the selected spot should go.[/*]
-[*][b]Nudge and turn[/b]: arrow buttons move the selected spot left, right, away, near, up or down, as the camera looks. Steps of 1 cm and 1 degree, 10 cm and 15 degrees, or 1 m and 90 degrees.[/*]
+[*][b]Nudge and turn[/b]: arrow buttons move the selected spot left, right, away, near, up or down, as seen from the camera. You pick how far one press goes: 1 cm or 1 degree, 10 cm or 15 degrees, or 1 m or 90 degrees.[/*]
 [*][b]Grid, walk gaps and facing arrow[/b]: a grid of 10 cm squares (one square per normal step) around the selected spot, red floor where two spots are too close to walk between, and an arrow showing which way the selected spot faces.[/*]
-[*][b]Slide until it touches[/b]: slide the selected spot until it meets a wall, flush, or another spot, 2 cm short.[/*]
+[*][b]Slide until it touches[/b]: slide the selected spot until it goes flush against a wall, or stops 2 cm short of another spot.[/*]
 [*][b]Add beside[/b]: add a copy of the selected spot right next to it or in front of it, turned the same way. Press again to add the next one along.[/*]
-[*][b]Snap[/b]: a spot you click into place turns its back to a wall nearby and goes flush, and lines up with the spots near it. A box shows where it will land. Turn it off with the Snap button, or hold a key to place one freely.[/*]
-[*][b]Line up with[/b]: the selected spot takes another spot's turn and lines up with it.[/*]
+[*][b]Snap[/b]: a spot you click into place turns its back to a nearby wall and goes flush against it, and lines up with the spots near it. A box on the floor shows where it will land. Turn it off with the Snap button, or hold a key to place one freely.[/*]
+[*][b]Line up with[/b]: the selected spot turns to face the same way as another spot and lines up with it.[/*]
 [*][b]Check floor[/b]: finds spots that overlap, reach into a wall, block a doorway, can't be walked up to, or leave a gap too narrow to walk through, and shows them one by one.[/*]
 [*][b]Size[/b]: change a small, medium or large spot to either of the other two sizes.[/*]
-[*][b]Delete, Reset and Undo[/b]: delete a spot you added, put one of the game's spots back where the game has it, or undo the last change.[/*]
-[*][b]Saved as you go[/b]: every change is saved at once to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
-[*][b]Live in the game[/b]: a new spot is a real spot you can build on, and a moved or resized spot works where and as you put it.[/*]
-[*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is put right when you load a game.[/*]
-[*][b]Furniture that no longer fits is taken out on Done[/b]: into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] when it is installed, else to the yard; with the yard full, into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
+[*][b]Delete, Reset and Undo[/b]: delete a spot you added, reset one of the game's spots to its default place and size, or undo the last change.[/*]
+[*][b]Saved as you go[/b]: every change is saved right away to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
+[*][b]Works in the game[/b]: a new spot is a real spot you can build on, and a moved or resized spot works at its new place and size.[/*]
+[*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is moved to the right place when you load a game.[/*]
+[*][b]Furniture that no longer fits is taken out when you click Done[/b]: it goes into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] if you have it, otherwise into the yard. If the yard is full, it goes into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
 [/list]
 
 Doors, windows and tower defense spots cannot be changed.
@@ -53,7 +53,7 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 [list]
 [*]Survival Log 1.1.20719. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
-[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Floor Plan does not load without it. It keeps the editor keys quiet while you type, applies settings changed on the Mod Manager's Mods screen without a restart, and carries the parts Floor Plan shares with other mods.[/*]
+[*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Floor Plan does not load without it. It keeps the editor keys quiet while you type, applies settings changed on the Mod Manager's Mods screen without a restart, and holds code Floor Plan shares with other mods.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.[/*]
 [/list]
 
@@ -69,16 +69,16 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 [size=5]Uninstall[/size]
 [list=1]
 [*]In each home you changed, open the Layout screen, click [b]Edit spots[/b], delete every spot you added and [b]Reset[/b] every game spot you changed.[/*]
-[*]Click [b]Done[/b]. Furniture on deleted spots is taken out as above.[/*]
+[*]Click [b]Done[/b]. The furniture on the deleted spots is packed up and taken out.[/*]
 [*]Save, quit, and delete [font=Courier New]FloorPlan.dll[/font] from [font=Courier New]BepInEx\plugins[/font].[/*]
 [/list]
 
 [size=5]Configuration[/size]
-Edit [font=Courier New]BepInEx\config\com.dev.survivallog.floorplan.cfg[/font] while the game is closed, or change it in game on the Mod Manager's Mods screen, where changes take effect at once (see [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan/blob/main/CONFIG.md]CONFIG.md[/url]; the cfg file explains each setting in English and Chinese).
+Edit [font=Courier New]BepInEx\config\com.dev.survivallog.floorplan.cfg[/font] while the game is closed, or change it in game on the Mod Manager's Mods screen, where changes take effect right away. Every setting is explained in [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan/blob/main/CONFIG.md]CONFIG.md[/url], and the cfg file explains each one in English and Chinese.
 
 [size=5]Feedback[/size]
 Found a bug or have an idea? Come say hi on the [url=https://discord.gg/trTsyxUFqg]Core Directive Discord[/url], or post in this page's Posts tab. For bugs, please include [font=Courier New]BepInEx\LogOutput.log[/font] and [font=Courier New]BepInEx\floor-plan.log[/font].
-To reach me directly, message [b]exiled.dev[/b] on Discord; you can find me in the [url=https://discord.gg/MZGg4gQAUe]official Survival Log Discord[/url]. I'm also on X as [url=https://x.com/AnExiledDev]@AnExiledDev[/url].
+To reach me directly, message [b]exiled.dev[/b] on Discord. You can find me in the [url=https://discord.gg/MZGg4gQAUe]official Survival Log Discord[/url]. I'm also on X as [url=https://x.com/AnExiledDev]@AnExiledDev[/url].
 
 [size=5]Source and license[/size]
 Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan]github.com/AnExiledDev/SurvivalLog-FloorPlan[/url]
@@ -88,21 +88,21 @@ Open source under MIT: [url=https://github.com/AnExiledDev/SurvivalLog-FloorPlan
 
 Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏的「布局」界面中加入家具槽位编辑器，可以把新的家具槽位放在你想要的位置，也可以按厘米精确移动游戏原有的家具槽位。
 
-更改会立即在游戏中生效：新增的槽位可以像游戏原有的槽位一样摆放家具，移动槽位时上面的家具也会跟着移动。
+更改会立即在游戏中生效。新增的槽位可以像其他槽位一样摆放家具，移动槽位时上面的家具也会跟着移动。
 
 [size=5]主要功能[/size]
 [list]
-[*][b]户型规划面板[/b]：位于「布局」界面右侧，样式与「布局」自带的按钮一致。点「编辑家具槽位」打开编辑器，点「完成」关闭。[/*]
+[*][b]户型规划面板[/b]：位于「布局」界面右侧，样式与「布局」界面的按钮一致。点「编辑家具槽位」打开编辑器，点「完成」关闭。[/*]
 [*][b]三个家，三份布局[/b]：打工仔、大学生和仓库管理员的家各有自己的布局文件。[/*]
 [*][b]添加家具槽位[/b]：选择小、中、大、挂壁、中央、桌上或床，再点击地面放置。新槽位的朝向与最近的同类槽位一致。[/*]
 [*][b]显示全部槽位[/b]：编辑器打开时，每个家具槽位都有方框，包括尚未解锁的槽位，它们同样可以移动和调整大小。[/*]
-[*][b]简洁的面板[/b]：只显示用得上的按钮。选中槽位后可用「移到」、尺寸和「删除」或「恢复」，更细的工具收在「微调」里。[/*]
-[*][b]未解锁的槽位[/b]：面板会写出解锁该槽位的扩建天赋及其花费，任何槽位都不能放在它上面。[/*]
-[*][b]在编辑器中解锁[/b]（可选，默认关闭）：「解锁」按钮按天赋本身的信念点花费为你学会该天赋，前置天赋要求与天赋界面相同。[/*]
+[*][b]简洁的面板[/b]：只显示当前用得上的按钮。选中槽位后可用「移到」、尺寸和「删除」或「恢复」，更细的工具在「微调」里。[/*]
+[*][b]未解锁的槽位[/b]：面板会写出解锁该槽位的扩建天赋及其花费。其他槽位不能放在未解锁的槽位上。[/*]
+[*][b]在编辑器中解锁[/b]（可选，默认关闭）：未解锁的槽位会显示「解锁」按钮，直接为你学会对应的天赋。花费的信念点和需要先学会的天赋都与天赋界面相同。[/*]
 [*][b]免费开放全部槽位[/b]（可选，默认关闭）：一项设置即可免费开放所有未解锁的家具槽位。[/*]
-[*][b]选中家具槽位[/b]：在场景中点击它的方框，查看类型、楼层、房间、精确到厘米的位置和旋转角度。[/*]
+[*][b]选中家具槽位[/b]：在场景中点击它的方框，查看类型、楼层、房间、精确位置和朝向。[/*]
 [*][b]移到[/b]：点「移到」，再点击地面，把选中的槽位移过去。[/*]
-[*][b]微调和旋转[/b]：方向按钮按镜头方向把选中的槽位向左、右、远、近、上、下移动。步长可选 1 厘米/1 度、10 厘米/15 度或 1 米/90 度。[/*]
+[*][b]微调和旋转[/b]：方向按钮按镜头方向把选中的槽位向左、右、远、近、上、下移动。每按一次走多远由你选择：1 厘米或 1 度、10 厘米或 15 度、1 米或 90 度。[/*]
 [*][b]滑动到贴紧[/b]：将选中的槽位滑动到贴紧墙壁，或停在另一个槽位前 2 厘米处。[/*]
 [*][b]在旁边添加[/b]：在选中槽位的旁边或前方添加一个朝向相同的副本。再按一次可继续添加。[/*]
 [*][b]吸附[/b]：点击放下的槽位靠近墙壁时会背对墙壁并贴紧，并与附近的槽位对齐。地面上的方框显示它将落下的位置。可用「吸附」按钮关闭，或按住一个按键自由放置。[/*]
@@ -110,11 +110,11 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]检查楼层[/b]：找出重叠、伸进墙里、挡住门口、无法走到跟前或旁边空隙太窄的槽位，并逐个显示。[/*]
 [*][b]网格、通行间隙与朝向箭头[/b]：选中槽位周围的地面显示 10 厘米的网格（每格为一步），两个槽位之间过窄无法通行时地面显示为红色，箭头显示选中槽位的朝向。[/*]
 [*][b]尺寸[/b]：小、中、大槽位可以改成另外两种尺寸。[/*]
-[*][b]删除、恢复和撤销[/b]：删除你添加的槽位，把游戏原有的槽位恢复原样，或撤销上一步更改。[/*]
+[*][b]删除、恢复和撤销[/b]：删除你添加的槽位，把游戏原有的槽位恢复为默认位置和尺寸，或撤销上一步更改。[/*]
 [*][b]随改随存[/b]：每次更改都会立即保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]。[/*]
 [*][b]在游戏中生效[/b]：新增的槽位是真正可以摆放家具的槽位，移动或改尺寸的槽位按你设置的位置和尺寸生效。[/*]
-[*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会归位。[/*]
-[*][b]点「完成」时取出不再适合的家具[/b]：安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地；屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
+[*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会移到正确的位置。[/*]
+[*][b]点「完成」时取出不再适合的家具[/b]：安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地。屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
 [/list]
 
 门、窗和塔防装置槽位无法更改。
@@ -147,7 +147,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [size=5]卸载[/size]
 [list=1]
 [*]在每个改过的家中打开「布局」界面，点「编辑家具槽位」，删除所有你添加的槽位，并把改过的游戏槽位「恢复」。[/*]
-[*]点「完成」，已删除槽位上的家具会按上面的方式取出。[/*]
+[*]点「完成」，已删除槽位上的家具会被收起并取出。[/*]
 [*]存档并退出，然后从 [font=Courier New]BepInEx\plugins[/font] 删除 [font=Courier New]FloorPlan.dll[/font]。[/*]
 [/list]
 

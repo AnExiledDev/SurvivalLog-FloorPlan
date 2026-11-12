@@ -164,11 +164,11 @@ public class WalkHintTests
     {
         var editor = new Editor(new FloorLayout(Homes.WageSlave), new[] { SmallSpot });
 
-        Assert.Equal("One press moves 10 cm (one grid square) or turns 15 deg.", Hint(editor, "stepHint"));
+        Assert.Equal("One press moves 10 cm (one grid square) or turns 15 degrees.", Hint(editor, "stepHint"));
 
         editor.ChangeStep(2);
 
-        Assert.Equal("One press moves 1 m (ten grid squares) or turns 90 deg.", Hint(editor, "stepHint"));
+        Assert.Equal("One press moves 1 m (ten grid squares) or turns 90 degrees.", Hint(editor, "stepHint"));
         Assert.Equal("1 m", Root(editor, 0).GetProperty("steps")[2].GetProperty("label").GetString());
     }
 

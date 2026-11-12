@@ -52,7 +52,7 @@ public class PageScriptTests
 
         plain.Click("panelButton('local|fine')");
 
-        Assert.Contains("One press moves 10 cm (one grid square) or turns 15 deg.", plain.Text("panel().textContent"));
+        Assert.Contains("One press moves 10 cm (one grid square) or turns 15 degrees.", plain.Text("panel().textContent"));
         Assert.DoesNotContain("too narrow", plain.Text("panel().textContent"));
         Assert.Contains("too narrow to walk through (under 5 squares)", red.Text("panel().textContent"));
     }
@@ -66,7 +66,7 @@ public class PageScriptTests
         page.Show(EditorView.Json(new EditorScreen(null, null, Texts.Keys.ClickToSelect, "", false)));
         page.Poll();
 
-        Assert.Contains("not known to Floor Plan", page.Text("panel().textContent"));
+        Assert.Contains("doesn't support this character's home", page.Text("panel().textContent"));
         Assert.False(page.Is("panelButton('toggle')"));
     }
 

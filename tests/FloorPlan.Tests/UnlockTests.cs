@@ -187,7 +187,7 @@ public class LockPanelTests
     {
         var page = PanelFor(new LockState.Buyable("Expansion: 2F Medium Spot", 100));
 
-        Assert.Contains("Opened by the talent Expansion: 2F Medium Spot", page.Text("panel().textContent"));
+        Assert.Contains("The talent Expansion: 2F Medium Spot unlocks it", page.Text("panel().textContent"));
         Assert.Equal("Unlock for 100 Planning Points", page.Text("panelButton('buy').textContent"));
 
         page.Click("panelButton('buy')");
@@ -200,7 +200,7 @@ public class LockPanelTests
     {
         var page = PanelFor(new LockState.TooFewPoints("Expansion: 2F Medium Spot", 100, 40));
 
-        Assert.Contains("costs 100 Planning Points; you have 40", page.Text("panel().textContent"));
+        Assert.Contains("costs 100 Planning Points, and you have 40", page.Text("panel().textContent"));
         Assert.True(page.Is("panelButton('buy').disabled"));
     }
 

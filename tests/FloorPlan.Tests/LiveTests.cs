@@ -289,7 +289,7 @@ public class FixReportTests
         Assert.Equal(
             "2 piece(s) of furniture moved with their spots.\n" +
             "Furniture that no longer fits its spot: 2 into Package Bank, 1 on the floor by the door.\n" +
-            "1 piece(s) could not be taken out and stay where they are.",
+            "1 piece(s) of furniture couldn't be taken out and stayed where they were.",
             FixReport.Text(tally, false));
     }
 

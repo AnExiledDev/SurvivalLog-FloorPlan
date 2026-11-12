@@ -56,36 +56,36 @@ public static class Texts
         [Keys.ClickTheFloor] = new("Click the floor, or Cancel.", "请点击地面，或点「取消」。"),
         [Keys.NotAFloor] = new("That is not a floor of your home. Click the floor inside.", "那里不是家中的地面，请点击屋内地面。"),
         [Keys.SelectFirst] = new("Select a spot first.", "请先选中一个家具槽位。"),
-        [Keys.CannotEdit] = new("Doors, windows and defenses can't be changed.", "门、窗和塔防装置无法更改。"),
+        [Keys.CannotEdit] = new("Doors, windows and tower defense spots can't be changed.", "门、窗和塔防装置槽位无法更改。"),
         [Keys.OnlySizes] = new("Only small, medium and large spots change size.", "只有小、中、大家具槽位可以更改尺寸。"),
-        [Keys.Selected] = new("Selected. Move it with the arrows or Move to, or change its size.", "已选中。可用方向按钮或「移到」调整位置，或更改尺寸。"),
+        [Keys.Selected] = new("Spot selected. Use Move to, or open Fine tune to nudge and turn it.", "已选中家具槽位。可点「移到」，或打开「微调」来移动和旋转它。"),
         [Keys.Added] = new("Spot added.", "已添加家具槽位。"),
         [Keys.Moved] = new("Spot moved.", "已移动家具槽位。"),
         [Keys.Turned] = new("Spot turned.", "已旋转家具槽位。"),
         [Keys.Resized] = new("Size changed.", "已更改尺寸。"),
         [Keys.Deleted] = new("Spot deleted.", "已删除家具槽位。"),
-        [Keys.Reset] = new("Spot put back as the game has it.", "家具槽位已恢复为游戏原样。"),
+        [Keys.Reset] = new("Spot reset to default.", "家具槽位已恢复默认。"),
         [Keys.NothingToReset] = new("This spot has no changes.", "这个家具槽位没有更改。"),
         [Keys.Undone] = new("Undone.", "已撤销。"),
         [Keys.NothingToUndo] = new("Nothing to undo.", "没有可撤销的操作。"),
         [Keys.NotSaved] = new("Could not save the layout file. See BepInEx/floor-plan.log.", "无法保存布局文件，详见 BepInEx/floor-plan.log。"),
-        [Keys.Slid] = new("Slid until it touched.", "已滑动到贴紧为止。"),
-        [Keys.AlreadyTouching] = new("It already touches on that side.", "这一侧已经贴紧了。"),
-        [Keys.NothingAhead] = new("Nothing that way to slide up to.", "这个方向没有可以贴靠的东西。"),
-        [Keys.AddedBeside] = new("Spot added beside it and selected. Press again to add the next one.", "已在旁边添加家具槽位并选中。再按一次可继续添加。"),
+        [Keys.Slid] = new("Spot slid until it touched.", "家具槽位已滑动到贴紧为止。"),
+        [Keys.AlreadyTouching] = new("The spot already touches something on that side.", "家具槽位这一侧已经贴紧了。"),
+        [Keys.NothingAhead] = new("There is nothing in that direction for the spot to slide up to.", "这个方向没有可以贴靠的东西。"),
+        [Keys.AddedBeside] = new("New spot added beside the last one and selected. Press again to add another.", "已在旁边添加新的家具槽位并选中。再按一次可继续添加。"),
         [Keys.AlignClickSpot] = new("Click the spot to line it up with, or Cancel.", "点击要对齐的家具槽位，或点「取消」。"),
         [Keys.AlignClickOther] = new("Click a different spot to line it up with.", "请点击另一个家具槽位来对齐。"),
-        [Keys.Aligned] = new("Lined up: same turn, edges in line.", "已对齐：朝向相同，边缘对齐。"),
+        [Keys.Aligned] = new("Spot lined up. It faces the same way and its edges are in line.", "家具槽位已对齐，朝向相同，边缘对齐。"),
         [Keys.NoProblems] = new("No problems found on this floor.", "这一层没有发现问题。"),
         [Keys.CheckFirst] = new("Click Check floor first.", "请先点「检查楼层」。"),
         [Keys.ProblemShown] = new("The spot with the problem is selected.", "已选中有问题的家具槽位。"),
         [Keys.SnapOn] = new("Snap is on: spots you add or move line up with walls and nearby spots.", "吸附已开启：添加或移动的家具槽位会与墙壁和附近的家具槽位对齐。"),
         [Keys.SnapOff] = new("Snap is off: spots go exactly where you click.", "吸附已关闭：家具槽位会放在点击的位置。"),
-        [Keys.OnLocked] = new("That would put it into a locked spot. Pick another place.", "这样会与一个未解锁的家具槽位重叠，请换个位置。"),
+        [Keys.OnLocked] = new("That would put the spot on top of a locked spot. Pick another place.", "这样会与一个未解锁的家具槽位重叠，请换个位置。"),
         [Keys.Bought] = new("Spot unlocked.", "家具槽位已解锁。"),
-        [Keys.BuyFailed] = new("The game did not take the purchase. See BepInEx/floor-plan.log.", "游戏未完成购买，详见 BepInEx/floor-plan.log。"),
+        [Keys.BuyFailed] = new("The unlock didn't go through. See BepInEx/floor-plan.log.", "解锁失败，详见 BepInEx/floor-plan.log。"),
         [Keys.BoughtStillLocked] = new("Talent learned, but the spot is still locked. See BepInEx/floor-plan.log.", "已学会天赋，但家具槽位仍未解锁，详见 BepInEx/floor-plan.log。"),
-        [Keys.NotBuyable] = new("This spot can't be bought right now.", "这个家具槽位现在无法购买。"),
+        [Keys.NotBuyable] = new("This spot can't be unlocked right now.", "这个家具槽位现在无法解锁。"),
     };
 
     /// <summary>What each kind of problem Check floor finds says about its spot.</summary>
@@ -115,13 +115,13 @@ public static class Texts
     public static readonly Phrase Title = new("Floor Plan", "户型规划");
     public static readonly Phrase OpenEditor = new("Edit spots", "编辑家具槽位");
     public static readonly Phrase CloseEditor = new("Done", "完成");
-    public static readonly Phrase UnknownHome = new("This character's home is not known to Floor Plan.", "户型规划无法识别这个角色的家。");
+    public static readonly Phrase UnknownHome = new("Floor Plan doesn't support this character's home.", "户型规划不支持这个角色的家。");
     public static readonly Phrase AddNew = new("Add a spot", "添加家具槽位");
     public static readonly Phrase Selection = new("Selected spot", "选中的家具槽位");
     public static readonly Phrase NoneSelected = new("None selected", "未选中");
     public static readonly Phrase NewSpot = new("new", "新增");
     public static readonly Phrase ChangedSpot = new("changed", "已更改");
-    public static readonly Phrase GameSpot = new("as the game has it", "游戏原样");
+    public static readonly Phrase GameSpot = new("unchanged", "未更改");
     public static readonly Phrase Where = new("{0}, room {1}", "{0}，房间 {1}");
     public static readonly Phrase Position = new("x {0}  y {1}  z {2}", "x {0}  y {1}  z {2}");
     public static readonly Phrase Turn = new("turned {0} deg", "旋转 {0} 度");
@@ -142,26 +142,26 @@ public static class Texts
     public static readonly Phrase Undo = new("Undo", "撤销");
     public static readonly Phrase Deselect = new("Deselect", "取消选中");
     public static readonly Phrase Summary = new("{0} new, {1} changed. Saved to {2}", "新增 {0} 个，更改 {1} 个。已保存到 {2}");
-    public static readonly Phrase NotLive = new("Changes take effect in the game at once. Furniture moves with its spot; furniture that no longer fits its spot is taken out when you click Done.", "更改会立即在游戏中生效。家具随家具槽位移动；不再适合所在家具槽位的家具会在点「完成」时取出。");
+    public static readonly Phrase NotLive = new("Changes work in the game right away, and furniture moves with its spot. Furniture that no longer fits its spot is taken out when you click Done.", "更改会立即在游戏中生效，家具会随家具槽位移动。不再适合所在家具槽位的家具会在点「完成」时取出。");
 
     public static readonly string[] StepLabels = { "1 cm", "10 cm", "1 m" };
 
     /// <summary>What one press does at each step size, in grid squares (one square is 10 cm).</summary>
     public static readonly Phrase[] StepHints =
     {
-        new("One press moves 1 cm (a tenth of a grid square) or turns 1 deg.", "每按一次移动 1 厘米（网格一格的十分之一），或旋转 1 度。"),
-        new("One press moves 10 cm (one grid square) or turns 15 deg.", "每按一次移动 10 厘米（网格一格），或旋转 15 度。"),
-        new("One press moves 1 m (ten grid squares) or turns 90 deg.", "每按一次移动 1 米（网格十格），或旋转 90 度。"),
+        new("One press moves 1 cm (a tenth of a grid square) or turns 1 degree.", "每按一次移动 1 厘米（网格一格的十分之一），或旋转 1 度。"),
+        new("One press moves 10 cm (one grid square) or turns 15 degrees.", "每按一次移动 10 厘米（网格一格），或旋转 15 度。"),
+        new("One press moves 1 m (ten grid squares) or turns 90 degrees.", "每按一次移动 1 米（网格十格），或旋转 90 度。"),
     };
 
     public static readonly Phrase FineTune = new("Fine tune", "微调");
     public static readonly Phrase Locked = new("Locked", "未解锁");
-    public static readonly Phrase LockedNotForSale = new("Locked. It opens as you open up this part of your home.", "未解锁。随着家中这一部分开放而解锁。");
-    public static readonly Phrase LockedShownOnly = new("Locked. Learn the talent {0} ({1} Planning Points) to open it.", "未解锁。学会天赋「{0}」（{1} 信念点）即可解锁。");
-    public static readonly Phrase LockedBuyable = new("Locked. Opened by the talent {0}.", "未解锁。由天赋「{0}」解锁。");
-    public static readonly Phrase LockedTooFew = new("Locked. The talent {0} costs {1} Planning Points; you have {2}.", "未解锁。天赋「{0}」需要 {1} 信念点，你有 {2}。");
-    public static readonly Phrase LockedNeedsTalents = new("Locked. The talent {0} needs other talents learned first, on the talent screen.", "未解锁。天赋「{0}」需要先在天赋界面学会其他天赋。");
-    public static readonly Phrase LockedOwned = new("Locked, though you have the talent {0}.", "未解锁，虽然你已拥有天赋「{0}」。");
+    public static readonly Phrase LockedNotForSale = new("Locked. No talent unlocks this spot. It opens when this part of your home opens up.", "未解锁。没有天赋可以解锁这个家具槽位，它会随家中这一部分开放而解锁。");
+    public static readonly Phrase LockedShownOnly = new("Locked. Learn the talent {0} ({1} Planning Points) to unlock it.", "未解锁。学会天赋「{0}」（{1} 信念点）即可解锁。");
+    public static readonly Phrase LockedBuyable = new("Locked. The talent {0} unlocks it.", "未解锁。天赋「{0}」可以解锁它。");
+    public static readonly Phrase LockedTooFew = new("Locked. The talent {0} costs {1} Planning Points, and you have {2}.", "未解锁。天赋「{0}」需要 {1} 信念点，你现在有 {2}。");
+    public static readonly Phrase LockedNeedsTalents = new("Locked. The talent {0} needs other talents learned first. Learn them on the talent screen.", "未解锁。天赋「{0}」需要先在天赋界面学会其他天赋。");
+    public static readonly Phrase LockedOwned = new("Still locked, even though you have the talent {0}.", "仍未解锁，虽然你已拥有天赋「{0}」。");
     public static readonly Phrase BuyFor = new("Unlock for {0} Planning Points", "花费 {0} 信念点解锁");
 
     public static readonly Phrase SlideTo = new("Slide until it touches", "滑动到贴紧");

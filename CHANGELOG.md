@@ -1,21 +1,25 @@
 # Changelog
 
+## 0.4.2
+
+- Clearer wording in the settings and on the editor panel.
+
 ## 0.4.1
 
-- Uses Exiled's Toolkit to hook the game. Nothing changes in play.
+- Floor Plan now hooks into the game through Exiled's Toolkit. Nothing changes in play.
 
 ## 0.4.0
 
-- **A tidier panel**: with nothing selected it shows Add a spot, Check floor and Undo. Select a spot and you get its card: Move to, its sizes, and Delete or Reset. The nudge, turn, step, slide, add beside and line up buttons are under **Fine tune**, closed until you open it. Add a spot opens its list of types the same way.
-- **Locked spots**: select a locked spot and the panel says which Expansion talent opens it and what it costs.
-- **Unlock from the editor**: with the new `BuyInEditor` setting on, a locked spot gets an Unlock button. It learns the talent for you, at its own Planning Points cost and with the same talents needed first as on the talent screen. Off by default.
+- **A tidier panel**: with nothing selected it shows Add a spot, Check floor and Undo. Select a spot and you get Move to, its sizes, and Delete or Reset. The nudge, turn, step, slide, add beside and line up buttons are under **Fine tune**, closed until you open it. Add a spot also opens and closes its list of types.
+- **Locked spots**: select a locked spot and the panel says which Expansion talent unlocks it and what it costs.
+- **Unlock from the editor**: with the new `BuyInEditor` setting on, a locked spot gets an Unlock button. It learns the talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first. Off by default.
 - **Every spot open for free**: the new `AllFree` setting opens every locked furniture spot without its talent. Off by default.
-- A spot can no longer be added, moved, turned, resized or slid into a locked spot.
+- You can no longer add, move, turn, resize or slide a spot into a locked spot.
 - The editor panel no longer shows the "This floor" heading.
 
 ## 0.3.2
 
-- The editor now shows every furniture spot in the home, including the ones you have not unlocked yet. The game hides a locked spot's box on the Layout screen, so before this it could not be seen, selected or moved.
+- The editor now shows every furniture spot in the home, including the ones you have not unlocked yet. Before this, a locked spot couldn't be seen, selected or moved, because the game hides its box on the Layout screen.
 
 ## 0.3.1
 
@@ -23,14 +27,14 @@
 
 ## 0.3.0
 
-- **Slide until it touches**: the Left, Away, Near and Right buttons under the selected spot slide it until it meets a wall, flush, or another spot, with a 2 cm gap left between the two.
+- **Slide until it touches**: the Left, Away, Near and Right buttons under the selected spot slide it until it goes flush against a wall, or until it stops 2 cm short of another spot.
 - **Add beside**: Left and Right add a copy of the selected spot right next to it, 2 cm away and turned the same way. In front adds one in front of it with room to walk between. The new spot is selected, so press again to add the next one along.
-- **Snap**: a spot you add or move with a click lines up as it goes down. Near a wall it turns its back to the wall and goes flush; it lines its edges up with the spots near it, or goes 2 cm beside one. A box shows where it will land and blue lines show what it lined up with. The Snap button on the panel turns it off, or hold `PlaceFreely` while you click.
-- **Line up with**: click it, then click another spot. The selected spot takes that spot's turn and lines up with it: backs in line when they stand side by side, sides in line when one stands in front of the other.
-- **Check floor**: looks over the floor in view for spots that overlap, reach into a wall, stand in a doorway, can't be walked up to from the front, or have a gap beside them too narrow to walk through. It selects the first one and names the problem; Next problem goes to the next.
+- **Snap**: a spot you add or move with a click lines up as it goes down. Near a wall it turns its back to the wall and goes flush. It also lines its edges up with the spots near it, or goes 2 cm beside one. A box on the floor shows where it will land and blue lines show what it lined up with. The Snap button on the panel turns it off, or hold `PlaceFreely` while you click.
+- **Line up with**: click it, then click another spot. The selected spot turns to face the same way as that spot and lines up with it. Side by side, their backs line up. When one stands in front of the other, their sides line up.
+- **Check floor**: looks over the floor in view for spots that overlap, reach into a wall, stand in a doorway, can't be walked up to from the front, or have a gap beside them too narrow to walk through. It selects the first spot with a problem and says what is wrong. Next problem goes to the next one.
 - The facing arrow on the selected spot pointed out of its back. It now points out of its front, the side your character uses it from.
 - Two spots 2 cm apart no longer show red floor between them.
-- New setting `Snap` and new keys `SlideLeft`, `SlideRight`, `SlideAway`, `SlideNear` and `PlaceFreely`, all unbound by default.
+- New setting `Snap`, and new keys `SlideLeft`, `SlideRight`, `SlideAway`, `SlideNear` and `PlaceFreely`. The keys are unbound by default.
 
 ## 0.2.4
 
@@ -52,10 +56,10 @@
 
 ## 0.2.0
 
-- New, moved and resized spots now work in the game. Build on a new spot like any other; a moved spot is where furniture stands and where your character goes to use it.
+- New, moved and resized spots now work in the game. You can build on a new spot like any other. Furniture on a moved spot stands at its new place, and your character goes there to use it.
 - Furniture moves with its spot as soon as the spot moves.
-- When you click Done, furniture that no longer fits its spot (a spot made smaller, or a spot you deleted) is taken out. It goes into Package Bank when that mod is installed, else to the yard. With the yard full it goes into the shopping bags, then your backpack, then onto the floor by the front door.
-- Furniture that sits on a changed spot is put right when you load a game.
+- When you click Done, furniture that no longer fits its spot (a spot made smaller, or a spot you deleted) is taken out. It goes into Package Bank if you have that mod, otherwise into the yard. If the yard is full it goes into the shopping bags, then your backpack, then onto the floor by the front door.
+- When you load a game, furniture on a changed spot is moved to where the spot is now.
 - A message says how much furniture moved and where taken-out furniture went.
 - Package Bank 0.5.2 or newer is an optional dependency.
 
@@ -63,5 +67,5 @@
 
 - First version: a spot editor on the game's Layout screen. Add new furniture spots, move the game's spots and change their size between small, medium and large.
 - Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout.
-- Layouts are saved now; new and changed spots start working in the game in a later version.
+- Layouts are saved, but new and changed spots don't work in the game yet. That comes in a later version.
 - Made for Survival Log 1.1.20151.

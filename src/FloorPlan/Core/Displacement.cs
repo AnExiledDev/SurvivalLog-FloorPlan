@@ -158,7 +158,7 @@ public static class FixReport
 
     public static readonly Phrase Relocated = new("{0} piece(s) of furniture moved with their spots.", "{0} 件家具已随家具槽位移动。");
     public static readonly Phrase Displaced = new("Furniture that no longer fits its spot: {0}.", "不再适合所在家具槽位的家具：{0}。");
-    public static readonly Phrase Kept = new("{0} piece(s) could not be taken out and stay where they are.", "{0} 件家具无法取出，留在原位。");
+    public static readonly Phrase Kept = new("{0} piece(s) of furniture couldn't be taken out and stayed where they were.", "{0} 件家具无法取出，留在原位。");
 
     public static string Text(FixTally tally, bool isChinese)
     {
