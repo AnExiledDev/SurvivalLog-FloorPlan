@@ -66,7 +66,7 @@ internal sealed class GameHome
                 var child = root.GetChild(i);
                 var name = child.name;
 
-                if (LiveRows.IsOurs(name) || slots == null || !slots.TryGetValue(name, out var slot) || slot == null) continue;
+                if (!LiveRows.IsGameSpot(name) || slots == null || !slots.TryGetValue(name, out var slot) || slot == null) continue;
 
                 var row = live.OriginalRow(name);
                 var pose = live.OriginalMarker(name) ?? PoseOf(child);

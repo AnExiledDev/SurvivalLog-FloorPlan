@@ -66,4 +66,13 @@ public static class LiveRows
 
     /// <summary>Whether a spot name is one Floor Plan made.</summary>
     public static bool IsOurs(string name) => name.StartsWith(FloorLayout.NewNamePrefix, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Package Bank opens spots by this name where a piece of house furniture stood, and adds and removes them itself, so
+    /// Floor Plan leaves them alone: it does not list, move or copy them.
+    /// </summary>
+    public const string PackageBankPrefix = "PackageBank_Fixture_";
+
+    /// <summary>Whether a spot is one the game made, the kind the editor shows and a layout may change.</summary>
+    public static bool IsGameSpot(string name) => !IsOurs(name) && !name.StartsWith(PackageBankPrefix, StringComparison.Ordinal);
 }

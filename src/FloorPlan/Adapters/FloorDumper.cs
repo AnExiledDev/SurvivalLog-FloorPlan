@@ -170,7 +170,7 @@ internal sealed class FloorDumper
         {
             var child = root.GetChild(i);
 
-            if (!rows.TryGetValue(child.name, out var row) || row == null) continue;
+            if (child.name.StartsWith(LiveRows.PackageBankPrefix, StringComparison.Ordinal) || !rows.TryGetValue(child.name, out var row) || row == null) continue;
 
             spots.Add(new GameSpot(child.name, row.Type, row.MapID, row.Room, GameHome.PoseOf(child)));
         }

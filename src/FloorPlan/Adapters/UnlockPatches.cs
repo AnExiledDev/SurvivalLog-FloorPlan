@@ -145,7 +145,7 @@ internal static class UnlockPatches
         && AreaUnlockConstants.IsSlotUnlocked(name);
 
     private static bool IsFurnitureSpot(ConfigManager config, string name) =>
-        !name.Contains('/') && config._mapSlotByName is { } slots && slots.TryGetValue(name, out var slot) && slot != null && SlotTypes.IsEditable(slot.Type);
+        !name.Contains('/') && LiveRows.IsGameSpot(name) && config._mapSlotByName is { } slots && slots.TryGetValue(name, out var slot) && slot != null && SlotTypes.IsEditable(slot.Type);
 
     /// <summary>A basement or upstairs that must be built first has its own tag (TAG_FLOOR_B1_UNLOCKED and the like).</summary>
     private static bool IsFloorOpen(ConfigManager config, string name)

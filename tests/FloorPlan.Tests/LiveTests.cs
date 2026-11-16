@@ -17,6 +17,15 @@ public class LiveRowsTests
     };
 
     [Fact]
+    public void Only_spots_the_game_made_count_as_game_spots()
+    {
+        // Package Bank adds and removes its own spots where house furniture stood; a layout must never list, move or copy them.
+        Assert.True(LiveRows.IsGameSpot("HomeBuildingPos12"));
+        Assert.False(LiveRows.IsGameSpot("FloorPlan_wage-slave_01"));
+        Assert.False(LiveRows.IsGameSpot("PackageBank_Fixture_1203"));
+    }
+
+    [Fact]
     public void New_spots_of_every_home_get_rows_with_ids_fixed_by_home_and_number()
     {
         var wage = new FloorLayout(Homes.WageSlave);

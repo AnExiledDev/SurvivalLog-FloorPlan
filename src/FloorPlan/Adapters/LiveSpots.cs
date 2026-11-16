@@ -237,7 +237,7 @@ internal sealed class LiveSpots
             var row = pair.Value;
             var name = row?.Name;
 
-            if (row == null || string.IsNullOrEmpty(name) || LiveRows.IsOurs(name) || _originalRows.ContainsKey(name)) continue;
+            if (row == null || string.IsNullOrEmpty(name) || !LiveRows.IsGameSpot(name) || _originalRows.ContainsKey(name)) continue;
 
             _originalRows[name] = new SlotRow(row.ID, name, row.Type, row.MapID, row.Room);
             _rowObjects[name] = row;
@@ -483,7 +483,7 @@ internal sealed class LiveSpots
                 continue;
             }
 
-            _markers.TryAdd(name, child);
+            if (LiveRows.IsGameSpot(name)) _markers.TryAdd(name, child);
         }
 
         _log($"spot markers found: {_markers.Count}");
