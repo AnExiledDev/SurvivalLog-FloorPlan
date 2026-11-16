@@ -29,6 +29,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 - **Size**: a small, medium or large spot can be changed to either of the other two sizes.
 - **Delete and Reset**: **Delete** removes a spot you added. On one of the game's spots the same button is **Reset**, which puts it back to its default place and size.
 - **Undo**: takes back the last change, up to 200 changes.
+- **Presets**: open **Presets** in the editor to keep layouts you like. Pick a preset, then **Load** sets your spots to match it, and **Update** saves your current spots into it. Type a name and click **Save as new** to make a new one from your current spots. Each home has its own presets, one file each in `BepInEx\config\FloorPlan\presets\<home>`. A preset spot that would sit on a locked spot is left out when you load it, and **Undo** takes back a load. To delete a preset, delete its file.
 - **Saved as you go**: every change is saved right away to `BepInEx\config\FloorPlan\<home>.json`, and the panel shows how many spots are new and how many are changed.
 - **Works in the game**: a new spot is a real spot you can build on. A moved or resized spot works at its new place and size, including where your character stands to use the furniture.
 - **Furniture moves with its spot**: when you move or turn a spot, the furniture on it moves right away.
@@ -64,7 +65,7 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 
 ## Requirements
 
-- Survival Log 1.1.20719.
+- Survival Log 1.1.21271.
 - BepInEx 6 for Survival Log.
 - Exiled's Toolkit 0.19.0 or newer. Floor Plan does not load without it.
 - Optional: [Package Bank](https://www.nexusmods.com/survivallog/mods/79) 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.

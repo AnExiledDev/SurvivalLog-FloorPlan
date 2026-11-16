@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -10,9 +12,12 @@ namespace FloorPlan.Core;
 /// What the panel on the Layout screen needs to draw itself, from the plugin's side. Home is null when the character's
 /// home is one the mod does not know; Editor is null while the editor is closed. NarrowGaps is how many red gaps the
 /// floor in view shows, each narrower than MinGap meters. Snap is whether spots placed with a click line up. Lock is
-/// where the selected spot stands on being unlocked.
+/// where the selected spot stands on being unlocked. Presets are the home's saved presets, null while there are none to show.
 /// </summary>
-public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true, LockState? Lock = null);
+public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true, LockState? Lock = null, PresetList? Presets = null);
+
+/// <summary>A home's presets by name, the one picked for Load and Update (null when none is), and the folder they are saved in.</summary>
+public sealed record PresetList(IReadOnlyList<string> Names, string? Picked, string Folder);
 
 /// <summary>
 /// The panel's view as JSON, every word already in the game's language, so the page script holds no text of its own and
@@ -91,6 +96,23 @@ public static class EditorView
         json.WriteBoolean("canUndo", editor.Layout.CanUndo);
         json.WriteString("summary", Texts.Summary.Say(zh, editor.Layout.NewCount, editor.Layout.ChangedCount, screen.FilePath));
         json.WriteString("notLive", Texts.NotLive.Pick(zh));
+        PresetSection(json, screen.Presets ?? new PresetList(Array.Empty<string>(), null, ""), zh);
+    }
+
+    private static void PresetSection(Utf8JsonWriter json, PresetList presets, bool zh)
+    {
+        json.WriteStartObject("presets");
+        json.WriteStartArray("names");
+
+        foreach (var name in presets.Names) json.WriteStringValue(name);
+
+        json.WriteEndArray();
+        json.WriteString("picked", presets.Picked);
+
+        if (presets.Names.Count == 0) json.WriteString("none", Texts.NoPresets.Pick(zh));
+        if (presets.Folder.Length > 0) json.WriteString("hint", Texts.PresetHint.Say(zh, presets.Folder));
+
+        json.WriteEndObject();
     }
 
     private static void Selection(Utf8JsonWriter json, Editor editor, LockState? lockState, bool zh)
@@ -206,6 +228,11 @@ public static class EditorView
         Word(json, "next", Texts.NextProblem, zh);
         Word(json, "fineTune", Texts.FineTune, zh);
         Word(json, "locked", Texts.Locked, zh);
+        Word(json, "presets", Texts.PresetsTitle, zh);
+        Word(json, "loadPreset", Texts.LoadPreset, zh);
+        Word(json, "updatePreset", Texts.UpdatePreset, zh);
+        Word(json, "newPreset", Texts.NewPreset, zh);
+        Word(json, "presetName", Texts.PresetName, zh);
         json.WriteEndObject();
     }
 

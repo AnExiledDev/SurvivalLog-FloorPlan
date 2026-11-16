@@ -69,6 +69,13 @@ public sealed class FloorLayout
         return true;
     }
 
+    /// <summary>Swaps every spot for these, as loading a preset does. One undo step.</summary>
+    public void ReplaceAll(IEnumerable<EditedSpot> spots)
+    {
+        Remember();
+        _spots = new List<EditedSpot>(spots);
+    }
+
     public bool Undo()
     {
         if (_undo.Count == 0) return false;

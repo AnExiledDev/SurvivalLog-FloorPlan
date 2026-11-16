@@ -46,6 +46,16 @@ public static class Texts
         public const string BuyFailed = "buyFailed";
         public const string BoughtStillLocked = "boughtStillLocked";
         public const string NotBuyable = "notBuyable";
+        public const string PresetPicked = "presetPicked";
+        public const string PresetLoaded = "presetLoaded";
+        public const string PresetLoadedSome = "presetLoadedSome";
+        public const string PresetCreated = "presetCreated";
+        public const string PresetUpdated = "presetUpdated";
+        public const string PresetNameBad = "presetNameBad";
+        public const string PresetNameTaken = "presetNameTaken";
+        public const string PresetPickFirst = "presetPickFirst";
+        public const string PresetUnreadable = "presetUnreadable";
+        public const string PresetNotSaved = "presetNotSaved";
     }
 
     public static readonly IReadOnlyDictionary<string, Phrase> Notes = new Dictionary<string, Phrase>
@@ -86,6 +96,16 @@ public static class Texts
         [Keys.BuyFailed] = new("The unlock didn't go through. See BepInEx/floor-plan.log.", "解锁失败，详见 BepInEx/floor-plan.log。"),
         [Keys.BoughtStillLocked] = new("Talent learned, but the spot is still locked. See BepInEx/floor-plan.log.", "已学会天赋，但家具槽位仍未解锁，详见 BepInEx/floor-plan.log。"),
         [Keys.NotBuyable] = new("This spot can't be unlocked right now.", "这个家具槽位现在无法解锁。"),
+        [Keys.PresetPicked] = new("Preset picked. Load sets your spots to match it. Update saves your spots into it.", "已选择预设。点「载入」按预设摆放家具槽位，点「更新」把当前的家具槽位存入预设。"),
+        [Keys.PresetLoaded] = new("Preset loaded. Undo takes it back.", "已载入预设。点「撤销」可以恢复。"),
+        [Keys.PresetLoadedSome] = new("Preset loaded, but some of its spots were left out because they would sit on a locked spot. Undo takes it back.", "已载入预设，但部分家具槽位会与未解锁的家具槽位重叠，已略过。点「撤销」可以恢复。"),
+        [Keys.PresetCreated] = new("Preset saved from your current spots.", "已用当前的家具槽位保存预设。"),
+        [Keys.PresetUpdated] = new("Preset updated with your current spots.", "已用当前的家具槽位更新预设。"),
+        [Keys.PresetNameBad] = new("Type a name for the preset, up to 40 letters, without \\ / : * ? \" < > |.", "请输入预设名称，最多 40 个字，不能包含 \\ / : * ? \" < > |。"),
+        [Keys.PresetNameTaken] = new("There is already a preset with that name. Pick it and click Update to save over it.", "已有同名预设。选中它后点「更新」即可覆盖。"),
+        [Keys.PresetPickFirst] = new("Pick a preset first.", "请先选择一个预设。"),
+        [Keys.PresetUnreadable] = new("Could not read that preset. See BepInEx/floor-plan.log.", "无法读取这个预设，详见 BepInEx/floor-plan.log。"),
+        [Keys.PresetNotSaved] = new("Could not save the preset. See BepInEx/floor-plan.log.", "无法保存预设，详见 BepInEx/floor-plan.log。"),
     };
 
     /// <summary>What each kind of problem Check floor finds says about its spot.</summary>
@@ -163,6 +183,14 @@ public static class Texts
     public static readonly Phrase LockedNeedsTalents = new("Locked. The talent {0} needs other talents learned first. Learn them on the talent screen.", "未解锁。天赋「{0}」需要先在天赋界面学会其他天赋。");
     public static readonly Phrase LockedOwned = new("Still locked, even though you have the talent {0}.", "仍未解锁，虽然你已拥有天赋「{0}」。");
     public static readonly Phrase BuyFor = new("Unlock for {0} Planning Points", "花费 {0} 信念点解锁");
+
+    public static readonly Phrase PresetsTitle = new("Presets", "预设");
+    public static readonly Phrase NoPresets = new("No presets for this home yet. Type a name and click Save as new.", "这个家还没有预设。输入名称后点「另存为新预设」。");
+    public static readonly Phrase LoadPreset = new("Load", "载入");
+    public static readonly Phrase UpdatePreset = new("Update", "更新");
+    public static readonly Phrase NewPreset = new("Save as new", "另存为新预设");
+    public static readonly Phrase PresetName = new("Preset name", "预设名称");
+    public static readonly Phrase PresetHint = new("Presets are saved in {0}", "预设保存在 {0}");
 
     public static readonly Phrase SlideTo = new("Slide until it touches", "滑动到贴紧");
     public static readonly Phrase AddBeside = new("Add beside", "在旁边添加");

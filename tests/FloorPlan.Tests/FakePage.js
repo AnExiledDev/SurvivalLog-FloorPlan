@@ -303,6 +303,12 @@ function click(target) {
   }
 }
 
+// The player typing into a text box: its value changes, then its input listeners run, as in a browser.
+function typeInto(box, text) {
+  box.value = text;
+  (box.listeners.input || []).slice().forEach(function (listener) { listener({ target: box }); });
+}
+
 // The game's click-through tells the game only where these are, skipping disabled ones (webui-core.js:126, 140-145); a
 // click anywhere else on a page goes on to the world behind it. An element is covered when it or something around it
 // is registered.

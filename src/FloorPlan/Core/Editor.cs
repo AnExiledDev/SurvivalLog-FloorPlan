@@ -454,6 +454,50 @@ public sealed class Editor
         return Outcome.Changed(Texts.Keys.Undone);
     }
 
+    /// <summary>
+    /// Makes the layout a preset's spots, as one undo step. A spot that would sit on a spot that is locked now (the
+    /// preset may come from a game where it was open) is left out, as is a changed game spot this home doesn't have.
+    /// </summary>
+    public Outcome LoadPreset(IReadOnlyList<EditedSpot> spots)
+    {
+        var known = new Dictionary<string, EditedSpot>();
+
+        foreach (var spot in spots)
+        {
+            if (spot.IsNew || IsGameSpot(spot.Name)) known[spot.Name] = spot;
+        }
+
+        EditedSpot At(string name) => known.TryGetValue(name, out var spot) ? spot : EditedSpot.From(_gameSpots[name]);
+
+        var kept = new List<EditedSpot>();
+
+        foreach (var spot in known.Values)
+        {
+            if (IsLocked(spot.Name) || !ReachesLocked(spot, At)) kept.Add(spot);
+        }
+
+        Layout.ReplaceAll(kept);
+        Mode = new ClickMode.Picking();
+        _problems = new List<Problem>();
+        ProblemIndex = -1;
+        HasChecked = false;
+
+        if (Selected != null && SpotNamed(Selected) == null) Selected = null;
+
+        return Outcome.Changed(kept.Count == spots.Count ? Texts.Keys.PresetLoaded : Texts.Keys.PresetLoadedSome);
+    }
+
+    /// <summary>Whether the spot reaches into a locked game spot, with every spot where <paramref name="at"/> puts it.</summary>
+    private bool ReachesLocked(EditedSpot spot, Func<string, EditedSpot> at)
+    {
+        foreach (var name in _gameSpots.Keys)
+        {
+            if (name != spot.Name && _isLocked(name) && IsInto(spot, at(name))) return true;
+        }
+
+        return false;
+    }
+
     public Outcome Deselect()
     {
         Selected = null;

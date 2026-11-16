@@ -21,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.4.2";
+    private const string Version = "0.5.0";
 
     public override void Load()
     {
@@ -64,6 +64,7 @@ public sealed class Plugin : BasePlugin
         var log = new ModLog(Log, "floor-plan.log");
         var hooks = new PatchKit(new Harmony(Guid), log.Write);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
+        var presets = new PresetStore(Path.Combine(Paths.ConfigPath, "FloorPlan", "presets"), log.Write);
         var game = new GameHome(log.Write);
         var layouts = new Dictionary<string, FloorLayout>();
 
@@ -71,7 +72,7 @@ public sealed class Plugin : BasePlugin
 
         var live = new LiveSpots(layouts, game.PlayerSelectId, log.Write);
         var page = new WebPage(typeof(Plugin).Assembly, "FloorPlan.page.js", "window.__slfloorplan", PageCommand.Prefix + "noscript", log.Write);
-        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
+        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
         ClickCatcher.Apply(hooks);

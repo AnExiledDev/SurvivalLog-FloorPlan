@@ -32,6 +32,7 @@ internal sealed class EditorSession
     private readonly WebPage _page;
     private readonly PageMailbox _inbox;
     private readonly LayoutStore _store;
+    private readonly PresetStore _presets;
     private readonly Ghosts _ghosts;
     private readonly Action<string> _log;
     private readonly Dictionary<string, FloorLayout> _layouts;
@@ -60,8 +61,10 @@ internal sealed class EditorSession
     private Vector3 _lastMouse;
     private bool _wasFree;
     private bool _isBuyingOn;
+    private List<string> _presetNames = new();
+    private string? _pickedPreset;
 
-    public EditorSession(GameHome game, WebPage page, PageMailbox inbox, LayoutStore store, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, SpotLocks locks, Action<string> log)
+    public EditorSession(GameHome game, WebPage page, PageMailbox inbox, LayoutStore store, PresetStore presets, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, SpotLocks locks, Action<string> log)
     {
         _locks = locks;
         _layouts = layouts;
@@ -71,6 +74,7 @@ internal sealed class EditorSession
         _page = page;
         _inbox = inbox;
         _store = store;
+        _presets = presets;
         _ghosts = ghosts;
         _log = log;
     }
@@ -221,6 +225,10 @@ internal sealed class EditorSession
             PageCommand.Undo => editor.Undo(),
             PageCommand.Buy => Buy(editor),
             PageCommand.Deselect => editor.Deselect(),
+            PageCommand.PresetPick pick => PickPreset(pick.Name),
+            PageCommand.PresetLoad => LoadPreset(editor),
+            PageCommand.PresetUpdate => UpdatePreset(editor),
+            PageCommand.PresetNew made => NewPreset(editor, made.Name),
             _ => Outcome.Unchanged(_note),
         });
     }
@@ -233,6 +241,46 @@ internal sealed class EditorSession
         var note = _locks.Buy(name);
 
         UnlockPatches.Refresh();
+
+        return Outcome.Unchanged(note);
+    }
+
+    private Outcome PickPreset(string name)
+    {
+        _pickedPreset = Presets.Find(_presetNames, name);
+
+        return Outcome.Unchanged(_pickedPreset == null ? Texts.Keys.PresetPickFirst : Texts.Keys.PresetPicked);
+    }
+
+    /// <summary>Loads the picked preset into the layout. Apply then saves it and puts it in the game like any other edit.</summary>
+    private Outcome LoadPreset(Editor editor)
+    {
+        if (_pickedPreset is not { } name) return Outcome.Unchanged(Texts.Keys.PresetPickFirst);
+        if (_presets.Read(editor.Layout.Home, name) is not { } spots) return Outcome.Unchanged(Texts.Keys.PresetUnreadable);
+
+        var outcome = editor.LoadPreset(spots);
+
+        _log($"preset {name} loaded for {editor.Layout.Home.English}: {editor.Layout.NewCount} new and {editor.Layout.ChangedCount} changed, {spots.Count - editor.Layout.Spots.Count} left out");
+
+        return outcome;
+    }
+
+    private Outcome UpdatePreset(Editor editor)
+    {
+        if (_pickedPreset is not { } name) return Outcome.Unchanged(Texts.Keys.PresetPickFirst);
+
+        return Outcome.Unchanged(_presets.Save(editor.Layout, name) ? Texts.Keys.PresetUpdated : Texts.Keys.PresetNotSaved);
+    }
+
+    private Outcome NewPreset(Editor editor, string typed)
+    {
+        var (name, note) = Presets.CheckNew(typed, _presetNames);
+
+        if (name == null) return Outcome.Unchanged(note);
+        if (!_presets.Save(editor.Layout, name)) return Outcome.Unchanged(Texts.Keys.PresetNotSaved);
+
+        _presetNames = _presets.Names(editor.Layout.Home);
+        _pickedPreset = Presets.Find(_presetNames, name);
 
         return Outcome.Unchanged(note);
     }
@@ -270,6 +318,8 @@ internal sealed class EditorSession
         var walls = new HomeWalls(spots, _log);
 
         _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf), _locks.IsLocked);
+        _presetNames = _presets.Names(home);
+        _pickedPreset = Presets.Find(_presetNames, _pickedPreset);
         _note = Texts.Keys.ClickToSelect;
         _areBoxesDirty = true;
         ClickCatcher.Clear();
@@ -448,7 +498,9 @@ internal sealed class EditorSession
 
         var path = _home == null ? "" : LayoutStore.ShownPath(_home);
 
-        Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap, SelectedLock())));
+        var presets = _home == null ? null : new PresetList(_presetNames, _pickedPreset, PresetStore.ShownFolder(_home));
+
+        Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets)));
     }
 
     /// <summary>Where the selected spot stands on being unlocked, or null when nothing of the game's is selected.</summary>

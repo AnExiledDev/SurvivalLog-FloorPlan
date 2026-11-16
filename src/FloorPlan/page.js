@@ -18,6 +18,8 @@
   var hasReportedPlaced = false;
   var fineOpen = false;
   var addOpen = false;
+  var presetsOpen = false;
+  var presetText = '';
 
   function send(message) {
     if (etk) etk.send(PREFIX, message);
@@ -45,12 +47,17 @@
     '#fp-panel .fp-btn:active:not(:disabled){background-color:rgba(235,163,8,.25)}',
     '#fp-panel .fp-btn.fp-on{background-color:rgba(235,163,8,.3);border-color:#EBA308;color:#fff3cf}',
     '#fp-panel .fp-btn.fp-danger:hover:not(:disabled){background-color:rgba(229,57,53,.18);border-color:rgba(229,57,53,.75);color:#ff8a80}',
-    '#fp-panel .fp-btn:disabled{opacity:.4;cursor:default}'
+    '#fp-panel .fp-btn:disabled{opacity:.4;cursor:default}',
+    '#fp-panel .fp-input{flex:1;min-width:0;font-family:inherit;font-size:13px;padding:6px 8px;background-color:rgba(12,12,14,.8);border:1px solid rgba(235,163,8,.4);color:#f3d38a;outline:none}',
+    '#fp-panel .fp-input:focus{border-color:#EBA308}'
   ].join('\n');
 
   function show(data) {
     view = data || null;
     version++;
+
+    // A preset just saved under the typed name comes back picked, so the box is cleared for the next one.
+    if (view && view.presets && view.presets.picked && presetText.trim().toLowerCase() === view.presets.picked.toLowerCase()) presetText = '';
 
     if (layoutWatch) layoutWatch.refresh();
   }
@@ -91,9 +98,13 @@
     etk.addStyle(doc, STYLE_ID, CSS);
 
     var panel = drawPanel(doc);
+    var wasTyping = !!existing && !!doc.activeElement && existing.contains(doc.activeElement) && doc.activeElement.className === 'fp-input';
 
     if (existing) existing.parentNode.replaceChild(panel, existing);
     else doc.body.appendChild(panel);
+
+    // A redraw while the player types into the preset name box keeps the keyboard in the box.
+    if (wasTyping) keepTyping(panel);
 
     placed = { frame: frame, doc: doc, node: panel };
 
@@ -182,8 +193,36 @@
     if (view.problem) panel.appendChild(el('div', 'fp-note fp-warn', view.problem));
     if (view.gapHint) panel.appendChild(el('div', 'fp-note fp-warn', view.gapHint));
     panel.appendChild(row('fp-row', button(view.snapLabel, 'snap', true, view.snap ? 'fp-on' : '')));
+    panel.appendChild(row('fp-row', button((presetsOpen ? '- ' : '+ ') + w.presets, 'local|presets', true, presetsOpen ? 'fp-on' : '')));
+    if (presetsOpen) drawPresets(panel, view.presets || {}, w, el, button, row);
     if (view.summary) panel.appendChild(el('div', 'fp-small', view.summary));
     if (view.notLive) panel.appendChild(el('div', 'fp-small', view.notLive));
+  }
+
+  // The plugin keeps the picked preset, so Load and Update know which one. The typed name stays in the page until Save as new.
+  function drawPresets(panel, presets, w, el, button, row) {
+    var names = presets.names || [];
+    var picks = row();
+    var box = el('input', 'fp-input');
+
+    names.forEach(function (name) { picks.appendChild(button(name, 'presetpick|' + encodeURIComponent(name), true, name === presets.picked ? 'fp-on' : '')); });
+    if (names.length) panel.appendChild(picks);
+    if (presets.none) panel.appendChild(el('div', 'fp-hint', presets.none));
+    panel.appendChild(row('fp-row', button(w.loadPreset, 'presetload', !!presets.picked, ''), button(w.updatePreset, 'presetupdate', !!presets.picked, '')));
+    box.setAttribute('type', 'text');
+    box.setAttribute('maxlength', '40');
+    box.setAttribute('placeholder', w.presetName);
+    box.value = presetText;
+    box.addEventListener('input', function () { presetText = box.value; });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter') send('presetnew|' + encodeURIComponent(presetText)); });
+    panel.appendChild(row('fp-row', box, button(w.newPreset, 'presetnew', true, '')));
+    if (presets.hint) panel.appendChild(el('div', 'fp-small', presets.hint));
+  }
+
+  function keepTyping(panel) {
+    var box = panel.querySelector('.fp-input');
+
+    if (box && box.focus) box.focus();
   }
 
   function drawSelected(panel, sel, w, el, button, row) {
@@ -249,6 +288,8 @@
       return;
     }
 
+    if (act === 'presetnew') act += '|' + encodeURIComponent(presetText);
+
     send(act);
   }
 
@@ -256,6 +297,7 @@
   function toggleFold(which) {
     if (which === 'fine') fineOpen = !fineOpen;
     if (which === 'add') addOpen = !addOpen;
+    if (which === 'presets') presetsOpen = !presetsOpen;
 
     show(view);
   }

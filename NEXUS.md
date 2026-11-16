@@ -30,6 +30,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Check floor[/b]: finds spots that overlap, reach into a wall, block a doorway, can't be walked up to, or leave a gap too narrow to walk through, and shows them one by one.[/*]
 [*][b]Size[/b]: change a small, medium or large spot to either of the other two sizes.[/*]
 [*][b]Delete, Reset and Undo[/b]: delete a spot you added, reset one of the game's spots to its default place and size, or undo the last change.[/*]
+[*][b]Presets[/b]: save your spots under a name and load them again later. Each home has its own presets.[/*]
 [*][b]Saved as you go[/b]: every change is saved right away to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
 [*][b]Works in the game[/b]: a new spot is a real spot you can build on, and a moved or resized spot works at its new place and size.[/*]
 [*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is moved to the right place when you load a game.[/*]
@@ -51,7 +52,7 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.1.20719. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.1.21271. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Floor Plan does not load without it. It keeps the editor keys quiet while you type, applies settings changed on the Mod Manager's Mods screen without a restart, and holds code Floor Plan shares with other mods.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.[/*]
@@ -111,6 +112,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]网格、通行间隙与朝向箭头[/b]：选中槽位周围的地面显示 10 厘米的网格（每格为一步），两个槽位之间过窄无法通行时地面显示为红色，箭头显示选中槽位的朝向。[/*]
 [*][b]尺寸[/b]：小、中、大槽位可以改成另外两种尺寸。[/*]
 [*][b]删除、恢复和撤销[/b]：删除你添加的槽位，把游戏原有的槽位恢复为默认位置和尺寸，或撤销上一步更改。[/*]
+[*][b]预设[/b]：把当前的家具槽位存为命名的预设，之后可以再次载入。每个家都有自己的预设。[/*]
 [*][b]随改随存[/b]：每次更改都会立即保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]。[/*]
 [*][b]在游戏中生效[/b]：新增的槽位是真正可以摆放家具的槽位，移动或改尺寸的槽位按你设置的位置和尺寸生效。[/*]
 [*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会移到正确的位置。[/*]
@@ -129,7 +131,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.1.20719。游戏更新后，在模组更新之前可能无法使用。[/*]
+[*]Survival Log 1.1.21271。游戏更新后，在模组更新之前可能无法使用。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它户型规划不会加载。它让编辑器按键在输入文字时不响应，并让在 Mod Manager「模组」界面修改的设置无需重启即可生效，还提供户型规划与其他模组共用的部分。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 或更新版本，让不再适合所在槽位的家具存入包裹仓库，而不是放到屋外空地。[/*]

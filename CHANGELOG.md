@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- **Presets**: save your spots as a named preset and load them again later. In the editor, open **Presets** under the Snap button. Pick a preset, then **Load** sets your spots to match it, and **Update** saves your current spots into it. Type a name and click **Save as new** to make a new one. Each home has its own presets, saved in `BepInEx\config\FloorPlan\presets`. Undo takes back a load.
+- A preset spot that would sit on a locked spot is left out when you load it.
+
 ## 0.4.2
 
 - Clearer wording in the settings and on the editor panel.

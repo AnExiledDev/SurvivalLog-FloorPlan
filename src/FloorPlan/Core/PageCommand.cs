@@ -62,6 +62,18 @@ public abstract record PageCommand
     /// <summary>Learn the talent that opens the selected locked spot.</summary>
     public sealed record Buy : PageCommand;
 
+    /// <summary>Pick the preset that Load and Update work on. Names travel URL-encoded, so a "|" in one can't split the message.</summary>
+    public sealed record PresetPick(string Name) : PageCommand;
+
+    /// <summary>Load the picked preset into the layout.</summary>
+    public sealed record PresetLoad : PageCommand;
+
+    /// <summary>Save the current layout into the picked preset.</summary>
+    public sealed record PresetUpdate : PageCommand;
+
+    /// <summary>Save the current layout as a new preset of this name, as typed.</summary>
+    public sealed record PresetNew(string Name) : PageCommand;
+
     /// <summary>The page script just installed itself.</summary>
     public sealed record Ready : PageCommand;
 
@@ -99,6 +111,10 @@ public abstract record PageCommand
             ("undo", 1) => new Undo(),
             ("deselect", 1) => new Deselect(),
             ("buy", 1) => new Buy(),
+            ("presetpick", 2) => new PresetPick(Uri.UnescapeDataString(parts[1])),
+            ("presetload", 1) => new PresetLoad(),
+            ("presetupdate", 1) => new PresetUpdate(),
+            ("presetnew", 2) => new PresetNew(Uri.UnescapeDataString(parts[1])),
             ("ready", 1) => new Ready(),
             ("noscript", 1) => new NoScript(),
             _ => new Unknown(message),
