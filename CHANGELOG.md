@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.3
+
+- New setting `UninstallPrep` (off by default). Turn it on before you remove Floor Plan, then load and save each save you want to keep. Your homes go back to the default spots, and furniture that has no spot without the mod is packed up and taken out. The Uninstall steps in the readme walk you through it.
+- A new spot never gets the name of a spot you deleted. Your layout is shared by every save of that home, so before this, furniture in another save could end up on the new spot.
+- A piece that can't be packed up right now, for example because someone is using it, now keeps what sits on it too. Before, the things on it were taken out while the piece stayed.
+- `AllFree` no longer opens spots on a basement or upstairs you haven't built yet.
+- The Unlock button no longer offers a talent level you can't learn yet. When a spot needs a level two above yours, it asks for the level between first.
+- A home can have up to 999 new spots. The editor tells you when it's full.
+- Floor Plan now checks for a new map only when a game starts, a trip starts or you come home, instead of every second.
+- Long file paths on the panel no longer break in the middle of a word when they don't have to.
+
 ## 0.5.2
 
 - Clearer wording on the editor panel and in the settings.

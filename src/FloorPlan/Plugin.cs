@@ -21,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.5.2";
+    private const string Version = "0.5.3";
 
     public override void Load()
     {
@@ -61,6 +61,9 @@ public sealed class Plugin : BasePlugin
         var buyInEditor = Config.Bind("Unlocks", "BuyInEditor", false,
             "In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first.\n" +
             "在家具槽位编辑器中选中未解锁的家具槽位时显示「解锁」按钮，直接为你学会对应的扩建天赋，花费与天赋界面相同的信念点，也需要先学会相同的前置天赋。");
+        var uninstallPrep = Config.Bind("Uninstall", "UninstallPrep", false,
+            "Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. The spot editor is hidden while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved.\n" +
+            "移除户型规划模组之前请先打开此项，然后读取存档。家里会恢复成游戏原本的家具槽位。被移动过的家具槽位上的家具会跟着回到原位；放在户型规划新增的家具槽位上、或已放不下的家具，会像删除家具槽位时一样被打包拿走。此项打开期间家具槽位编辑器会隐藏。然后存档。每个还要继续玩的存档都要这样做一次，之后退出游戏，再删除 FloorPlan.dll。再关掉此项会恢复你的布局，但家具不会搬回来。移动了哪些家具写在 floor-plan.log 里。");
         var log = new ModLog(Log, "floor-plan.log");
         var hooks = new PatchKit(new Harmony(Guid), log.Write);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
@@ -72,15 +75,17 @@ public sealed class Plugin : BasePlugin
 
         var live = new LiveSpots(layouts, game.PlayerSelectId, log.Write);
         var page = new WebPage(typeof(Plugin).Assembly, "FloorPlan.page.js", "window.__slfloorplan", PageCommand.Prefix + "noscript", log.Write);
-        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write), new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
+        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write, log.WriteError), new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
         ClickCatcher.Apply(hooks);
         LoadHook.Apply(hooks);
+        StartHook.Apply(hooks);
         UnlockPatches.Apply(hooks);
 
         LiveSettings.Watch(enabled, session.UseEnabled);
         LiveSettings.Watch(buyInEditor, session.UseBuying);
+        LiveSettings.Watch(uninstallPrep, session.UseUninstallPrep);
         LiveSettings.Watch(allFree, isAllFree =>
         {
             UnlockPatches.UseAllFree(isAllFree);

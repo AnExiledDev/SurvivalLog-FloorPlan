@@ -33,7 +33,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Presets[/b]: save your spots under a name and load them again later. Each home has its own presets.[/*]
 [*][b]Saved as you go[/b]: every change is saved right away to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
 [*][b]Works in the game[/b]: a new spot is a real spot you can build on, and a moved or resized spot works at its new place and size.[/*]
-[*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is moved to the right place when you load a game.[/*]
+[*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is moved to the right place when you load a game. Every save of a home uses the same layout, so furniture on a spot you deleted or made smaller since that save was last played is packed up when you load it.[/*]
 [*][b]Furniture that no longer fits is taken out when you click Done[/b]: it goes into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] if you have it, otherwise into the yard. If the yard is full, it goes into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
 [/list]
 
@@ -69,9 +69,10 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 
 [size=5]Uninstall[/size]
 [list=1]
-[*]In each home you changed, open the Layout screen, click [b]Edit spots[/b], delete every spot you added and [b]Reset[/b] every game spot you changed.[/*]
-[*]Click [b]Done[/b]. The furniture on the deleted spots is packed up and taken out.[/*]
-[*]Save, quit, and delete [font=Courier New]FloorPlan.dll[/font] from [font=Courier New]BepInEx\plugins[/font].[/*]
+[*]Turn on [font=Courier New]UninstallPrep[/font] on the Mod Manager's Mods screen, or in the cfg file.[/*]
+[*]Load your save. Your home goes back to the default spots, and furniture that has no spot without the mod is packed up and taken out.[/*]
+[*]Save the game. Do the same for every save you want to keep playing.[/*]
+[*]Quit, and delete [font=Courier New]FloorPlan.dll[/font] from [font=Courier New]BepInEx\plugins[/font].[/*]
 [/list]
 
 [size=5]Configuration[/size]
@@ -115,7 +116,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]预设[/b]：把当前的家具槽位存为命名的预设，之后可以再次载入。每个家都有自己的预设。[/*]
 [*][b]随改随存[/b]：每次更改都会立即保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]。[/*]
 [*][b]在游戏中生效[/b]：新增的槽位是真正可以摆放家具的槽位，移动或改尺寸的槽位按你设置的位置和尺寸生效。[/*]
-[*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会移到正确的位置。[/*]
+[*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会移到正确的位置。同一个家的所有存档共用一份布局，所以读取某个存档时，如果上次玩它之后你删除了槽位或把槽位改小，上面的家具会被收起。[/*]
 [*][b]点「完成」时取出不再适合的家具[/b]：安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地。屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
 [/list]
 
@@ -148,9 +149,10 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 [size=5]卸载[/size]
 [list=1]
-[*]在每个改过的家中打开「布局」界面，点「编辑家具槽位」，删除所有你添加的槽位，并把改过的游戏槽位「重置」。[/*]
-[*]点「完成」，已删除槽位上的家具会被收起并取出。[/*]
-[*]存档并退出，然后从 [font=Courier New]BepInEx\plugins[/font] 删除 [font=Courier New]FloorPlan.dll[/font]。[/*]
+[*]在 Mod Manager 的「模组」界面或配置文件中打开 [font=Courier New]UninstallPrep[/font]。[/*]
+[*]读取存档。家里会恢复成游戏原本的槽位，没有本模组就没有槽位可放的家具会被收起并取出。[/*]
+[*]存档。每个还要继续玩的存档都这样做一次。[/*]
+[*]退出游戏，然后从 [font=Courier New]BepInEx\plugins[/font] 删除 [font=Courier New]FloorPlan.dll[/font]。[/*]
 [/list]
 
 [size=5]配置[/size]

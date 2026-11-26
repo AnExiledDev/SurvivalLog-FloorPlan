@@ -22,12 +22,14 @@ internal sealed class FurnitureFixer
 
     private readonly LiveSpots _live;
     private readonly Action<string> _log;
+    private readonly Action<string> _error;
     private readonly HashSet<string> _reported = new();
 
-    public FurnitureFixer(LiveSpots live, Action<string> log)
+    public FurnitureFixer(LiveSpots live, Action<string> log, Action<string> error)
     {
         _live = live;
         _log = log;
+        _error = error;
     }
 
     /// <summary>Moves furniture with its spots, and sends away what no longer fits when <paramref name="mayDisplace"/>.</summary>
@@ -132,10 +134,18 @@ internal sealed class FurnitureFixer
 
     /// <summary>
     /// Sends the piece away, what sits on it first. When any of that has to stay, or the game says the piece cannot be
-    /// taken down now (it is in use, say), it stays.
+    /// taken down now (it is in use, say), it stays. The game also refuses a piece while things sit on it, so that one
+    /// reason is asked about only after they are gone; any other reason keeps the piece and everything on it.
     /// </summary>
     private Destination Displace(Game game, Furniture furniture, string slot)
     {
+        if (IsBlockedByMoreThanWhatSitsOnIt(furniture, out var busy))
+        {
+            _log($"furniture {furniture.AgentConfigId} on {slot} stays with what sits on it: the game will not take it down now ({busy})");
+
+            return Destination.Kept;
+        }
+
         var children = game.World._SubSlotManager?.CollectChildren(furniture);
 
         if (children != null)
@@ -171,10 +181,40 @@ internal sealed class FurnitureFixer
         }
 
         DropContents(game, furniture, position);
-        AE_DisableFurniture.DemolishFurniture(furniture);
+        TakeDown(game, furniture, configId, where);
         _log($"furniture {configId} (color {dye}) on {slot} no longer fits: sent to {where}");
 
         return where;
+    }
+
+    private static bool IsBlockedByMoreThanWhatSitsOnIt(Furniture furniture, out string tip)
+    {
+        var isBlocked = AE_DisableFurniture.TryGetDemolishBlockTip(furniture, out var said);
+
+        tip = said ?? "";
+
+        return isBlocked && tip != GameKey.Text_Furniture_RemoveBlocked_SubSlotOccupied;
+    }
+
+    /// <summary>
+    /// The game's take-down. Its package is already delivered by now, so a piece still standing afterwards means
+    /// the player has two of it: that is reported as an error, never silently.
+    /// </summary>
+    private void TakeDown(Game game, Furniture furniture, int configId, Destination where)
+    {
+        var id = furniture.InstanceId;
+
+        try
+        {
+            AE_DisableFurniture.DemolishFurniture(furniture);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("taking furniture down", ex);
+        }
+
+        if (game.Agents.GetAgent(id) is { } left && left.TryCast<Furniture>() is { _IsShow_k__BackingField: true })
+            _error($"furniture {configId} was sent to {where} but the game did not take it down, so there may be two of it now");
     }
 
     /// <summary>What a storage piece holds goes on the floor where it stood, as the game does when it packs one up.</summary>

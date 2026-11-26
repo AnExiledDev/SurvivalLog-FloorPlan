@@ -19,7 +19,7 @@ public static class LiveRows
 {
     public const int FirstId = 9_000_000;
 
-    private const int PerHome = 1000;
+    private const int PerHome = FloorLayout.MaxNumber + 1;
 
     /// <summary>
     /// The rows for the layouts. A changed spot keeps its type unless it moves between sizes; a changed spot the game

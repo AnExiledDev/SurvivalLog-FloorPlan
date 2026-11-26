@@ -31,7 +31,15 @@ public static class SpotTalents
 }
 
 /// <summary>What the game says about a locked spot's talent: its name, price, whether it is owned and can be learned now.</summary>
-public sealed record LockFacts(string TalentName, int Cost, bool IsOwned, bool ArePrerequisitesMet, int Points);
+public sealed record LockFacts(string TalentName, int Cost, bool IsOwned, bool ArePrerequisitesMet, int Points)
+{
+    /// <summary>
+    /// The facts from the player's level of the talent and the level the spot needs. The game learns one level at a time,
+    /// so a level more than one above the player's needs the ones between learned first, whatever its conditions say.
+    /// </summary>
+    public static LockFacts Of(string talentName, int cost, int currentLevel, int neededLevel, bool areConditionsMet, int points) =>
+        new(talentName, cost, currentLevel >= neededLevel, areConditionsMet && currentLevel >= neededLevel - 1, points);
+}
 
 /// <summary>Where a spot stands on being unlocked, as the editor panel shows it.</summary>
 public abstract record LockState

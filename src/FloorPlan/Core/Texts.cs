@@ -42,6 +42,7 @@ public static class Texts
         public const string SnapOn = "snapOn";
         public const string SnapOff = "snapOff";
         public const string OnLocked = "onLocked";
+        public const string HomeFull = "homeFull";
         public const string Bought = "bought";
         public const string BuyFailed = "buyFailed";
         public const string BoughtStillLocked = "boughtStillLocked";
@@ -91,6 +92,7 @@ public static class Texts
         [Keys.ProblemShown] = new("The spot with the problem is selected.", "已选中有问题的家具槽位。"),
         [Keys.SnapOn] = new("Snap is on: spots you add or move line up with walls and nearby spots.", "吸附已开启：添加或移动的家具槽位会与墙壁和附近的家具槽位对齐。"),
         [Keys.SnapOff] = new("Snap is off: spots go exactly where you click.", "吸附已关闭：家具槽位会放在点击的位置。"),
+        [Keys.HomeFull] = new("This home already has 999 new spots, the most Floor Plan can add. Delete one to add another.", "这个家新增的家具槽位已达上限 999 个。删除一个后才能再添加。"),
         [Keys.OnLocked] = new("That would put the spot on top of a locked spot. Pick another place.", "这样会与一个未解锁的家具槽位重叠，请换个位置。"),
         [Keys.Bought] = new("Spot unlocked.", "家具槽位已解锁。"),
         [Keys.BuyFailed] = new("The unlock didn't go through. See BepInEx/floor-plan.log.", "解锁失败，详见 BepInEx/floor-plan.log。"),

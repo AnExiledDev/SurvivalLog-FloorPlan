@@ -18,6 +18,12 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `AllFree` | `false` | Opens every locked furniture spot in your home for free, so you can build on the extra spots without learning their Expansion talents. Turn it off and the spots lock again. Furniture already on them stays. |
 | `BuyInEditor` | `false` | In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first. |
 
+## Uninstall
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `UninstallPrep` | `false` | Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. The spot editor is hidden while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved. |
+
 ## Keys
 
 | Setting | Default | What it does |

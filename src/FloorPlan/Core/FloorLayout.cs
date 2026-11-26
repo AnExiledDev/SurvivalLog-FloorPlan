@@ -13,16 +13,26 @@ public sealed class FloorLayout
     public const int MaxUndo = 200;
     public const string NewNamePrefix = "FloorPlan_";
 
+    /// <summary>The highest number a new spot's name can have: the game's table has room for 999 new spots per home.</summary>
+    public const int MaxNumber = 999;
+
     private readonly List<List<EditedSpot>> _undo = new();
     private List<EditedSpot> _spots;
 
-    public FloorLayout(Home home, IEnumerable<EditedSpot>? spots = null)
+    public FloorLayout(Home home, IEnumerable<EditedSpot>? spots = null, int highestNumber = 0)
     {
         Home = home;
         _spots = new List<EditedSpot>(spots ?? Array.Empty<EditedSpot>());
+        HighestNumber = highestNumber;
     }
 
     public Home Home { get; }
+
+    /// <summary>
+    /// The highest number a new spot here has ever had. Kept in the file, so a deleted spot's name is not given to a
+    /// new spot: another save of the character may still have furniture on the old one.
+    /// </summary>
+    public int HighestNumber { get; private set; }
 
     public IReadOnlyList<EditedSpot> Spots => _spots;
 
@@ -34,13 +44,16 @@ public sealed class FloorLayout
 
     public EditedSpot? Find(string name) => _spots.Find(spot => spot.Name == name);
 
-    /// <summary>Adds a new spot under the next free name, which it returns.</summary>
-    public string Add(int type, int map, int room, Pose pose)
+    /// <summary>Adds a new spot under the next name, which it returns, or null when the home has no name left.</summary>
+    public string? Add(int type, int map, int room, Pose pose)
     {
-        var name = NextName();
+        if (NextNumber() is not { } number) return null;
+
+        var name = NameOf(number);
 
         Remember();
         _spots.Add(new EditedSpot(name, true, type, map, room, pose));
+        HighestNumber = Math.Max(HighestNumber, number);
 
         return name;
     }
@@ -87,17 +100,41 @@ public sealed class FloorLayout
     }
 
     /// <summary>
-    /// FloorPlan_ then the home's key and a two-digit number, the lowest one free. Every home's spots sit in one table
-    /// in the game, so the home's key keeps the three homes' new spots apart.
+    /// FloorPlan_ then the home's key and a number of at least two digits. Every home's spots sit in one table in the
+    /// game, so the home's key keeps the three homes' new spots apart.
     /// </summary>
-    public string NextName()
-    {
-        for (var number = 1; ; number++)
-        {
-            var name = NewNamePrefix + Home.Key + "_" + number.ToString("00", CultureInfo.InvariantCulture);
+    public string NameOf(int number) => NewNamePrefix + Home.Key + "_" + number.ToString("00", CultureInfo.InvariantCulture);
 
-            if (Find(name) == null) return name;
+    /// <summary>
+    /// The number after the highest one ever used here. Only once the numbers run out is a free lower one used again,
+    /// and when all of them are taken there is none.
+    /// </summary>
+    public int? NextNumber()
+    {
+        var highest = HighestNumber;
+
+        foreach (var spot in _spots)
+        {
+            if (NumberOf(spot.Name) is { } number) highest = Math.Max(highest, number);
         }
+
+        if (highest < MaxNumber) return highest + 1;
+
+        for (var number = 1; number <= MaxNumber; number++)
+        {
+            if (Find(NameOf(number)) == null) return number;
+        }
+
+        return null;
+    }
+
+    private int? NumberOf(string name)
+    {
+        var prefix = NewNamePrefix + Home.Key + "_";
+
+        if (!name.StartsWith(prefix, StringComparison.Ordinal)) return null;
+
+        return int.TryParse(name.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number : null;
     }
 
     private void Remember()

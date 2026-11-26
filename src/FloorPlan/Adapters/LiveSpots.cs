@@ -54,12 +54,19 @@ internal sealed class LiveSpots
     private readonly HashSet<string> _touched = new();
     private readonly HashSet<string> _moved = new();
     private float _nextCheck;
+    private readonly CheckWindow _window = new();
+    private bool _isUsingLayouts = true;
+
+    // While the layouts are off, every spot they name: a save loaded meanwhile still has its furniture where they put it.
+    private readonly HashSet<string> _laidOutWhileOff = new();
+    private readonly Func<bool> _isSettled;
 
     public LiveSpots(IReadOnlyDictionary<string, FloorLayout> layouts, Func<int> playerSelectId, Action<string> log)
     {
         _layouts = layouts;
         _playerSelectId = playerSelectId;
         _log = log;
+        _isSettled = IsSettled;
     }
 
     /// <summary>The spot as the game made it, before any layout: null for a spot Floor Plan made or the game does not have.</summary>
@@ -74,22 +81,29 @@ internal sealed class LiveSpots
     }
 
     /// <summary>Whether a layout changes the spot, or did earlier this game, or Floor Plan made it.</summary>
-    public bool IsTouched(string name) => _touched.Contains(name) || LiveRows.IsOurs(name);
+    public bool IsTouched(string name) => _touched.Contains(name) || LiveRows.IsOurs(name) || _laidOutWhileOff.Contains(name);
 
     /// <summary>Whether the spot's place differs, or differed earlier this game, from where the game put it.</summary>
-    public bool IsMoved(string name) => _moved.Contains(name) || LiveRows.IsOurs(name);
+    public bool IsMoved(string name) => _moved.Contains(name) || LiveRows.IsOurs(name) || _laidOutWhileOff.Contains(name);
 
     /// <summary>Whether the loaded home's markers are found and its spots are in place, so its furniture can be checked.</summary>
     public bool IsHomeReady => _map != IntPtr.Zero && _markersMap == _map && _root != null;
 
-    /// <summary>Called every frame: applies again when the game made a new table or map, or loaded a home.</summary>
+    /// <summary>
+    /// Called every frame: after start-up and each start of play, applies again when the game made a new table or map,
+    /// and looks for the markers of a home until they are found.
+    /// </summary>
     public void Tick()
     {
         var now = Time.unscaledTime;
 
+        if (StartHook.TryTake()) _window.Open(now);
+
         if (now < _nextCheck) return;
 
         _nextCheck = now + CheckSeconds;
+
+        if (!_window.IsOpen(now, StartHook.IsWatching, _isSettled)) return;
 
         if (IsTableNew() || IsMapNew()) Apply();
         else if (_root == null && _map != IntPtr.Zero && now >= _nextRootSearch) ApplyLoadedHomeSafely();
@@ -101,8 +115,28 @@ internal sealed class LiveSpots
         _rootWait = FirstRootWait;
         _nextRootSearch = 0;
         _root = null;
+        _window.Open(Time.unscaledTime);
         Apply();
     }
+
+    /// <summary>Puts the layouts in, or with false only the default spots (UninstallPrep).</summary>
+    public void UseLayouts(bool isUsing)
+    {
+        _isUsingLayouts = isUsing;
+        _laidOutWhileOff.Clear();
+
+        if (!isUsing)
+        {
+            foreach (var layout in _layouts.Values)
+            {
+                foreach (var spot in layout.Spots) _laidOutWhileOff.Add(spot.Name);
+            }
+        }
+
+        Apply();
+    }
+
+    private bool IsSettled() => _table != IntPtr.Zero && !IsTableNew() && !IsMapNew() && (_map == IntPtr.Zero || _root != null);
 
     private void ApplyLoadedHomeSafely()
     {
@@ -160,7 +194,7 @@ internal sealed class LiveSpots
 
             if (isNew) SnapshotRows(table);
 
-            var plan = LiveRows.Plan(_layouts.Values, OriginalRow);
+            var plan = LiveRows.Plan(_isUsingLayouts ? _layouts.Values : Array.Empty<FloorLayout>(), OriginalRow);
 
             foreach (var changed in plan.Changed)
             {
@@ -258,7 +292,7 @@ internal sealed class LiveSpots
 
         // The markers are read even without a layout: the editor reads the game's spots through them.
         if (map == null || !FindMarkers(map.Pointer)) return;
-        if (Homes.Find(_playerSelectId()) is not { } home || !_layouts.TryGetValue(home.Key, out var layout)) return;
+        if (!_isUsingLayouts || Homes.Find(_playerSelectId()) is not { } home || !_layouts.TryGetValue(home.Key, out var layout)) return;
 
         foreach (var spot in layout.Spots)
         {

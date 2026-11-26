@@ -24,7 +24,6 @@ internal sealed record EditorKeys(
 internal sealed class EditorSession
 {
     /// <summary>How often a change of the game's language is looked for while the panel is up.</summary>
-    private const float LanguageCheckSeconds = 1f;
 
     private static readonly Func<bool> IsTyping = () => ExiledToolkit.Typing.IsActive;
 
@@ -42,6 +41,7 @@ internal sealed class EditorSession
     private readonly HashSet<int> _seenViewFloors = new();
 
     private bool _isEnabled = true;
+    private bool _isUninstalling;
     private EditorKeys _keys = EditorKeys.None;
     private WalkSettings _walk = WalkSettings.Default;
     private int _narrowGaps;
@@ -53,7 +53,6 @@ internal sealed class EditorSession
     private bool _isViewDirty;
     private bool _areBoxesDirty;
     private bool _wasChinese;
-    private float _nextLanguageCheck;
     private bool _isFixPending;
     private bool _snap = true;
     private bool _hasPreview;
@@ -84,6 +83,23 @@ internal sealed class EditorSession
     {
         _isEnabled = isEnabled;
         _isViewDirty = true;
+    }
+
+    /// <summary>
+    /// Called on the main thread at start and after each change of the UninstallPrep setting. While it is on, the game's
+    /// own spots are back, the editor is hidden, and the loaded home's furniture is put right for them: moved spots take
+    /// their furniture back, and what is on a new spot or no longer fits is sent away. Turning it off puts the layouts
+    /// back; the furniture stays where it went.
+    /// </summary>
+    public void UseUninstallPrep(bool isOn)
+    {
+        if (isOn == _isUninstalling) return;
+
+        _isUninstalling = isOn;
+        _isViewDirty = true;
+        _live.UseLayouts(!isOn);
+        _isFixPending = isOn;
+        _log(isOn ? "Uninstall prep is on: the default spots are back, and furniture is put right once a home is loaded" : "Uninstall prep is off: the layouts are back");
     }
 
     public void UseKeys(EditorKeys keys) => _keys = keys;
@@ -126,7 +142,7 @@ internal sealed class EditorSession
 
         KeepLive();
 
-        var isInLayout = _isEnabled && _game.IsInLayout();
+        var isInLayout = _isEnabled && !_isUninstalling && _game.IsInLayout();
 
         if (!isInLayout)
         {
@@ -141,7 +157,6 @@ internal sealed class EditorSession
             while (ClickCatcher.TryTake(out var click)) Click(click);
 
             if (_editor != null) Keys();
-            if (Time.unscaledTime >= _nextLanguageCheck) CheckLanguage();
             if (_isViewDirty) ShowPanel();
             if (_areBoxesDirty) DrawBoxes();
 
@@ -476,20 +491,12 @@ internal sealed class EditorSession
         if (_seenViewFloors.Add(floor)) _log($"Layout shows floor {floor} ({Floors.Label(floor)})");
     }
 
-    private void CheckLanguage()
-    {
-        _nextLanguageCheck = Time.unscaledTime + LanguageCheckSeconds;
-
-        if (GameLanguage.IsChinese() != _wasChinese) _isViewDirty = true;
-    }
-
     private void ShowPanel()
     {
         _isViewDirty = false;
         _wasChinese = GameLanguage.IsChinese();
-        _nextLanguageCheck = Time.unscaledTime + LanguageCheckSeconds;
 
-        if (!_isEnabled)
+        if (!_isEnabled || _isUninstalling)
         {
             Show(null);
 

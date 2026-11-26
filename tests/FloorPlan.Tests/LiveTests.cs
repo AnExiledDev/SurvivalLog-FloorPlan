@@ -315,3 +315,41 @@ public class FixReportTests
         Assert.False(tally.IsEmpty);
     }
 }
+
+/// <summary>The spots stop looking for a new map once all is in place, and look again when play starts.</summary>
+public class CheckWindowTests
+{
+    [Fact]
+    public void Checks_run_at_start_up_until_all_is_in_place_then_stop()
+    {
+        var window = new CheckWindow();
+
+        Assert.True(window.IsOpen(1, true, () => true));
+        Assert.True(window.IsOpen(CheckWindow.MinSeconds + 5, true, () => false));
+        Assert.False(window.IsOpen(CheckWindow.MinSeconds + 6, true, () => true));
+        Assert.False(window.IsOpen(CheckWindow.MinSeconds + 600, true, () => false));
+    }
+
+    [Fact]
+    public void A_start_of_play_checks_again_for_a_while_even_when_all_looks_in_place()
+    {
+        // The game can still be making the new map right after the start, so the old one looks fine for a moment.
+        var window = new CheckWindow();
+
+        window.IsOpen(CheckWindow.MinSeconds, true, () => true);
+        window.Open(100);
+
+        Assert.True(window.IsOpen(100 + CheckWindow.MinSeconds - 1, true, () => true));
+        Assert.False(window.IsOpen(100 + CheckWindow.MinSeconds, true, () => true));
+    }
+
+    [Fact]
+    public void Without_the_start_hook_the_checks_never_stop()
+    {
+        var window = new CheckWindow();
+
+        window.IsOpen(CheckWindow.MinSeconds, true, () => true);
+
+        Assert.True(window.IsOpen(1000, false, () => true));
+    }
+}

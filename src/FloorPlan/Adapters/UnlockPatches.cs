@@ -65,7 +65,7 @@ internal static class UnlockPatches
 
         try
         {
-            if (GameSingleton.Existing<ConfigManager>() is { } config && IsFurnitureSpot(config, slotName)) __result = true;
+            if (GameSingleton.Existing<ConfigManager>() is { } config && IsFurnitureSpot(config, slotName) && IsFloorOpen(config, slotName)) __result = true;
         }
         catch (Exception ex)
         {

@@ -48,7 +48,7 @@ internal sealed class LayoutStore
 
             _log($"{home.FileName}: {read.Spots.Count} spot(s) loaded");
 
-            return new FloorLayout(home, read.Spots);
+            return new FloorLayout(home, read.Spots, read.HighestNumber);
         }
         catch (Exception ex)
         {

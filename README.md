@@ -34,7 +34,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 - **Works in the game**: a new spot is a real spot you can build on. A moved or resized spot works at its new place and size, including where your character stands to use the furniture.
 - **Furniture moves with its spot**: when you move or turn a spot, the furniture on it moves right away.
 - **Furniture that no longer fits is taken out when you click Done**: when a spot gets smaller or you delete a spot you added, the furniture on it is packed up when you click **Done**. It goes into [Package Bank](https://www.nexusmods.com/survivallog/mods/79) if you have that mod, otherwise into the yard. If the yard is full it goes into the shopping bags, then into your backpack until that is full, then onto the floor by the front door. A storage piece drops what it held where it stood, the same as when you pack one up in the game. A piece that can't be packed up right now, for example because someone is using it, stays where it is, and the message says so.
-- **Fixed when you load**: when you load a game, furniture on a changed spot is moved to where the spot is now.
+- **Fixed when you load**: when you load a game, furniture on a changed spot is moved to where the spot is now. Every save of a home uses the same layout, so when you load a save, furniture on a spot you deleted or made smaller since it was last played is packed up and taken out, the same as when you click **Done**.
 - **Log file**: what the editor did is written to `BepInEx\floor-plan.log`.
 
 Doors, windows and tower defense spots can't be selected, added, moved or resized.
@@ -74,9 +74,10 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 
 Furniture on a spot Floor Plan added has no spot without the mod, so take it out first:
 
-1. Open the Layout screen in each home you changed, click **Edit spots**, delete every spot you added and **Reset** every game spot you changed.
-2. Click **Done**. The furniture on the deleted spots is packed up and taken out.
-3. Save, quit, and delete `FloorPlan.dll` from `BepInEx\plugins`. You can delete the layout files in `BepInEx\config\FloorPlan` too.
+1. Turn on `UninstallPrep` (Mod Manager's Mods screen, or `BepInEx\config\com.dev.survivallog.floorplan.cfg`).
+2. Load your save. Your home goes back to the default spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out.
+3. Save the game. Do the same for every save you want to keep playing.
+4. Quit, and delete `FloorPlan.dll` from `BepInEx\plugins`. Your layouts stay in `BepInEx\config\FloorPlan`; delete that folder too if you don't want them.
 
 ## Feedback and bug reports
 

@@ -104,7 +104,7 @@ internal sealed class SpotLocks
         var prerequisitesMet = talent.ConditionSetId <= 0 || world?._ConditionSetManager?.CheckConditionSet(talent.ConditionSetId, 0, false) == true;
         var title = ConstantTextTools.GetLocalText(talent.NameKey);
 
-        return new LockFacts(string.IsNullOrEmpty(title) ? talent.NameKey : title, talent.Cost, CurrentLevel(world, talent.TalentId) >= talent.Level, prerequisitesMet, points);
+        return LockFacts.Of(string.IsNullOrEmpty(title) ? talent.NameKey : title, talent.Cost, CurrentLevel(world, talent.TalentId), talent.Level, prerequisitesMet, points);
     }
 
     /// <summary>

@@ -184,7 +184,9 @@ public sealed class Editor
         {
             if (IsIntoLocked(null, new EditedSpot("", true, type, map, room, place.Pose))) return Outcome.Unchanged(Texts.Keys.OnLocked);
 
-            Selected = Layout.Add(type, map, room, place.Pose);
+            if (Layout.Add(type, map, room, place.Pose) is not { } added) return Outcome.Unchanged(Texts.Keys.HomeFull);
+
+            Selected = added;
 
             return Outcome.Changed(Texts.Keys.Added);
         }
@@ -315,8 +317,10 @@ public sealed class Editor
 
         if (IsIntoLocked(null, new EditedSpot("", true, spot.Type, spot.Map, room, pose))) return Outcome.Unchanged(Texts.Keys.OnLocked);
 
+        if (Layout.Add(spot.Type, spot.Map, room, pose) is not { } added) return Outcome.Unchanged(Texts.Keys.HomeFull);
+
         Mode = new ClickMode.Picking();
-        Selected = Layout.Add(spot.Type, spot.Map, room, pose);
+        Selected = added;
 
         return Outcome.Changed(Texts.Keys.AddedBeside);
     }

@@ -25,6 +25,7 @@ public static class LayoutFile
             json.WriteNumber("format", Format);
             json.WriteString("home", layout.Home.Key);
             json.WriteNumber("playerSelectId", layout.Home.Id);
+            json.WriteNumber("highestNumber", layout.HighestNumber);
             json.WriteStartArray("spots");
 
             foreach (var spot in layout.Spots) WriteSpot(json, spot);
@@ -47,9 +48,11 @@ public static class LayoutFile
             using var document = JsonDocument.Parse(text);
             var root = document.RootElement;
 
-            if (root.ValueKind != JsonValueKind.Object) return new LayoutRead(spots, 0, "not a layout file");
-            if (!root.TryGetProperty("format", out var format) || !format.TryGetInt32(out var number) || number != Format) return new LayoutRead(spots, 0, "unknown format");
-            if (!root.TryGetProperty("spots", out var list) || list.ValueKind != JsonValueKind.Array) return new LayoutRead(spots, 0, null);
+            if (root.ValueKind != JsonValueKind.Object) return new LayoutRead(spots, 0, "not a layout file", 0);
+            if (!root.TryGetProperty("format", out var format) || !format.TryGetInt32(out var number) || number != Format) return new LayoutRead(spots, 0, "unknown format", 0);
+            var highest = TryInt(root, "highestNumber", out var kept) && kept > 0 ? kept : 0;
+
+            if (!root.TryGetProperty("spots", out var list) || list.ValueKind != JsonValueKind.Array) return new LayoutRead(spots, 0, null, highest);
 
             foreach (var element in list.EnumerateArray())
             {
@@ -57,11 +60,11 @@ public static class LayoutFile
                 else skipped++;
             }
 
-            return new LayoutRead(spots, skipped, null);
+            return new LayoutRead(spots, skipped, null, highest);
         }
         catch (JsonException ex)
         {
-            return new LayoutRead(spots, 0, "not valid JSON: " + ex.Message);
+            return new LayoutRead(spots, 0, "not valid JSON: " + ex.Message, 0);
         }
     }
 
@@ -146,5 +149,8 @@ public static class LayoutFile
     }
 }
 
-/// <summary>What reading a layout file gave: the spots, how many entries were left out, and why the file as a whole could not be read (null when it could).</summary>
-public sealed record LayoutRead(IReadOnlyList<EditedSpot> Spots, int Skipped, string? Error);
+/// <summary>
+/// What reading a layout file gave: the spots, how many entries were left out, why the file as a whole could not be read
+/// (null when it could), and the highest number a new spot has had (0 in a file from before it was kept).
+/// </summary>
+public sealed record LayoutRead(IReadOnlyList<EditedSpot> Spots, int Skipped, string? Error, int HighestNumber);

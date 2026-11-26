@@ -54,6 +54,19 @@ public class SpotTalentTests
     }
 
     [Fact]
+    public void A_spot_two_talent_levels_up_waits_for_the_level_between()
+    {
+        // The game learns one level at a time, so buying level 3 from level 1 would take the points and fail.
+        var twoUp = LockFacts.Of("Expansion", 100, 1, 3, true, 500);
+        var nextUp = LockFacts.Of("Expansion", 100, 2, 3, true, 500);
+
+        Assert.Equal(new LockState.NeedsOtherTalents("Expansion", 100), SpotUnlock.Decide(true, twoUp, true));
+        Assert.Equal(new LockState.Buyable("Expansion", 100), SpotUnlock.Decide(true, nextUp, true));
+        Assert.Equal(new LockState.OwnedStillLocked("Expansion"), SpotUnlock.Decide(true, LockFacts.Of("Expansion", 100, 3, 3, true, 500), true));
+        Assert.IsType<LockState.NeedsOtherTalents>(SpotUnlock.Decide(true, LockFacts.Of("Expansion", 100, 2, 3, false, 500), true));
+    }
+
+    [Fact]
     public void The_talent_screen_s_rules_hold_prerequisites_first_then_enough_points()
     {
         Assert.Equal(new LockState.NeedsOtherTalents("Expansion: 2F Medium Spot", 100), SpotUnlock.Decide(true, Affordable with { ArePrerequisitesMet = false, Points = 0 }, true));

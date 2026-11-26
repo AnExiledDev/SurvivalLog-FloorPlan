@@ -28,15 +28,77 @@ public class LayoutTests
     }
 
     [Fact]
-    public void A_deleted_spot_s_name_is_used_again_for_the_next_one()
+    public void A_deleted_spot_s_name_is_not_given_to_the_next_one()
+    {
+        // Another save of the character can still have furniture on the deleted spot.
+        var layout = new FloorLayout(Homes.Student);
+
+        layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
+        layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
+        layout.Remove("FloorPlan_student_02");
+
+        Assert.Equal("FloorPlan_student_03", layout.Add(SlotTypes.Small, Floors.Ground, 1, default));
+    }
+
+    [Fact]
+    public void An_undone_add_does_not_give_its_name_back()
+    {
+        var layout = new FloorLayout(Homes.Student);
+
+        layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
+        layout.Undo();
+
+        Assert.Equal("FloorPlan_student_02", layout.Add(SlotTypes.Small, Floors.Ground, 1, default));
+    }
+
+    [Fact]
+    public void The_highest_number_survives_the_file()
     {
         var layout = new FloorLayout(Homes.Student);
 
         layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
         layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
-        layout.Remove("FloorPlan_student_01");
+        layout.Remove("FloorPlan_student_02");
 
-        Assert.Equal("FloorPlan_student_01", layout.NextName());
+        var read = LayoutFile.Read(LayoutFile.Write(layout));
+        var again = new FloorLayout(Homes.Student, read.Spots, read.HighestNumber);
+
+        Assert.Equal("FloorPlan_student_03", again.Add(SlotTypes.Small, Floors.Ground, 1, default));
+    }
+
+    [Fact]
+    public void A_file_from_before_the_highest_number_was_kept_goes_on_after_its_spots()
+    {
+        var spots = new[] { new EditedSpot("FloorPlan_student_07", true, SlotTypes.Small, Floors.Ground, 1, default) };
+        var layout = new FloorLayout(Homes.Student, spots);
+
+        Assert.Equal("FloorPlan_student_08", layout.Add(SlotTypes.Small, Floors.Ground, 1, default));
+    }
+
+    [Fact]
+    public void Past_the_last_number_a_free_lower_one_is_used_and_a_full_home_takes_no_more()
+    {
+        var layout = new FloorLayout(Homes.Student, null, FloorLayout.MaxNumber);
+
+        Assert.Equal("FloorPlan_student_01", layout.Add(SlotTypes.Small, Floors.Ground, 1, default));
+
+        var full = new List<EditedSpot>();
+
+        for (var number = 1; number <= FloorLayout.MaxNumber; number++) full.Add(new EditedSpot(layout.NameOf(number), true, SlotTypes.Small, Floors.Ground, 1, default));
+
+        var crowded = new FloorLayout(Homes.Student, full, FloorLayout.MaxNumber);
+
+        Assert.Null(crowded.Add(SlotTypes.Small, Floors.Ground, 1, default));
+        Assert.False(crowded.CanUndo);
+    }
+
+    [Fact]
+    public void Every_number_a_layout_hands_out_gets_a_row_in_the_game()
+    {
+        var layout = new FloorLayout(Homes.Student);
+
+        Assert.NotNull(LiveRows.IdOf(Homes.Student, layout.NameOf(FloorLayout.MaxNumber)));
+        Assert.NotNull(LiveRows.IdOf(Homes.Student, layout.NameOf(1)));
     }
 
     [Fact]
