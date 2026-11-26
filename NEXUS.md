@@ -1,5 +1,5 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, and move or resize the game's spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work in the game right away, and furniture moves with its spot.
+Summary: Add new furniture spots to your home, and move or resize the game's spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work right away, and furniture moves with its spot.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/3-remove-with-care.png[/img]
