@@ -113,7 +113,7 @@
   }
 
   // The whole panel is marked unity-interactive, as Layout marks its own buttons, so the page tells the game where it is
-  // and a click on it, greyed buttons included, never falls through to the world behind.
+  // and a click on it, grayed buttons included, never falls through to the world behind.
   function drawPanel(doc) {
     var w = view.words || {};
     var panel = doc.createElement('div');

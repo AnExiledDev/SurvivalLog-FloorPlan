@@ -292,7 +292,7 @@ function drawingOf(node) {
     '[' + node.text + '](' + node.children.map(drawingOf).join(',') + ')';
 }
 
-// A click as the game's click-through delivers one: dispatched on whatever is under the pointer, greyed buttons
+// A click as the game's click-through delivers one: dispatched on whatever is under the pointer, grayed buttons
 // included, bubbling up until a listener stops it (webui-core.js:33-36).
 function click(target) {
   var isStopped = false;

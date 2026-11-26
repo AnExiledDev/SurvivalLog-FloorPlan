@@ -247,7 +247,7 @@ internal sealed class WalkGrid
             if (material.HasProperty(property)) material.SetColor(property, property == "_Color" ? Color.white : color);
         }
 
-        // URP's Unlit shader ignores vertex colours; it takes _BaseColor, and needs its transparent mode for the alpha.
+        // URP's Unlit shader ignores vertex colors; it takes _BaseColor, and needs its transparent mode for the alpha.
         if (_shader!.name.StartsWith("Universal", StringComparison.Ordinal))
         {
             if (material.HasProperty("_Surface")) material.SetFloat("_Surface", 1f);

@@ -68,13 +68,13 @@ public static class Texts
         [Keys.SelectFirst] = new("Select a spot first.", "请先选中一个家具槽位。"),
         [Keys.CannotEdit] = new("Doors, windows and tower defense spots can't be changed.", "门、窗和塔防装置槽位无法更改。"),
         [Keys.OnlySizes] = new("Only small, medium and large spots change size.", "只有小、中、大家具槽位可以更改尺寸。"),
-        [Keys.Selected] = new("Spot selected. Use Move to, or open Fine tune to nudge and turn it.", "已选中家具槽位。可点「移到」，或打开「微调」来移动和旋转它。"),
+        [Keys.Selected] = new("Spot selected. To move it, click Move to. To nudge or turn it, open Fine tune.", "已选中家具槽位。要移动它，点「移到」；要微调或旋转它，打开「微调」。"),
         [Keys.Added] = new("Spot added.", "已添加家具槽位。"),
         [Keys.Moved] = new("Spot moved.", "已移动家具槽位。"),
         [Keys.Turned] = new("Spot turned.", "已旋转家具槽位。"),
         [Keys.Resized] = new("Size changed.", "已更改尺寸。"),
         [Keys.Deleted] = new("Spot deleted.", "已删除家具槽位。"),
-        [Keys.Reset] = new("Spot reset to default.", "家具槽位已恢复默认。"),
+        [Keys.Reset] = new("Spot reset to default.", "家具槽位已重置为默认。"),
         [Keys.NothingToReset] = new("This spot has no changes.", "这个家具槽位没有更改。"),
         [Keys.Undone] = new("Undone.", "已撤销。"),
         [Keys.NothingToUndo] = new("Nothing to undo.", "没有可撤销的操作。"),
@@ -114,7 +114,7 @@ public static class Texts
         [ProblemKind.Overlap] = new("overlaps another spot", "与另一个家具槽位重叠"),
         [ProblemKind.InWall] = new("reaches into a wall", "伸进了墙里"),
         [ProblemKind.Doorway] = new("stands in a doorway", "挡住了门口"),
-        [ProblemKind.Unreachable] = new("can't be walked up to from the front", "角色无法从正面走到它跟前"),
+        [ProblemKind.Unreachable] = new("can't be reached from the front", "从正面无法走到跟前"),
         [ProblemKind.Narrow] = new("has a gap beside it too narrow to walk through", "旁边的空隙太窄，无法通过"),
     };
 
@@ -144,7 +144,7 @@ public static class Texts
     public static readonly Phrase GameSpot = new("unchanged", "未更改");
     public static readonly Phrase Where = new("{0}, room {1}", "{0}，房间 {1}");
     public static readonly Phrase Position = new("x {0}  y {1}  z {2}", "x {0}  y {1}  z {2}");
-    public static readonly Phrase Turn = new("turned {0} deg", "旋转 {0} 度");
+    public static readonly Phrase Turn = new("turned {0} degrees", "旋转 {0} 度");
     public static readonly Phrase Step = new("Step", "步长");
     public static readonly Phrase Left = new("Left", "左");
     public static readonly Phrase Right = new("Right", "右");
@@ -158,7 +158,7 @@ public static class Texts
     public static readonly Phrase Cancel = new("Cancel", "取消");
     public static readonly Phrase Size = new("Size", "尺寸");
     public static readonly Phrase Delete = new("Delete", "删除");
-    public static readonly Phrase ResetSpot = new("Reset", "恢复");
+    public static readonly Phrase ResetSpot = new("Reset", "重置");
     public static readonly Phrase Undo = new("Undo", "撤销");
     public static readonly Phrase Deselect = new("Deselect", "取消选中");
     public static readonly Phrase Summary = new("{0} new, {1} changed. Saved to {2}", "新增 {0} 个，更改 {1} 个。已保存到 {2}");

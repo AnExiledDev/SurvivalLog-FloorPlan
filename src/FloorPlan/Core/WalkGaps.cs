@@ -8,7 +8,7 @@ public readonly record struct FloorRect(double MinX, double MinZ, double MaxX, d
 
 /// <summary>
 /// How far a spot's box reaches from the spot's point along the spot's own axes before it is turned, in meters. The box
-/// need not be centred on the point.
+/// need not be centered on the point.
 /// </summary>
 public readonly record struct Footprint(double MinX, double MinZ, double MaxX, double MaxZ)
 {

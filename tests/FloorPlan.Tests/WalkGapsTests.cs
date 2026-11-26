@@ -213,7 +213,7 @@ public class FacingArrowTests
     }
 
     [Fact]
-    public void A_box_of_unknown_size_gets_half_a_metre()
+    public void A_box_of_unknown_size_gets_half_a_meter()
     {
         var tip = Tip(FacingArrow.Triangles(new Pose(0, 0, 0, 0, 180, 0), null));
 

@@ -113,7 +113,7 @@ public class PageScriptTests
         Assert.Empty(page.Sent);
         Assert.Contains("Map1_Small_1", page.Text("panel().textContent"));
         Assert.Contains("x 0.00  y 0.00  z 0.00", page.Text("panel().textContent"));
-        Assert.Contains("turned 90 deg", page.Text("panel().textContent"));
+        Assert.Contains("turned 90 degrees", page.Text("panel().textContent"));
 
         page.Click("panelButton('nudge|up')");
         page.Click("panelButton('turn|-1')");
@@ -135,7 +135,7 @@ public class PageScriptTests
     }
 
     [Fact]
-    public void Greyed_buttons_send_nothing()
+    public void Grayed_buttons_send_nothing()
     {
         var editor = NewEditor();
 

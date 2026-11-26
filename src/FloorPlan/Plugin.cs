@@ -21,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.5.1";
+    private const string Version = "0.5.2";
 
     public override void Load()
     {
@@ -56,7 +56,7 @@ public sealed class Plugin : BasePlugin
             "Hold this key while you click to add or move a spot, and the spot goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.\n" +
             "添加或移动家具槽位时按住此键再点击，家具槽位会放在点击的确切位置，不自动对齐。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上的「吸附」按钮可关闭对齐。输入文字时不响应。");
         var allFree = Config.Bind("Unlocks", "AllFree", false,
-            "Opens every locked furniture spot in your home for free, so you can build on the extra spots without learning their Expansion talents. Turn it off again and the spots lock again. Furniture already on them stays.\n" +
+            "Opens every locked furniture spot in your home for free, so you can build on the extra spots without learning their Expansion talents. Turn it off and the spots lock again. Furniture already on them stays.\n" +
             "免费开放家中所有未解锁的家具槽位，无需学会对应的扩建天赋即可在额外的槽位上建造。再次关闭后这些槽位恢复锁定，已放在上面的家具保留。");
         var buyInEditor = Config.Bind("Unlocks", "BuyInEditor", false,
             "In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first.\n" +

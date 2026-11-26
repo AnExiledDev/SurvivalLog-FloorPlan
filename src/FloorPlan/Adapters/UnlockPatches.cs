@@ -14,7 +14,7 @@ namespace FloorPlan.Adapters;
 /// <summary>
 /// The AllFree setting, and the Layout screen showing a spot's box once it opens. AreaUnlockConstants.IsSlotUnlocked
 /// is what installs and moves ask; with AllFree on it says yes for every furniture spot. MapNodeSearch.ShowBuildingPos
-/// switches off the box of every spot that is not open (see game/placement.md); after it, the box of each furniture
+/// switches off the box of every spot that is not open; after it, the box of each furniture
 /// spot that is open now is switched back on and handed to the game's floor filter, the way ShowBuildingPos does for
 /// its own. That runs again when AllFree changes or a spot is bought, and a box switched on this way that is locked
 /// again is switched off. Static because Harmony patches have nowhere else to look. Fails soft, reported once.

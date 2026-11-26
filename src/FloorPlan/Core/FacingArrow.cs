@@ -19,7 +19,7 @@ public static class FacingArrow
     public const double Overhang = 0.3;
 
     /// <summary>
-    /// The arrow's triangles for a spot at that pose whose box reaches front metres forward of its point (half a metre
+    /// The arrow's triangles for a spot at that pose whose box reaches front meters forward of its point (half a meter
     /// when the box size is not known).
     /// </summary>
     public static List<FloorTriangle> Triangles(Pose pose, double? front)

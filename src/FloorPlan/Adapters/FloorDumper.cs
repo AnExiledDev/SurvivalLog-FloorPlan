@@ -18,7 +18,7 @@ namespace FloorPlan.Adapters;
 /// <summary>
 /// The floor dump behind Cheat Menu's Dump floor button: a JSON file and a screenshot of each floor of the home, with
 /// its spots, doors, placed furniture, walkable floor and the colliders over it, to plan the home's spots from
-/// evidence on the box. It runs a few seconds after the button, so the player can close the menu first, and on the
+/// real measurements. It runs a few seconds after the button, so the player can close the menu first, and on the
 /// main thread from the frame update. The dump takes a second or two; it is a developer's tool, so the hitch is fine.
 /// </summary>
 internal sealed class FloorDumper
@@ -234,7 +234,7 @@ internal sealed class FloorDumper
         }
     }
 
-    /// <summary>A spot name of the home's own spots, not one on a piece of furniture.</summary>
+    /// <summary>The name of one of the home's spots, not one on a piece of furniture.</summary>
     private static bool IsWhole(string name) => name.IndexOf('/') < 0 && name.IndexOf(':') < 0;
 
     private static Pose? SpotPose(string name) => GameHome.SpotRoot()?.Find(name) is { } spot ? GameHome.PoseOf(spot) : null;

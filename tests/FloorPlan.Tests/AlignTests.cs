@@ -7,7 +7,7 @@ namespace FloorPlan.Tests;
 
 /// <summary>
 /// The lining-up tools on flat boxes: a spot slides until it touches, a copy goes right beside it, and a spot dropped
-/// near a wall or a neighbour lines up with it. Next to a wall a spot goes flush; next to another spot it keeps a tiny
+/// near a wall or a neighbor lines up with it. Next to a wall a spot goes flush; next to another spot it keeps a tiny
 /// gap (Align.SpotGap), so two boxes never share an edge.
 /// </summary>
 public class AlignTests
@@ -52,7 +52,7 @@ public class AlignTests
     }
 
     [Fact]
-    public void A_spot_already_a_tiny_gap_from_its_neighbour_slides_nowhere()
+    public void A_spot_already_a_tiny_gap_from_its_neighbor_slides_nowhere()
     {
         Assert.Equal(0, Align.Slide(SmallAtOrigin, new AxisWay(0, 1), new[] { Spot(0.5 + Align.SpotGap, -0.5, 1.5, 0.5) })!.Value, 9);
     }
@@ -620,7 +620,7 @@ public class AlignPanelTests
     }
 
     [Fact]
-    public void Next_problem_is_greyed_until_a_check_finds_one_and_then_the_problem_is_named()
+    public void Next_problem_is_grayed_until_a_check_finds_one_and_then_the_problem_is_named()
     {
         var editor = Selected();
         var before = OnLayout(ViewOf(editor));

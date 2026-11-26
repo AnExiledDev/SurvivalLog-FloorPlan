@@ -322,7 +322,7 @@ internal sealed class Ghosts
         }
         catch (Exception ex)
         {
-            ReportOnce("spot box look", ex);
+            ReportOnce("showing which spot box is selected", ex);
         }
     }
 

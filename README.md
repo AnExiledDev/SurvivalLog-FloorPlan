@@ -15,7 +15,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 - **A panel that shows only what you can use**: with nothing selected it offers **Add a spot**, **Check floor** and **Undo**. When you select a spot you get **Move to**, its sizes, and **Delete** or **Reset**. The finer tools (nudge, turn, step, slide, add beside, line up, and the spot's exact position) are under **Fine tune**, which stays closed until you open it.
 - **Select a spot**: click a spot's box in the world. The panel shows its type, whether it is new, changed or unchanged, and its floor and room.
 - **Locked spots**: the panel says which Expansion talent unlocks a locked spot and what it costs. You can't add, move, turn, resize or slide a spot into a locked spot, so nothing ends up hidden under one.
-- **Unlock from the editor** (`BuyInEditor`, off by default): a locked spot gets an **Unlock** button that learns its Expansion talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first. The button is greyed out while you don't have enough points.
+- **Unlock from the editor** (`BuyInEditor`, off by default): a locked spot gets an **Unlock** button that learns its Expansion talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first. The button is grayed out while you don't have enough points.
 - **Every spot open for free** (`AllFree`, off by default): every locked furniture spot in your home opens without its talent. Turn it off and they lock again. Furniture already on them stays.
 - **Move to**: click **Move to**, then click the floor where the selected spot should go.
 - **Nudge and turn**: the arrow buttons move the selected spot left, right, away, near, up or down, as seen from the camera. It always moves along the walls of the house, whichever way the camera faces. **Turn left** and **Turn right** turn it.
@@ -23,9 +23,9 @@ Changes work in the game right away. You build on a new spot like any other, and
 - **Add beside**: Left and Right add a copy of the selected spot right next to it, 2 cm away and turned the same way. **In front** adds one in front of it with room to walk between (`MinWalkGap`). The new spot is selected, so pressing again adds the next one along.
 - **Snap**: a spot you add or move with a click lines up as it goes down. Near a wall it turns its back to the wall and goes flush. It also lines its edges up with walls and spots near it, or goes 2 cm beside a spot. While you place, a box on the floor shows where the spot will land and blue lines show what it lined up with. The **Snap** button turns this off (`Snap` in the config), or hold `PlaceFreely` to place one spot freely while snap stays on. A tabletop spot never turns its back to a wall or goes flush against one.
 - **Line up with**: click it, then click another spot. The selected spot turns to face the same way as that spot and lines up with it. When they stand side by side their backs line up. When one stands in front of the other, their left or right sides line up, whichever is nearer.
-- **Check floor**: looks over the floor in view for spots that overlap, reach into a wall, stand in a doorway, can't be walked up to from the front, or have a gap beside them too narrow to walk through. It selects the first spot with a problem and says what is wrong. **Next problem** goes to the next one.
+- **Check floor**: looks over the floor in view for spots that overlap, reach into a wall, stand in a doorway, can't be reached from the front, or have a gap beside them too narrow to walk through. It selects the first spot with a problem and says what is wrong. **Next problem** goes to the next one.
 - **Step**: pick how far one press goes. It moves 1 cm or turns 1 degree, 10 cm or 15 degrees, or 1 m or 90 degrees.
-- **Grid, walk gaps and facing arrow**: around the selected spot the floor shows a grid of 10 cm squares, one square per normal step. Floor between two spots shows red when it is too narrow for your character to walk through (`MinWalkGap`), and an arrow shows which way the selected spot faces.
+- **Grid, walk gaps and facing arrow**: around the selected spot the floor shows a grid of 10 cm squares, so you can count how far a spot moves. Floor between two spots shows red when it is too narrow for your character to walk through (`MinWalkGap`), and an arrow shows which way the selected spot faces.
 - **Size**: a small, medium or large spot can be changed to either of the other two sizes.
 - **Delete and Reset**: **Delete** removes a spot you added. On one of the game's spots the same button is **Reset**, which puts it back to its default place and size.
 - **Undo**: takes back the last change, up to 200 changes.
@@ -61,11 +61,11 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 - While you edit one of the game's spots, its original box stays where the game has it. The editor's box shows the new place.
 - The editor works only on the Layout screen at home.
 - Snap, Slide and Check floor only know the home's straight walls. They can't line up with a wall that is curved or at an angle to the house.
-- Check floor tests walking on a rough grid of 10 cm squares, and only from the front of each spot. So it can flag a central spot that you reach from the side even when that spot is fine.
+- Check floor tests walking on a rough grid of 10 cm squares, and only from the front of each spot. So a Central spot that you reach from the side can show up as a problem even when it is fine.
 
 ## Requirements
 
-- Survival Log 1.1.21271.
+- Survival Log 1.1.21671.
 - BepInEx 6 for Survival Log.
 - Exiled's Toolkit 0.19.0 or newer. Floor Plan does not load without it.
 - Optional: [Package Bank](https://www.nexusmods.com/survivallog/mods/79) 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.

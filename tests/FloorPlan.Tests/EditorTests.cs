@@ -19,7 +19,7 @@ public class EditorTests
     private FloorLayout Layout => _editor.Layout;
 
     [Fact]
-    public void A_new_spot_goes_where_the_floor_is_clicked_and_faces_like_its_nearest_neighbour_of_that_type()
+    public void A_new_spot_goes_where_the_floor_is_clicked_and_faces_like_its_nearest_neighbor_of_that_type()
     {
         Assert.False(_editor.Add(SlotTypes.Small).IsChanged);
 

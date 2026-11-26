@@ -196,7 +196,7 @@ public class LockPanelTests
     }
 
     [Fact]
-    public void Without_enough_points_the_button_is_greyed_and_says_how_many_you_have()
+    public void Without_enough_points_the_button_is_grayed_and_says_how_many_you_have()
     {
         var page = PanelFor(new LockState.TooFewPoints("Expansion: 2F Medium Spot", 100, 40));
 

@@ -514,7 +514,7 @@ public sealed class Editor
     }
 
     /// <summary>
-    /// A new spot copies the turn of the nearest spot of its type on that floor, so it faces the way its neighbours do; a
+    /// A new spot copies the turn of the nearest spot of its type on that floor, so it faces the way its neighbors do; a
     /// spot that does not stand on the floor also takes that spot's height.
     /// </summary>
     private Pose NewPose(int type, double x, double y, double z, int map)

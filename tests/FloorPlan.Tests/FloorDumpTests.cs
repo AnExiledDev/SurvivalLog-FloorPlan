@@ -9,7 +9,7 @@ using Xunit;
 namespace FloorPlan.Tests;
 
 /// <summary>
-/// A floor dump is read on the box to plan a home's spots, so it has to cover every spot of each floor, draw each spot
+/// A floor dump is read to plan a home's spots, so it has to cover every spot of each floor, draw each spot
 /// over the floor it really covers, and name what new spots must keep clear of.
 /// </summary>
 public class FloorDumpTests

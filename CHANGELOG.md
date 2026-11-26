@@ -1,8 +1,14 @@
 # Changelog
 
+## 0.5.2
+
+- Clearer wording on the editor panel and in the settings.
+- In Chinese, the Reset button now uses the same word as the game.
+- Made for Survival Log 1.1.21671.
+
 ## 0.5.1
 
-- Package Bank's spots where house furniture stood are left alone. The editor doesn't show them and a layout never moves them.
+- Floor Plan no longer touches the spots Package Bank opens where house furniture stood. The editor doesn't show them, and a layout never moves them.
 
 ## 0.5.0
 
@@ -15,7 +21,7 @@
 
 ## 0.4.1
 
-- Floor Plan now hooks into the game through Exiled's Toolkit. Nothing changes in play.
+- Floor Plan now uses more shared code from Exiled's Toolkit. Nothing changes in play.
 
 ## 0.4.0
 
@@ -40,7 +46,7 @@
 - **Add beside**: Left and Right add a copy of the selected spot right next to it, 2 cm away and turned the same way. In front adds one in front of it with room to walk between. The new spot is selected, so press again to add the next one along.
 - **Snap**: a spot you add or move with a click lines up as it goes down. Near a wall it turns its back to the wall and goes flush. It also lines its edges up with the spots near it, or goes 2 cm beside one. A box on the floor shows where it will land and blue lines show what it lined up with. The Snap button on the panel turns it off, or hold `PlaceFreely` while you click.
 - **Line up with**: click it, then click another spot. The selected spot turns to face the same way as that spot and lines up with it. Side by side, their backs line up. When one stands in front of the other, their sides line up.
-- **Check floor**: looks over the floor in view for spots that overlap, reach into a wall, stand in a doorway, can't be walked up to from the front, or have a gap beside them too narrow to walk through. It selects the first spot with a problem and says what is wrong. Next problem goes to the next one.
+- **Check floor**: looks over the floor in view for spots that overlap, reach into a wall, stand in a doorway, can't be reached from the front, or have a gap beside them too narrow to walk through. It selects the first spot with a problem and says what is wrong. Next problem goes to the next one.
 - The facing arrow on the selected spot pointed out of its back. It now points out of its front, the side your character uses it from.
 - Two spots 2 cm apart no longer show red floor between them.
 - New setting `Snap`, and new keys `SlideLeft`, `SlideRight`, `SlideAway`, `SlideNear` and `PlaceFreely`. The keys are unbound by default.
@@ -60,7 +66,7 @@
 ## 0.2.1
 
 - The spot editor draws a grid on the floor around the selected spot. One square is one 10 cm step, so you can count how far a spot moves.
-- Floor between a new or changed spot and its neighbour shows red when it is too narrow for your character to walk through (under 50 cm by default). Furniture behind a red gap can't be reached. Change the width with `MinWalkGap`, or turn the grid off with `ShowGrid`.
+- Floor between a new or changed spot and its neighbor shows red when it is too narrow for your character to walk through (under 50 cm by default). Furniture behind a red gap can't be reached. Change the width with `MinWalkGap`, or turn the grid off with `ShowGrid`.
 - The step buttons now read 1 cm, 10 cm and 1 m, with a line saying what one press does.
 
 ## 0.2.0
