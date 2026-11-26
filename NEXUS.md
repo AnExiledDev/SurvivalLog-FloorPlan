@@ -56,6 +56,7 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Floor Plan does not load without it. It keeps the editor keys quiet while you type, applies settings changed on the Mod Manager's Mods screen without a restart, and holds code Floor Plan shares with other mods.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.[/*]
+[*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.[/*]
 [/list]
 
 [size=5]Installation[/size]
@@ -136,6 +137,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它户型规划不会加载。它让编辑器按键在输入文字时不响应，并让在 Mod Manager「模组」界面修改的设置无需重启即可生效，还提供户型规划与其他模组共用的部分。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 或更新版本，让不再适合所在槽位的家具存入包裹仓库，而不是放到屋外空地。[/*]
+[*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面修改每项设置，并看到每项的说明，不用打开配置文件。[/*]
 [/list]
 
 [size=5]安装[/size]
