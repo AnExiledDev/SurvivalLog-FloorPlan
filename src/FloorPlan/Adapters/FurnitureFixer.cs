@@ -465,7 +465,7 @@ internal sealed class FurnitureFixer
 
             var (hour, timeLeft) = Freshness(itemConfigId);
 
-            return items.TryAddItemToBag(ownerId, itemConfigId, 1, hour, timeLeft, 0, 1f, null, 0, null, null, 0, 0, false, false, false, false, 0);
+            return items.TryAddItemToBag(ownerId, itemConfigId, 1, hour, timeLeft, 0, 1f, null, 0, null, null, 0, 0, false, false, false, false, 0, 0, false);
         }
 
         private (int Hour, int TimeLeft) Freshness(int itemConfigId)

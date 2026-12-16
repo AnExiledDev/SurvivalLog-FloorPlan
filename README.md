@@ -65,7 +65,7 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 
 ## Requirements
 
-- Survival Log 1.1.21671.
+- Survival Log 1.2.24311.
 - BepInEx 6 for Survival Log.
 - Exiled's Toolkit 0.19.0 or newer. Floor Plan does not load without it.
 - Optional: [Package Bank](https://www.nexusmods.com/survivallog/mods/79) 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.

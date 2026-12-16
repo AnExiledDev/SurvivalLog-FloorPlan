@@ -241,3 +241,33 @@ public class LockPanelTests
         Assert.IsType<PageCommand.Unknown>(PageCommand.Parse("slmod|floorplan|buy|now"));
     }
 }
+
+/// <summary>AllFree also covers the spots bought with Survival Points, or clicking one opens the buy prompt.</summary>
+public class SpotSaleTests
+{
+    [Theory]
+    [InlineData(SpotSale.Buyable)]
+    [InlineData(SpotSale.Hidden)]
+    public void With_AllFree_on_a_spot_for_sale_counts_as_bought(int state)
+    {
+        Assert.Equal(SpotSale.Unlocked, SpotSale.WithAllFree(state, true, true));
+    }
+
+    [Fact]
+    public void A_spot_that_is_never_sold_keeps_the_game_s_answer()
+    {
+        Assert.Equal(SpotSale.NotSold, SpotSale.WithAllFree(SpotSale.NotSold, true, true));
+    }
+
+    [Fact]
+    public void With_AllFree_off_the_spot_stays_for_sale()
+    {
+        Assert.Equal(SpotSale.Buyable, SpotSale.WithAllFree(SpotSale.Buyable, false, true));
+    }
+
+    [Fact]
+    public void A_spot_whose_floor_is_not_built_stays_for_sale_even_with_AllFree()
+    {
+        Assert.Equal(SpotSale.Buyable, SpotSale.WithAllFree(SpotSale.Buyable, true, false));
+    }
+}

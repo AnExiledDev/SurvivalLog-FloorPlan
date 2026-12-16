@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4
+
+- Made for Survival Log 1.2.24311.
+- `AllFree` now also opens the furniture spots you would otherwise buy with Survival Points.
+
 ## 0.5.3
 
 - New setting `UninstallPrep` (off by default). Turn it on before you remove Floor Plan, then load and save each save you want to keep. Your homes go back to the default spots, and furniture that has no spot without the mod is packed up and taken out. The Uninstall steps in the readme walk you through it.

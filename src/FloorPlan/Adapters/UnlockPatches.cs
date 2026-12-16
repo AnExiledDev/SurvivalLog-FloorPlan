@@ -13,7 +13,8 @@ namespace FloorPlan.Adapters;
 
 /// <summary>
 /// The AllFree setting, and the Layout screen showing a spot's box once it opens. AreaUnlockConstants.IsSlotUnlocked
-/// is what installs and moves ask; with AllFree on it says yes for every furniture spot. MapNodeSearch.ShowBuildingPos
+/// is what installs and moves ask; with AllFree on it says yes for every furniture spot. Spots sold for Survival Points
+/// also ask ConfigManager.GetFurnitureSlotLockState, and with AllFree on that says they are bought. MapNodeSearch.ShowBuildingPos
 /// switches off the box of every spot that is not open; after it, the box of each furniture
 /// spot that is open now is switched back on and handed to the game's floor filter, the way ShowBuildingPos does for
 /// its own. That runs again when AllFree changes or a spot is bought, and a box switched on this way that is locked
@@ -35,6 +36,8 @@ internal static class UnlockPatches
         _hooks = hooks;
         hooks.Patch(typeof(UnlockPatches), typeof(AreaUnlockConstants), nameof(AreaUnlockConstants.IsSlotUnlocked), postfix: nameof(AfterIsSlotUnlocked),
             consequence: "AllFree will not open locked spots");
+        hooks.Patch(typeof(UnlockPatches), typeof(ConfigManager), nameof(ConfigManager.GetFurnitureSlotLockState), postfix: nameof(AfterGetFurnitureSlotLockState),
+            consequence: "AllFree will not open spots sold for Survival Points");
         hooks.Patch(typeof(UnlockPatches), typeof(MapNodeSearch), nameof(MapNodeSearch.ShowBuildingPos), postfix: nameof(AfterShowBuildingPos),
             consequence: "opened spots will show only after the game is loaded again");
     }
@@ -70,6 +73,22 @@ internal static class UnlockPatches
         catch (Exception ex)
         {
             _hooks?.Fail("opening a spot for AllFree", ex);
+        }
+    }
+
+    private static void AfterGetFurnitureSlotLockState(ConfigManager __instance, string slotName, ref FurnitureSlotLockState __result)
+    {
+        if (!IsAllFree) return;
+
+        try
+        {
+            var isFreeSpot = IsFurnitureSpot(__instance, slotName) && IsFloorOpen(__instance, slotName);
+
+            __result = (FurnitureSlotLockState)SpotSale.WithAllFree((int)__result, IsAllFree, isFreeSpot);
+        }
+        catch (Exception ex)
+        {
+            _hooks?.Fail("opening a spot for sale for AllFree", ex);
         }
     }
 
