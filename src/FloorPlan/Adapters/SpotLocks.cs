@@ -9,7 +9,7 @@ namespace FloorPlan.Adapters;
 
 /// <summary>
 /// Which of the home's spots are still locked, the talent that opens each, and buying that talent the way the game's
-/// talent screen does (FaithManager.OnTalentUpgradeRequest: one level up, paid in Planning Points at the row's
+/// talent screen did (FaithManager.OnTalentUpgradeRequest: one level up, paid in Planning Points at the row's
 /// LvUpCost, its prerequisites checked first). Every read fails soft and is reported once.
 /// </summary>
 internal sealed class SpotLocks
@@ -62,7 +62,7 @@ internal sealed class SpotLocks
         }
     }
 
-    /// <summary>Learns the talent that opens the spot, as the talent screen would. Returns the note the panel shows.</summary>
+    /// <summary>Learns the talent that opens the spot, the same call the talent screen makes. Returns the note the panel shows.</summary>
     public string Buy(string name)
     {
         try

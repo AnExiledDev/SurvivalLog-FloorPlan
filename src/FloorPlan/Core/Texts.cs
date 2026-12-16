@@ -178,11 +178,11 @@ public static class Texts
 
     public static readonly Phrase FineTune = new("Fine tune", "微调");
     public static readonly Phrase Locked = new("Locked", "未解锁");
-    public static readonly Phrase LockedNotForSale = new("Locked. No talent unlocks this spot. It opens when this part of your home opens up.", "未解锁。没有天赋可以解锁这个家具槽位，它会随家中这一部分开放而解锁。");
-    public static readonly Phrase LockedShownOnly = new("Locked. Learn the talent {0} ({1} Planning Points) to unlock it.", "未解锁。学会天赋「{0}」（{1} 信念点）即可解锁。");
+    public static readonly Phrase LockedNotForSale = new("Locked. No talent opens this spot. If the Layout screen shows a price on it, you can buy it there with Survival Points. If not, it opens when this part of your home opens up.", "未解锁。没有天赋可以解锁这个家具槽位。如果「布局」界面上显示了它的价格，可以在那里用生存点购买；否则它会随家中这一部分开放而解锁。");
+    public static readonly Phrase LockedShownOnly = new("Locked. The talent {0} ({1} Planning Points) opens it. That talent is no longer on the talent screen, but with the BuyInEditor setting on you can learn it here.", "未解锁。天赋「{0}」（{1} 信念点）可以解锁它。天赋界面上已经没有这个天赋，打开 BuyInEditor 设置后可以在这里学会。");
     public static readonly Phrase LockedBuyable = new("Locked. The talent {0} unlocks it.", "未解锁。天赋「{0}」可以解锁它。");
     public static readonly Phrase LockedTooFew = new("Locked. The talent {0} costs {1} Planning Points, and you have {2}.", "未解锁。天赋「{0}」需要 {1} 信念点，你现在有 {2}。");
-    public static readonly Phrase LockedNeedsTalents = new("Locked. The talent {0} needs other talents learned first. Learn them on the talent screen.", "未解锁。天赋「{0}」需要先在天赋界面学会其他天赋。");
+    public static readonly Phrase LockedNeedsTalents = new("Locked. The talent {0} needs other talents learned first. Unlock this home's other locked spots here first. Spots bought with Survival Points don't count, because buying a spot doesn't learn its talent.", "未解锁。天赋「{0}」需要先学会其他天赋。请先在这里解锁家中其他未解锁的家具槽位。用生存点购买的家具槽位不算，因为购买不会学会对应的天赋。");
     public static readonly Phrase LockedOwned = new("Still locked, even though you have the talent {0}.", "仍未解锁，虽然你已拥有天赋「{0}」。");
     public static readonly Phrase BuyFor = new("Unlock for {0} Planning Points", "花费 {0} 信念点解锁");
 

@@ -10,8 +10,9 @@ public sealed record TalentRow(int TalentId, int Level, int BuffId, int Cost, in
 public sealed record BuffRow(int Id, IReadOnlyCollection<string> EventTags);
 
 /// <summary>
-/// The extra furniture spots of a home are bought as talents ("Expansion: 2F Medium Spot"): the talent's buff gives the
-/// tag the spot's MapSlot row names as its UnlockTag.
+/// Many of a home's extra furniture spots are opened by talents ("Expansion: 2F Medium Spot"): the talent's buff gives the
+/// tag the spot's MapSlot row names as its UnlockTag. Since game version 1.2 the talent screen hides these talents
+/// (Config_Talent Available 0), but learning one still gives its tag, and the game also sells spots for Survival Points.
 /// </summary>
 public static class SpotTalents
 {
@@ -60,7 +61,7 @@ public abstract record LockState
 
     public sealed record TooFewPoints(string Talent, int Cost, int Points) : LockState;
 
-    /// <summary>The talent needs other talents learned first, as on the talent screen.</summary>
+    /// <summary>The talent needs other talents learned first, as its ConditionSet says.</summary>
     public sealed record NeedsOtherTalents(string Talent, int Cost) : LockState;
 
     /// <summary>The talent is owned and still the spot is locked.</summary>

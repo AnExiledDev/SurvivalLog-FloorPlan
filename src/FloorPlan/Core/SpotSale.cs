@@ -15,4 +15,10 @@ public static class SpotSale
     /// <summary>With AllFree on, a spot for sale on a built floor counts as bought. Anything else keeps the game's answer.</summary>
     public static int WithAllFree(int state, bool isAllFree, bool isFreeSpot) =>
         isAllFree && isFreeSpot && state is (Hidden or Buyable) ? Unlocked : state;
+
+    /// <summary>
+    /// The Layout screen draws each spot's box and price tag once, when it opens. When AllFree changes while it is open,
+    /// it has to be drawn again. It is open while it shows boxes.
+    /// </summary>
+    public static bool NeedsRedraw(bool isChanged, int shownBoxes) => isChanged && shownBoxes > 0;
 }

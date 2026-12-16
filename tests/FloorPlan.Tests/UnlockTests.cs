@@ -222,8 +222,37 @@ public class LockPanelTests
     {
         var page = PanelFor(new LockState.ShownOnly("Expansion: 2F Medium Spot", 100));
 
-        Assert.Contains("Learn the talent Expansion: 2F Medium Spot (100 Planning Points)", page.Text("panel().textContent"));
+        Assert.Contains("The talent Expansion: 2F Medium Spot (100 Planning Points) opens it", page.Text("panel().textContent"));
         Assert.False(page.Is("panelButton('buy')"));
+    }
+
+    [Fact]
+    public void With_buying_off_the_panel_says_the_talent_screen_no_longer_has_it_and_points_to_BuyInEditor()
+    {
+        // Since game version 1.2 the spot talents are hidden on the talent screen, so sending the player there is a dead end.
+        var text = PanelFor(new LockState.ShownOnly("Expansion: 2F Medium Spot", 100)).Text("panel().textContent");
+
+        Assert.Contains("no longer on the talent screen", text);
+        Assert.Contains("BuyInEditor", text);
+        Assert.DoesNotContain("Learn the talent", text);
+    }
+
+    [Fact]
+    public void A_spot_waiting_on_other_talents_is_not_sent_to_the_talent_screen()
+    {
+        var text = PanelFor(new LockState.NeedsOtherTalents("Expansion: 2F Medium Spot", 100)).Text("panel().textContent");
+
+        Assert.Contains("Unlock this home's other locked spots here first", text);
+        Assert.Contains("Spots bought with Survival Points don't count", text);
+        Assert.DoesNotContain("on the talent screen", text);
+    }
+
+    [Fact]
+    public void A_spot_no_talent_opens_points_to_the_Survival_Points_price()
+    {
+        var text = PanelFor(new LockState.NotForSale()).Text("panel().textContent");
+
+        Assert.Contains("buy it there with Survival Points", text);
     }
 
     [Fact]
@@ -269,5 +298,19 @@ public class SpotSaleTests
     public void A_spot_whose_floor_is_not_built_stays_for_sale_even_with_AllFree()
     {
         Assert.Equal(SpotSale.Buyable, SpotSale.WithAllFree(SpotSale.Buyable, true, false));
+    }
+
+    [Fact]
+    public void Changing_AllFree_with_the_Layout_screen_open_draws_it_again()
+    {
+        // The Layout screen draws each box and price tag once, so without this the change shows only after reopening it.
+        Assert.True(SpotSale.NeedsRedraw(true, 12));
+    }
+
+    [Fact]
+    public void Nothing_is_drawn_again_while_the_Layout_screen_is_closed_or_AllFree_did_not_change()
+    {
+        Assert.False(SpotSale.NeedsRedraw(true, 0));
+        Assert.False(SpotSale.NeedsRedraw(false, 12));
     }
 }

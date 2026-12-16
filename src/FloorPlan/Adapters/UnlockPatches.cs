@@ -45,8 +45,34 @@ internal static class UnlockPatches
     /// <summary>Called on the main thread at start and after each change of the AllFree setting.</summary>
     public static void UseAllFree(bool isAllFree)
     {
+        var isChanged = IsAllFree != isAllFree;
+
         IsAllFree = isAllFree;
-        Refresh();
+
+        if (!Redraw(isChanged)) Refresh();
+    }
+
+    /// <summary>
+    /// Draws the open Layout screen again the way the game does after a spot is bought with Survival Points
+    /// (MapNodeSearch.OnFurnitureSlotUnlockSync): ShowBuildingPos sets every box and price tag again, and its postfix
+    /// runs Sync, then RepaintFurnitureSlots applies the current filter. False when nothing was drawn.
+    /// </summary>
+    private static bool Redraw(bool isChanged)
+    {
+        try
+        {
+            if (_search is not { } search || search.Pointer == IntPtr.Zero) return false;
+            if (!SpotSale.NeedsRedraw(isChanged, search._buildingPosShowStates?.Count ?? 0)) return false;
+
+            search.ShowBuildingPos();
+            search.RepaintFurnitureSlots();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _hooks?.Fail("drawing the Layout screen again", ex);
+            return false;
+        }
     }
 
     /// <summary>Shows the boxes of spots that opened and hides those that locked again, on the Layout screen last shown.</summary>

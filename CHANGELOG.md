@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.5
+
+- Turning `AllFree` on or off now shows on the Layout screen right away. Before, it showed only after you closed and opened the Layout screen.
+- The game no longer shows the spot talents on the talent screen, so the panel and the settings stop sending you there. With `BuyInEditor` on, the Unlock button still learns them for Planning Points.
+- A locked spot with no talent now says you can buy it with Survival Points on the Layout screen when it has a price there.
+
 ## 0.5.4
 
 - Made for Survival Log 1.2.24311.

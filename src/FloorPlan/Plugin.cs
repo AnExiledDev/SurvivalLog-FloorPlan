@@ -21,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.5.4";
+    private const string Version = "0.5.5";
 
     public override void Load()
     {
@@ -56,11 +56,11 @@ public sealed class Plugin : BasePlugin
             "Hold this key while you click to add or move a spot, and the spot goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.\n" +
             "添加或移动家具槽位时按住此键再点击，家具槽位会放在点击的确切位置，不自动对齐。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上的「吸附」按钮可关闭对齐。输入文字时不响应。");
         var allFree = Config.Bind("Unlocks", "AllFree", false,
-            "Opens every locked furniture spot in your home for free, so you can build on the extra spots without learning their Expansion talents. Turn it off and the spots lock again. Furniture already on them stays.\n" +
-            "免费开放家中所有未解锁的家具槽位，无需学会对应的扩建天赋即可在额外的槽位上建造。再次关闭后这些槽位恢复锁定，已放在上面的家具保留。");
+            "Opens every locked furniture spot in your home for free: the spots a talent opens and the spots the game sells for Survival Points. Turn it off and the spots lock again. Furniture already on them stays.\n" +
+            "免费开放家中所有未解锁的家具槽位，包括由天赋解锁的槽位和游戏用生存点出售的槽位。再次关闭后这些槽位恢复锁定，已放在上面的家具保留。");
         var buyInEditor = Config.Bind("Unlocks", "BuyInEditor", false,
-            "In the spot editor, a locked spot you select gets an Unlock button that learns its Expansion talent for you. It costs the same Planning Points as on the talent screen and needs the same talents learned first.\n" +
-            "在家具槽位编辑器中选中未解锁的家具槽位时显示「解锁」按钮，直接为你学会对应的扩建天赋，花费与天赋界面相同的信念点，也需要先学会相同的前置天赋。");
+            "In the spot editor, a locked spot you select gets an Unlock button that learns the talent that opens it. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points and needs the talents before it learned first. Spots the game sells for Survival Points are still bought on the Layout screen.\n" +
+            "在家具槽位编辑器中选中未解锁的家具槽位时显示「解锁」按钮，直接为你学会解锁它的天赋。从游戏 1.2 版起，天赋界面上已经没有这些天赋。按钮花费该天赋的信念点，也需要先学会它的前置天赋。游戏用生存点出售的家具槽位仍在「布局」界面购买。");
         var uninstallPrep = Config.Bind("Uninstall", "UninstallPrep", false,
             "Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. The spot editor is hidden while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved.\n" +
             "移除户型规划模组之前请先打开此项，然后读取存档。家里会恢复成游戏原本的家具槽位。被移动过的家具槽位上的家具会跟着回到原位；放在户型规划新增的家具槽位上、或已放不下的家具，会像删除家具槽位时一样被打包拿走。此项打开期间家具槽位编辑器会隐藏。然后存档。每个还要继续玩的存档都要这样做一次，之后退出游戏，再删除 FloorPlan.dll。再关掉此项会恢复你的布局，但家具不会搬回来。移动了哪些家具写在 floor-plan.log 里。");
