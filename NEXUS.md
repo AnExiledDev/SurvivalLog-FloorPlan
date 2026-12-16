@@ -17,7 +17,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Every spot is shown[/b]: while the editor is open, every furniture spot has a box, including the ones you haven't unlocked yet, so you can move and resize those too.[/*]
 [*][b]A simple panel[/b]: it only shows the buttons you can use right now. Select a spot to get Move to, its sizes and Delete or Reset. The finer tools are under Fine tune.[/*]
 [*][b]Locked spots[/b]: the panel names the talent that opens a locked spot and what it costs. You can't put another spot on top of a locked one.[/*]
-[*][b]Unlock from the editor[/b] (optional, off by default): a locked spot gets an Unlock button that learns its talent for you. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points and needs the talents before it learned first.[/*]
+[*][b]Unlock from the editor[/b] (optional, off by default): a locked spot gets an Unlock button that learns its talent for you. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first.[/*]
 [*][b]Every spot open for free[/b] (optional, off by default): one setting opens every locked furniture spot without its talent or its Survival Points price.[/*]
 [*][b]Select a spot[/b]: click its box in the world to see its type, floor and room, its exact position and which way it is turned.[/*]
 [*][b]Move to[/b]: click it, then click the floor where the selected spot should go.[/*]

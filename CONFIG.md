@@ -16,7 +16,7 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `AllFree` | `false` | Opens every locked furniture spot in your home for free: the spots a talent opens and the spots the game sells for Survival Points. Turn it off and the spots lock again. Furniture already on them stays. |
-| `BuyInEditor` | `false` | In the spot editor, a locked spot you select gets an Unlock button that learns the talent that opens it. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points and needs the talents before it learned first. Spots the game sells for Survival Points are still bought on the Layout screen. |
+| `BuyInEditor` | `false` | In the spot editor, a locked spot you select gets an Unlock button that learns the talent that opens it. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first. Spots the game sells for Survival Points are still bought on the Layout screen. |
 
 ## Uninstall
 
