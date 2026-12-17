@@ -47,7 +47,7 @@
     <AssemblyMetadata Include="ModManager.Description" Value="Adds a spot editor to the game's Layout screen. Add new furniture spots to your home, move the game's spots by the centimeter, and change their size between small, medium and large. Each of the three homes keeps its own layout file. Changes work in the game right away, and furniture moves with its spot. Furniture that no longer fits is taken out to Package Bank, the yard, the shopping bags, your backpack or the floor by the door.&#10;在游戏「布局」界面中加入家具槽位编辑器。可以为家中添加新的家具槽位，按厘米精确移动游戏原有的家具槽位，并在小、中、大之间更改尺寸。三个家各有自己的布局文件。更改立即在游戏中生效，家具会随家具槽位移动。不再适合的家具会被取出，放入包裹仓库、屋外空地、购物袋、背包或门口地上。" />
     <AssemblyMetadata Include="ModManager.Author" Value="AnExiledDev" />
     <AssemblyMetadata Include="ModManager.Category" Value="QualityOfLife" />
-    <AssemblyMetadata Include="ModManager.GameVersion" Value="1.2.24311" />
+    <AssemblyMetadata Include="ModManager.GameVersion" Value="1.2.24330" />
     <AssemblyMetadata Include="ModManager.Settings" Value="Live" />
     <AssemblyMetadata Include="ModManager.GitHub" Value="AnExiledDev/SurvivalLog-FloorPlan" />
     <AssemblyMetadata Include="ModManager.Changelog" Value="https://github.com/AnExiledDev/SurvivalLog-FloorPlan/blob/main/CHANGELOG.md" />

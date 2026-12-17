@@ -13,6 +13,7 @@ public static class SlotTypes
     public const int Door = 8;
     public const int Window = 9;
     public const int Defense = 10;
+    public const int ExtraLarge = 11;
 
     /// <summary>The types a new spot can have, in the order the editor lists them.</summary>
     public static readonly int[] Placeable = { Small, Medium, Large, Wall, Center, Tabletop, Bed };
@@ -22,7 +23,7 @@ public static class SlotTypes
 
     /// <summary>
     /// Doors and windows replace part of the building and defenses belong to the yard, so the editor never adds, moves
-    /// or resizes those.
+    /// or resizes those. Extra large spots came with game version 1.2 and the editor doesn't handle them yet.
     /// </summary>
     public static bool IsEditable(int type) => type is >= Small and <= Bed;
 

@@ -314,3 +314,47 @@ public class SpotSaleTests
         Assert.False(SpotSale.NeedsRedraw(false, 12));
     }
 }
+
+/// <summary>
+/// AllFree gives away the tag a spot is bought with, but never the tag of a part of the home the story builds later, like
+/// the yards that open from day 42.
+/// </summary>
+public class FreeSpotsTests
+{
+    private static bool Opens(string spotTag, string areaTag, params string[] held) =>
+        FreeSpots.Opens(spotTag, areaTag, tag => held.Contains(tag), tag => tag.StartsWith("WK_Slot_", StringComparison.Ordinal) || tag.StartsWith("NG_Slot_", StringComparison.Ordinal));
+
+    [Fact]
+    public void A_spot_bought_with_a_talent_or_points_opens_without_its_tag()
+    {
+        Assert.True(Opens("WK_Slot_F2_41", ""));
+    }
+
+    [Fact]
+    public void A_spot_in_a_yard_not_built_yet_stays_shut()
+    {
+        // HomeBuildingPos62 has no tag of its own; the Wage Slave's yard box gives it WK_YardOpen.
+        Assert.False(Opens("", "WK_YardOpen"));
+    }
+
+    [Fact]
+    public void A_spot_in_a_yard_that_is_built_opens()
+    {
+        Assert.True(Opens("", "WK_YardOpen", "WK_YardOpen"));
+    }
+
+    [Fact]
+    public void A_spot_whose_own_tag_is_the_yard_stays_shut_until_the_yard_is_built()
+    {
+        // The Student's yard spots (NeighborGirlBuildingPos59 and on) name NG_YardOpen on their row, not in a box.
+        Assert.False(Opens("NG_YardOpen", ""));
+        Assert.True(Opens("NG_YardOpen", "", "NG_YardOpen"));
+    }
+
+    [Fact]
+    public void A_bought_spot_in_an_area_not_built_yet_stays_shut()
+    {
+        Assert.False(Opens("WK_Slot_F1_30", "WH_ExpandOpen"));
+        Assert.True(Opens("WK_Slot_F1_30", "WH_ExpandOpen", "WH_ExpandOpen"));
+    }
+}

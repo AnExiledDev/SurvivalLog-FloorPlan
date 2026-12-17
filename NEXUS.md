@@ -12,13 +12,13 @@ Changes work in the game right away. You build on a new spot like any other, and
 [size=5]Main features[/size]
 [list]
 [*][b]Floor Plan panel[/b]: on the right of the Layout screen, styled like the Layout screen's buttons. [b]Edit spots[/b] opens the editor, [b]Done[/b] closes it.[/*]
-[*][b]Three homes, three layouts[/b]: Wage Slave's, Student's and Warehouse Manager's homes each have their own layout file.[/*]
+[*][b]Three homes, three layouts[/b]: Wage Slave's, Student's and Warehouse Manager's homes each have their own layout file. The Veteran's home isn't supported yet.[/*]
 [*][b]Add a spot[/b]: pick Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed, then click the floor where it goes. It faces the same way as the nearest spot of its type.[/*]
 [*][b]Every spot is shown[/b]: while the editor is open, every furniture spot has a box, including the ones you haven't unlocked yet, so you can move and resize those too.[/*]
 [*][b]A simple panel[/b]: it only shows the buttons you can use right now. Select a spot to get Move to, its sizes and Delete or Reset. The finer tools are under Fine tune.[/*]
 [*][b]Locked spots[/b]: the panel names the talent that opens a locked spot and what it costs. You can't put another spot on top of a locked one.[/*]
 [*][b]Unlock from the editor[/b] (optional, off by default): a locked spot gets an Unlock button that learns its talent for you. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first.[/*]
-[*][b]Every spot open for free[/b] (optional, off by default): one setting opens every locked furniture spot without its talent or its Survival Points price.[/*]
+[*][b]Every spot open for free[/b] (optional, off by default): one setting opens every locked furniture spot without its talent or its Survival Points price. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built.[/*]
 [*][b]Select a spot[/b]: click its box in the world to see its type, floor and room, its exact position and which way it is turned.[/*]
 [*][b]Move to[/b]: click it, then click the floor where the selected spot should go.[/*]
 [*][b]Nudge and turn[/b]: arrow buttons move the selected spot left, right, away, near, up or down, as seen from the camera. You pick how far one press goes: 1 cm or 1 degree, 10 cm or 15 degrees, or 1 m or 90 degrees.[/*]
@@ -37,7 +37,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Furniture that no longer fits is taken out when you click Done[/b]: it goes into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] if you have it, otherwise into the yard. If the yard is full, it goes into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
 [/list]
 
-Doors, windows and tower defense spots cannot be changed.
+Doors, windows, tower defense spots and extra large spots cannot be changed.
 
 [size=5]Hotkeys[/size]
 Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font], [font=Courier New]Undo[/font], [font=Courier New]SlideLeft[/font], [font=Courier New]SlideRight[/font], [font=Courier New]SlideAway[/font] and [font=Courier New]SlideNear[/font] in the config to use the keyboard while the editor is open. Hold [font=Courier New]PlaceFreely[/font] while you click to place a spot without snapping. Keys do nothing while you type in a text box.
@@ -52,7 +52,7 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 
 [size=5]Requirements[/size]
 [list]
-[*]Survival Log 1.2.24311. A game update can break it until the mod is updated.[/*]
+[*]Survival Log 1.2.24330. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 or newer. Floor Plan does not load without it. It keeps the editor keys quiet while you type, applies settings changed on the Mod Manager's Mods screen without a restart, and holds code Floor Plan shares with other mods.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.[/*]
@@ -96,13 +96,13 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [size=5]主要功能[/size]
 [list]
 [*][b]户型规划面板[/b]：位于「布局」界面右侧，样式与「布局」界面的按钮一致。点「编辑家具槽位」打开编辑器，点「完成」关闭。[/*]
-[*][b]三个家，三份布局[/b]：打工仔、大学生和仓库管理员的家各有自己的布局文件。[/*]
+[*][b]三个家，三份布局[/b]：打工仔、大学生和仓库管理员的家各有自己的布局文件。暂不支持退伍军人的家。[/*]
 [*][b]添加家具槽位[/b]：选择小、中、大、挂壁、中央、桌上或床，再点击地面放置。新槽位的朝向与最近的同类槽位一致。[/*]
 [*][b]显示全部槽位[/b]：编辑器打开时，每个家具槽位都有方框，包括尚未解锁的槽位，它们同样可以移动和调整大小。[/*]
 [*][b]简洁的面板[/b]：只显示当前用得上的按钮。选中槽位后可用「移到」、尺寸和「删除」或「重置」，更细的工具在「微调」里。[/*]
 [*][b]未解锁的槽位[/b]：面板会写出解锁该槽位的天赋及其花费。其他槽位不能放在未解锁的槽位上。[/*]
 [*][b]在编辑器中解锁[/b]（可选，默认关闭）：未解锁的槽位会显示「解锁」按钮，直接为你学会对应的天赋。从游戏 1.2 版起，天赋界面上已经没有这些天赋。按钮花费该天赋的信念点，也需要先学会它的前置天赋。[/*]
-[*][b]免费开放全部槽位[/b]（可选，默认关闭）：一项设置即可免费开放所有未解锁的家具槽位，无需天赋，也不用花生存点。[/*]
+[*][b]免费开放全部槽位[/b]（可选，默认关闭）：一项设置即可免费开放所有未解锁的家具槽位，无需天赋，也不用花生存点。院子等还没建好的区域里的槽位，要等建好后才开放。[/*]
 [*][b]选中家具槽位[/b]：在场景中点击它的方框，查看类型、楼层、房间、精确位置和朝向。[/*]
 [*][b]移到[/b]：点「移到」，再点击地面，把选中的槽位移过去。[/*]
 [*][b]微调和旋转[/b]：方向按钮按镜头方向把选中的槽位向左、右、远、近、上、下移动。每按一次走多远由你选择：1 厘米或 1 度、10 厘米或 15 度、1 米或 90 度。[/*]
@@ -121,7 +121,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]点「完成」时取出不再适合的家具[/b]：安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地。屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
 [/list]
 
-门、窗和塔防装置槽位无法更改。
+门、窗、塔防装置槽位和超大槽位无法更改。
 
 [size=5]快捷键[/size]
 编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font]、[font=Courier New]Undo[/font]、[font=Courier New]SlideLeft[/font]、[font=Courier New]SlideRight[/font]、[font=Courier New]SlideAway[/font] 和 [font=Courier New]SlideNear[/font]，在编辑器打开时用键盘操作。点击时按住 [font=Courier New]PlaceFreely[/font] 可不吸附地放置槽位。输入文字时按键不响应。
@@ -133,7 +133,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 [size=5]前置要求[/size]
 [list]
-[*]Survival Log 1.2.24311。游戏更新后，在模组更新之前可能无法使用。[/*]
+[*]Survival Log 1.2.24330。游戏更新后，在模组更新之前可能无法使用。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.19.0 或更新版本。没有它户型规划不会加载。它让编辑器按键在输入文字时不响应，并让在 Mod Manager「模组」界面修改的设置无需重启即可生效，还提供户型规划与其他模组共用的部分。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 或更新版本，让不再适合所在槽位的家具存入包裹仓库，而不是放到屋外空地。[/*]

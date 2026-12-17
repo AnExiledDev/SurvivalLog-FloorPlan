@@ -67,7 +67,7 @@ public static class Texts
         [Keys.ClickTheFloor] = new("Click the floor, or Cancel.", "请点击地面，或点「取消」。"),
         [Keys.NotAFloor] = new("That is not a floor of your home. Click the floor inside.", "那里不是家中的地面，请点击屋内地面。"),
         [Keys.SelectFirst] = new("Select a spot first.", "请先选中一个家具槽位。"),
-        [Keys.CannotEdit] = new("Doors, windows and tower defense spots can't be changed.", "门、窗和塔防装置槽位无法更改。"),
+        [Keys.CannotEdit] = new("Doors, windows, tower defense spots and extra large spots can't be changed.", "门、窗、塔防装置槽位和超大槽位无法更改。"),
         [Keys.OnlySizes] = new("Only small, medium and large spots change size.", "只有小、中、大家具槽位可以更改尺寸。"),
         [Keys.Selected] = new("Spot selected. To move it, click Move to. To nudge or turn it, open Fine tune.", "已选中家具槽位。要移动它，点「移到」；要微调或旋转它，打开「微调」。"),
         [Keys.Added] = new("Spot added.", "已添加家具槽位。"),
@@ -132,6 +132,7 @@ public static class Texts
         [SlotTypes.Door] = new("Door", "门"),
         [SlotTypes.Window] = new("Window", "窗"),
         [SlotTypes.Defense] = new("Tower Defense Device", "塔防装置"),
+        [SlotTypes.ExtraLarge] = new("Extra Large", "超大"),
     };
 
     public static readonly Phrase Title = new("Floor Plan", "户型规划");

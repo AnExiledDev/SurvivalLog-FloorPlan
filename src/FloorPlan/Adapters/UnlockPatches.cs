@@ -13,7 +13,8 @@ namespace FloorPlan.Adapters;
 
 /// <summary>
 /// The AllFree setting, and the Layout screen showing a spot's box once it opens. AreaUnlockConstants.IsSlotUnlocked
-/// is what installs and moves ask; with AllFree on it says yes for every furniture spot. Spots sold for Survival Points
+/// is what installs and moves ask; with AllFree on it says yes for every furniture spot in a part of the home that is
+/// built. Spots sold for Survival Points
 /// also ask ConfigManager.GetFurnitureSlotLockState, and with AllFree on that says they are bought. MapNodeSearch.ShowBuildingPos
 /// switches off the box of every spot that is not open; after it, the box of each furniture
 /// spot that is open now is switched back on and handed to the game's floor filter, the way ShowBuildingPos does for
@@ -94,7 +95,7 @@ internal static class UnlockPatches
 
         try
         {
-            if (GameSingleton.Existing<ConfigManager>() is { } config && IsFurnitureSpot(config, slotName) && IsFloorOpen(config, slotName)) __result = true;
+            if (GameSingleton.Existing<ConfigManager>() is { } config && IsFreeSpot(config, slotName)) __result = true;
         }
         catch (Exception ex)
         {
@@ -108,9 +109,7 @@ internal static class UnlockPatches
 
         try
         {
-            var isFreeSpot = IsFurnitureSpot(__instance, slotName) && IsFloorOpen(__instance, slotName);
-
-            __result = (FurnitureSlotLockState)SpotSale.WithAllFree((int)__result, IsAllFree, isFreeSpot);
+            __result = (FurnitureSlotLockState)SpotSale.WithAllFree((int)__result, IsAllFree, IsFreeSpot(__instance, slotName));
         }
         catch (Exception ex)
         {
@@ -191,6 +190,23 @@ internal static class UnlockPatches
 
     private static bool IsFurnitureSpot(ConfigManager config, string name) =>
         !name.Contains('/') && LiveRows.IsGameSpot(name) && config._mapSlotByName is { } slots && slots.TryGetValue(name, out var slot) && slot != null && SlotTypes.IsEditable(slot.Type);
+
+    /// <summary>A furniture spot AllFree opens: its floor and the part of the home it stands in are built.</summary>
+    private static bool IsFreeSpot(ConfigManager config, string name) =>
+        IsFurnitureSpot(config, name) && IsFloorOpen(config, name) && IsAreaOpen(config, name);
+
+    /// <summary>
+    /// The two tags the game checks for the spot, with the one it is bought with given away. The yards and the warehouse
+    /// expansion have their own area tag (WK_YardOpen and the like), so their spots stay shut until they are built.
+    /// </summary>
+    private static bool IsAreaOpen(ConfigManager config, string name)
+    {
+        if (GameSingleton.Existing<BattleLogicWorld>()?._TagManager is not { } tags) return false;
+
+        var needed = config.GetSlotAreaUnlockTags(name);
+
+        return FreeSpots.Opens(needed.Item1 ?? "", needed.Item2 ?? "", tags.HasTag, AreaUnlockConstants.IsFurnitureSlotTag);
+    }
 
     /// <summary>A basement or upstairs that must be built first has its own tag (TAG_FLOOR_B1_UNLOCKED and the like).</summary>
     private static bool IsFloorOpen(ConfigManager config, string name)

@@ -74,12 +74,12 @@ public class EditorTests
     }
 
     [Fact]
-    public void Doors_windows_and_defenses_can_be_neither_selected_nor_added()
+    public void Doors_windows_defenses_and_extra_large_spots_can_be_neither_selected_nor_added()
     {
         Assert.Equal(Outcome.Unchanged(Texts.Keys.CannotEdit), _editor.ClickSpot(DoorSpot.Name));
         Assert.Null(_editor.Selected);
 
-        foreach (var type in new[] { SlotTypes.Door, SlotTypes.Window, SlotTypes.Defense })
+        foreach (var type in new[] { SlotTypes.Door, SlotTypes.Window, SlotTypes.Defense, SlotTypes.ExtraLarge })
         {
             Assert.Equal(Outcome.Unchanged(Texts.Keys.CannotEdit), _editor.Add(type));
             Assert.IsType<ClickMode.Picking>(_editor.Mode);

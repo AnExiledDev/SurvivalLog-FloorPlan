@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6
+
+- `AllFree` no longer opens spots in a part of your home you haven't built yet, like the yard and warehouse expansions in Survival Log 1.2. They open once that part is built.
+- Clicking one of the new extra large spots now says the editor can't change it. Before, the message only named doors, windows and tower defense spots.
+- Made for Survival Log 1.2.24330.
+
 ## 0.5.5
 
 - Turning `AllFree` on or off now shows on the Layout screen right away. Before, it showed only after you closed and opened the Layout screen.
