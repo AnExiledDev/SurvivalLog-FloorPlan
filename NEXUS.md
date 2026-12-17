@@ -1,5 +1,5 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, and move or resize the game's spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Wage Slave's, Student's and Warehouse Manager's homes each keep their own layout. Changes work right away, and furniture moves with its spot.
+Summary: Add new furniture spots to your home, and move or resize the game's spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Each character's home keeps its own layout, including the Veteran's. Changes work right away, and furniture moves with its spot.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/3-remove-with-care.png[/img]
@@ -12,7 +12,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [size=5]Main features[/size]
 [list]
 [*][b]Floor Plan panel[/b]: on the right of the Layout screen, styled like the Layout screen's buttons. [b]Edit spots[/b] opens the editor, [b]Done[/b] closes it.[/*]
-[*][b]Three homes, three layouts[/b]: Wage Slave's, Student's and Warehouse Manager's homes each have their own layout file. The Veteran's home isn't supported yet.[/*]
+[*][b]A layout for each home[/b]: Wage Slave's, Student's, Warehouse Manager's and Veteran's homes each have their own layout file. The cat has no furniture spots, so the panel doesn't show up there.[/*]
 [*][b]Add a spot[/b]: pick Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed, then click the floor where it goes. It faces the same way as the nearest spot of its type.[/*]
 [*][b]Every spot is shown[/b]: while the editor is open, every furniture spot has a box, including the ones you haven't unlocked yet, so you can move and resize those too.[/*]
 [*][b]A simple panel[/b]: it only shows the buttons you can use right now. Select a spot to get Move to, its sizes and Delete or Reset. The finer tools are under Fine tune.[/*]
@@ -96,7 +96,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [size=5]主要功能[/size]
 [list]
 [*][b]户型规划面板[/b]：位于「布局」界面右侧，样式与「布局」界面的按钮一致。点「编辑家具槽位」打开编辑器，点「完成」关闭。[/*]
-[*][b]三个家，三份布局[/b]：打工仔、大学生和仓库管理员的家各有自己的布局文件。暂不支持退伍军人的家。[/*]
+[*][b]每个家一份布局[/b]：打工仔、大学生、仓库管理员和退伍军人的家各有自己的布局文件。小猫没有家具槽位，所以那里不会显示面板。[/*]
 [*][b]添加家具槽位[/b]：选择小、中、大、挂壁、中央、桌上或床，再点击地面放置。新槽位的朝向与最近的同类槽位一致。[/*]
 [*][b]显示全部槽位[/b]：编辑器打开时，每个家具槽位都有方框，包括尚未解锁的槽位，它们同样可以移动和调整大小。[/*]
 [*][b]简洁的面板[/b]：只显示当前用得上的按钮。选中槽位后可用「移到」、尺寸和「删除」或「重置」，更细的工具在「微调」里。[/*]

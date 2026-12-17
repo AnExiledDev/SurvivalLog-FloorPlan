@@ -3,17 +3,34 @@ using Xunit;
 
 namespace FloorPlan.Tests;
 
-/// <summary>The three homes, their layouts and the layout files they are saved in.</summary>
+/// <summary>The four homes, their layouts and the layout files they are saved in.</summary>
 public class LayoutTests
 {
     [Fact]
-    public void Each_of_the_three_characters_has_their_own_home_and_layout_file()
+    public void Each_of_the_four_characters_with_a_house_has_their_own_home_and_layout_file()
     {
         Assert.Equal(Homes.WageSlave, Homes.Find(1));
         Assert.Equal(Homes.Student, Homes.Find(2));
         Assert.Equal(Homes.WarehouseManager, Homes.Find(3));
-        Assert.Null(Homes.Find(4));
-        Assert.Equal(3, Homes.All.Select(home => home.FileName).Distinct().Count());
+        Assert.Equal(Homes.Veteran, Homes.Find(4));
+        Assert.Equal(4, Homes.All.Select(home => home.FileName).Distinct().Count());
+        Assert.Equal(4, Homes.All.Select(home => home.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void The_cat_has_no_home_so_Floor_Plan_leaves_it_alone()
+    {
+        // The cat (PlayerSelect 5, scene CatHome_Small01) has no rows in the MapSlot table.
+        Assert.Null(Homes.Find(5));
+        Assert.Null(Homes.Find(0));
+    }
+
+    [Fact]
+    public void The_Veteran_s_home_has_its_own_layout_file_and_name()
+    {
+        Assert.Equal("veteran.json", Homes.Veteran.FileName);
+        Assert.Equal("Veteran's home", Homes.Veteran.Name(false));
+        Assert.Equal("退伍军人的家", Homes.Veteran.Name(true));
     }
 
     [Fact]

@@ -77,6 +77,16 @@ public class LiveRowsTests
     [InlineData("FloorPlan_student_999", 9_002_999)]
     public void A_new_spot_s_id_comes_from_its_name(string name, int id) => Assert.Equal(id, LiveRows.IdOf(Homes.Student, name));
 
+    [Fact]
+    public void The_Veteran_s_new_spots_get_ids_of_their_own()
+    {
+        // His ids sit above the Warehouse Manager's and below Package Bank's (9_500_000 and up).
+        Assert.Equal(9_004_001, LiveRows.IdOf(Homes.Veteran, "FloorPlan_veteran_1"));
+        Assert.Equal(9_004_999, LiveRows.IdOf(Homes.Veteran, "FloorPlan_veteran_999"));
+        Assert.Null(LiveRows.IdOf(Homes.Veteran, "Veterans1FPos26"));
+        Assert.Null(LiveRows.IdOf(Homes.Veteran, "FloorPlan_warehouse-manager_01"));
+    }
+
     [Theory]
     [InlineData("FloorPlan_wage-slave_07")]
     [InlineData("FloorPlan_student_x1")]

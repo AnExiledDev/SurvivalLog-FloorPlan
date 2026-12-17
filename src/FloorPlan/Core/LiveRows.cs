@@ -11,7 +11,7 @@ public sealed record SlotRow(int Id, string Name, int Type, int Map, int Room);
 public sealed record RowPlan(IReadOnlyList<SlotRow> Added, IReadOnlyList<SlotRow> Changed);
 
 /// <summary>
-/// Turns the layouts of all three homes into rows of the game's MapSlot table. Every home's spots sit in that one
+/// Turns the layouts of all the homes into rows of the game's MapSlot table. Every home's spots sit in that one
 /// table, so all layouts apply at once whichever home is loaded. A new spot's row id is fixed by its home and number,
 /// so it is the same every game start, well above the game's ids (the highest is 305288).
 /// </summary>

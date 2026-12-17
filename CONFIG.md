@@ -47,4 +47,4 @@ Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypa
 
 ## Layout files
 
-Each home's layout is saved to its own file in `BepInEx\config\FloorPlan`: `wage-slave.json`, `student.json` and `warehouse-manager.json`. The editor writes them every time you change something. You can edit one by hand while the game is closed. A spot with an `original` field is one of the game's spots that you changed. A spot without one is new. If the mod can't read a file, it renames it with `.unreadable-` and the date added to the name, and that home starts with an empty layout.
+Each home's layout is saved to its own file in `BepInEx\config\FloorPlan`: `wage-slave.json`, `student.json`, `warehouse-manager.json` and `veteran.json`. The editor writes them every time you change something. You can edit one by hand while the game is closed. A spot with an `original` field is one of the game's spots that you changed. A spot without one is new. If the mod can't read a file, it renames it with `.unreadable-` and the date added to the name, and that home starts with an empty layout.

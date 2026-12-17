@@ -4,6 +4,8 @@
 
 - `AllFree` no longer opens spots in a part of your home you haven't built yet, like the yard and warehouse expansions in Survival Log 1.2. They open once that part is built.
 - Clicking one of the new extra large spots now says the editor can't change it. Before, the message only named doors, windows and tower defense spots.
+- Floor Plan now works in the Veteran's home, with its own layout file (`veteran.json`). Before, the panel said his home wasn't supported.
+- With `AllFree` on, the spots in the Veteran's basement and playground stay locked until his story opens them.
 - Made for Survival Log 1.2.24330.
 
 ## 0.5.5

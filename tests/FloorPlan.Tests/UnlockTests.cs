@@ -321,8 +321,11 @@ public class SpotSaleTests
 /// </summary>
 public class FreeSpotsTests
 {
+    // AreaUnlockConstants.IsFurnitureSlotTag: a tag that starts with one of FurnitureSlotTagPrefixes.
+    private static readonly string[] BoughtPrefixes = { "WK_Slot_", "NG_Slot_", "WH_Slot_", "VET_Slot_" };
+
     private static bool Opens(string spotTag, string areaTag, params string[] held) =>
-        FreeSpots.Opens(spotTag, areaTag, tag => held.Contains(tag), tag => tag.StartsWith("WK_Slot_", StringComparison.Ordinal) || tag.StartsWith("NG_Slot_", StringComparison.Ordinal));
+        FreeSpots.Opens(spotTag, areaTag, tag => held.Contains(tag), tag => BoughtPrefixes.Any(prefix => tag.StartsWith(prefix, StringComparison.Ordinal)));
 
     [Fact]
     public void A_spot_bought_with_a_talent_or_points_opens_without_its_tag()
@@ -356,5 +359,20 @@ public class FreeSpotsTests
     {
         Assert.False(Opens("WK_Slot_F1_30", "WH_ExpandOpen"));
         Assert.True(Opens("WK_Slot_F1_30", "WH_ExpandOpen", "WH_ExpandOpen"));
+    }
+
+    [Fact]
+    public void The_Veteran_s_bought_spots_open_without_their_tag()
+    {
+        Assert.True(Opens("VET_Slot_1F_26", ""));
+        Assert.True(Opens("VET_Slot_B1_09", ""));
+    }
+
+    [Fact]
+    public void The_Veteran_s_playground_stays_shut_until_his_story_opens_it()
+    {
+        // Veterans1FPos85 to 104 name VET_PlaygroundSlotOpen on their row. The game lists it with the area tags, not the bought ones.
+        Assert.False(Opens("VET_PlaygroundSlotOpen", ""));
+        Assert.True(Opens("VET_PlaygroundSlotOpen", "", "VET_PlaygroundSlotOpen"));
     }
 }

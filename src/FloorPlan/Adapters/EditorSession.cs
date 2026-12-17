@@ -172,7 +172,8 @@ internal sealed class EditorSession
         _home = Homes.Find(_game.PlayerSelectId());
         _isViewDirty = true;
 
-        if (_home == null) _log($"Layout opened for a character Floor Plan does not know (PlayerSelect id {_game.PlayerSelectId()})");
+        // The cat (PlayerSelect 5) has no furniture spots, so Floor Plan has nothing to show there.
+        if (_home == null) _log($"Layout opened for a character with no home in Floor Plan (PlayerSelect id {_game.PlayerSelectId()}), so the panel stays hidden");
     }
 
     private void LeaveLayout()
@@ -496,18 +497,17 @@ internal sealed class EditorSession
         _isViewDirty = false;
         _wasChinese = GameLanguage.IsChinese();
 
-        if (!_isEnabled || _isUninstalling)
+        if (!_isEnabled || _isUninstalling || _home is not { } home)
         {
             Show(null);
 
             return;
         }
 
-        var path = _home == null ? "" : LayoutStore.ShownPath(_home);
+        var path = LayoutStore.ShownPath(home);
+        var presets = new PresetList(_presetNames, _pickedPreset, PresetStore.ShownFolder(home));
 
-        var presets = _home == null ? null : new PresetList(_presetNames, _pickedPreset, PresetStore.ShownFolder(_home));
-
-        Show(EditorView.Json(new EditorScreen(_home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets)));
+        Show(EditorView.Json(new EditorScreen(home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets)));
     }
 
     /// <summary>Where the selected spot stands on being unlocked, or null when nothing of the game's is selected.</summary>

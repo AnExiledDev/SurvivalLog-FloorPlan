@@ -101,7 +101,7 @@ public sealed class FloorLayout
 
     /// <summary>
     /// FloorPlan_ then the home's key and a number of at least two digits. Every home's spots sit in one table in the
-    /// game, so the home's key keeps the three homes' new spots apart.
+    /// game, so the home's key keeps each home's new spots apart.
     /// </summary>
     public string NameOf(int number) => NewNamePrefix + Home.Key + "_" + number.ToString("00", CultureInfo.InvariantCulture);
 
