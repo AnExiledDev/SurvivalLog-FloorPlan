@@ -147,34 +147,21 @@ public sealed class FixTally
 /// <summary>The message after a furniture fix: one line each for what moved, where displaced pieces went and what stayed.</summary>
 public static class FixReport
 {
-    private static readonly (Destination Where, Phrase Text)[] Places =
-    {
-        (Destination.Bank, new Phrase("{0} into Package Bank", "{0} 件存入包裹仓库")),
-        (Destination.Yard, new Phrase("{0} to the yard", "{0} 件放到屋外空地")),
-        (Destination.ShoppingBag, new Phrase("{0} into the shopping bags", "{0} 件放入购物袋")),
-        (Destination.Backpack, new Phrase("{0} into your backpack", "{0} 件放入背包")),
-        (Destination.Floor, new Phrase("{0} on the floor by the door", "{0} 件放在门口地上")),
-    };
-
-    public static readonly Phrase Relocated = new("{0} piece(s) of furniture moved with their spots.", "{0} 件家具已随家具槽位移动。");
-    public static readonly Phrase Displaced = new("Furniture that no longer fits its spot: {0}.", "不再适合所在家具槽位的家具：{0}。");
-    public static readonly Phrase Kept = new("{0} piece(s) of furniture couldn't be taken out and stayed where they were.", "{0} 件家具无法取出，留在原位。");
-
     public static string Text(FixTally tally, bool isChinese)
     {
         var lines = new List<string>();
 
-        if (tally.Relocated > 0) lines.Add(Relocated.Say(isChinese, tally.Relocated));
+        if (tally.Relocated > 0) lines.Add(FixTexts.Relocated.Say(isChinese, tally.Relocated));
 
         var places = new List<string>();
 
-        foreach (var (where, text) in Places)
+        foreach (var (where, text) in FixTexts.Places)
         {
             if (tally.Count(where) > 0) places.Add(text.Say(isChinese, tally.Count(where)));
         }
 
-        if (places.Count > 0) lines.Add(Displaced.Say(isChinese, string.Join(isChinese ? "，" : ", ", places)));
-        if (tally.Count(Destination.Kept) > 0) lines.Add(Kept.Say(isChinese, tally.Count(Destination.Kept)));
+        if (places.Count > 0) lines.Add(FixTexts.Displaced.Say(isChinese, string.Join(FixTexts.PlaceComma.Pick(isChinese), places)));
+        if (tally.Count(Destination.Kept) > 0) lines.Add(FixTexts.Kept.Say(isChinese, tally.Count(Destination.Kept)));
 
         return string.Join("\n", lines);
     }
