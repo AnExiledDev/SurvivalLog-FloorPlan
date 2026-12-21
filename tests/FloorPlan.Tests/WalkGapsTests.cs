@@ -181,10 +181,33 @@ public class WalkHintTests
         Assert.Contains("under 5 squares", Root(editor, 2).GetProperty("gapHint").GetString());
     }
 
+    [Fact]
+    public void A_one_square_gap_setting_says_one_square()
+    {
+        var editor = new Editor(new FloorLayout(Homes.WageSlave), new[] { SmallSpot });
+
+        Assert.Contains("(under 1 square)", Root(editor, 1, minGap: 0.1).GetProperty("gapHint").GetString());
+        Assert.Contains("(under 3 squares)", Root(editor, 1, minGap: 0.3).GetProperty("gapHint").GetString());
+    }
+
+    [Fact]
+    public void A_spot_turned_one_degree_says_one_degree()
+    {
+        var editor = new Editor(new FloorLayout(Homes.WageSlave), new[] { SmallSpot });
+        editor.ClickSpot(SmallSpot.Name);
+        editor.ChangeStep(0);
+
+        editor.Turn(1);
+        Assert.Equal("turned 1 degree", Root(editor, 0).GetProperty("sel").GetProperty("turn").GetString());
+
+        editor.Turn(1);
+        Assert.Equal("turned 2 degrees", Root(editor, 0).GetProperty("sel").GetProperty("turn").GetString());
+    }
+
     private static string? Hint(Editor editor, string key) => Root(editor, 0).GetProperty(key).GetString();
 
-    private static System.Text.Json.JsonElement Root(Editor editor, int gaps) =>
-        System.Text.Json.JsonDocument.Parse(EditorView.Json(new EditorScreen(Homes.WageSlave, editor, Texts.Keys.ClickToSelect, "x", false, gaps, 0.5))).RootElement;
+    private static System.Text.Json.JsonElement Root(Editor editor, int gaps, double minGap = 0.5) =>
+        System.Text.Json.JsonDocument.Parse(EditorView.Json(new EditorScreen(Homes.WageSlave, editor, Texts.Keys.ClickToSelect, "x", false, gaps, minGap))).RootElement;
 }
 
 /// <summary>The arrow on the selected spot shows which way it faces, so it must point out of the spot's front (its -z side, away from the wall its back goes against) and turn with it.</summary>

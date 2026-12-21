@@ -16,12 +16,12 @@ using UnityEngine;
 namespace FloorPlan;
 
 [BepInPlugin(Guid, "Floor Plan", Version)]
-[BepInDependency("com.dev.survivallog.exiledtoolkit", ">=0.34.0")]
+[BepInDependency("com.dev.survivallog.exiledtoolkit", ">=0.39.0")]
 [BepInDependency(OptionalBank.Guid, BepInDependency.DependencyFlags.SoftDependency)]
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.5.7";
+    private const string Version = "0.5.8";
 
     public override void Load()
     {

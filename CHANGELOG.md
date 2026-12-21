@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.8
+
+- Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.39.0 or newer.
+- The spot editor says "turned 1 degree" and "under 1 square" where it said "turned 1 degrees" and "under 1 squares".
+
 ## 0.5.7
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.34.0 or newer.

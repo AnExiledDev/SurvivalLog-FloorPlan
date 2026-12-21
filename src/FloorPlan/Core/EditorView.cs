@@ -91,7 +91,7 @@ public static class EditorView
         json.WriteEndArray();
         json.WriteString("stepHint", Texts.StepHints[Nudge.ClampStep(editor.Step)].Pick(zh));
 
-        if (screen.NarrowGaps > 0) json.WriteString("gapHint", Texts.GapHint.Say(zh, Number(screen.MinGap / FloorGrid.Cell, 0)));
+        if (screen.NarrowGaps > 0) json.WriteString("gapHint", Texts.GapHint.SayAmount(zh, screen.MinGap / FloorGrid.Cell, 0));
 
         json.WriteBoolean("canUndo", editor.Layout.CanUndo);
         json.WriteString("summary", Texts.Summary.Say(zh, editor.Layout.NewCount, editor.Layout.ChangedCount, screen.FilePath));
@@ -133,7 +133,7 @@ public static class EditorView
         json.WriteString("state", state.Pick(zh));
         json.WriteString("where", Texts.Where.Say(zh, Floors.Label(spot.Map), spot.Room));
         json.WriteString("pos", Texts.Position.Say(zh, Number(spot.Pose.X, 2), Number(spot.Pose.Y, 2), Number(spot.Pose.Z, 2)));
-        json.WriteString("turn", Texts.Turn.Say(zh, Number(spot.Pose.Ry, 0)));
+        json.WriteString("turn", Texts.Turn.SayAmount(zh, spot.Pose.Ry, 0));
         json.WriteBoolean("moving", isMoving);
         json.WriteString("del", (spot.IsNew ? Texts.Delete : Texts.ResetSpot).Pick(zh));
         json.WriteBoolean("canDel", editor.Layout.Find(spot.Name) != null);

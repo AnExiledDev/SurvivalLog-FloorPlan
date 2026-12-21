@@ -147,7 +147,7 @@ public static class Texts
     public static readonly Phrase GameSpot = new("unchanged", "未更改");
     public static readonly Phrase Where = new("{0}, room {1}", "{0}，房间 {1}");
     public static readonly Phrase Position = new("x {0}  y {1}  z {2}", "x {0}  y {1}  z {2}");
-    public static readonly Phrase Turn = new("turned {0} degrees", "旋转 {0} 度");
+    public static readonly Counted Turn = new(new("turned {0} degree", "旋转 {0} 度"), new("turned {0} degrees", "旋转 {0} 度"));
     public static readonly Phrase Step = new("Step", "步长");
     public static readonly Phrase Left = new("Left", "左");
     public static readonly Phrase Right = new("Right", "右");
@@ -205,7 +205,7 @@ public static class Texts
     public static readonly Phrase SnapIsOff = new("Snap: off", "吸附：关");
     public static readonly Phrase ProblemLine = new("Problem {0} of {1}: this {2} spot {3}.", "问题 {0}/{1}：这个{2}家具槽位{3}。");
 
-    public static readonly Phrase GapHint = new("Red floor between spots is too narrow to walk through (under {0} squares). Your character can't reach furniture behind it.", "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。");
+    public static readonly Counted GapHint = new(new("Red floor between spots is too narrow to walk through (under {0} square). Your character can't reach furniture behind it.", "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。"), new("Red floor between spots is too narrow to walk through (under {0} squares). Your character can't reach furniture behind it.", "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。"));
 
     public static string Note(string key, bool isChinese) => Notes.TryGetValue(key, out var phrase) ? phrase.Pick(isChinese) : "";
 
