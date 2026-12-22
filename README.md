@@ -70,10 +70,18 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 ## Requirements
 
 - Survival Log 1.2.24510.
-- BepInEx 6 for Survival Log.
-- Exiled's Toolkit 0.39.0 or newer. Floor Plan does not load without it.
+- The [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12), the BepInEx 6 (IL2CPP) build for the game.
+- [Exiled's Toolkit](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit) 0.39.0 or newer. Floor Plan does not load without it.
 - Optional: [Package Bank](https://www.nexusmods.com/survivallog/mods/79) 0.5.2 or newer, so furniture that gets packed up goes into the bank instead of the yard.
 - Optional: [Mod Manager](https://www.nexusmods.com/survivallog/mods/73). With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.
+
+## Install
+
+1. Install the [BepInEx Pack for Survival Log](https://www.nexusmods.com/survivallog/mods/12) (if no other mods were installed before, start the game once so BepInEx finishes setup, then quit).
+2. Install Exiled's Toolkit. Download `ExiledToolkit-x.y.z.zip` from [its latest release](https://github.com/AnExiledDev/SurvivalLog-ExiledToolkit/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/survivallog/mods/61), and extract it into the game folder (the folder with `SurvivalLog.exe`).
+3. Download `FloorPlan-x.y.z.zip` from the [latest release](https://github.com/AnExiledDev/SurvivalLog-FloorPlan/releases/latest) or from [Nexus Mods](https://www.nexusmods.com/survivallog/mods/158).
+4. Extract the zip into the game folder. It holds a `BepInEx` folder, so the DLL lands in the right place. When asked, merge the folders. The result should be:
+   `C:\Program Files (x86)\Steam\steamapps\common\Survival Log\BepInEx\plugins\FloorPlan.dll`
 
 ## Uninstall
 
