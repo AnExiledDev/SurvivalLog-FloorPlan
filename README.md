@@ -80,7 +80,7 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 Furniture on a spot Floor Plan added has no spot without the mod, so take it out first:
 
 1. Turn on `UninstallPrep` (Mod Manager's Mods screen, or `BepInEx\config\com.dev.survivallog.floorplan.cfg`).
-2. Load your save. Your home goes back to the default spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out. Things you moved with `MoveFixtures` go back to where they first stood.
+2. Load your save. Your home goes back to the default spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out. Things you moved with `MoveFixtures` go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot.
 3. Save the game. Do the same for every save you want to keep playing.
 4. Quit, and delete `FloorPlan.dll` from `BepInEx\plugins`. Your layouts stay in `BepInEx\config\FloorPlan`; delete that folder too if you don't want them.
 

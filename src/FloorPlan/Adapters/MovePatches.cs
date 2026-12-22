@@ -73,12 +73,14 @@ internal static class MovePatches
         }
     }
 
-    private static void AfterRoomAllowed(ConfigManager __instance, string __1, ref bool __result)
+    private static void AfterRoomAllowed(ConfigManager __instance, int __0, string __1, ref bool __result)
     {
         if (__result || !IsAnySpot) return;
 
         try
         {
+            if (Row(__instance, __0) is not { } row || !MoveRules.IsMovable(__0, row._SlotType_k__BackingField)) return;
+
             __result = MoveRules.IsOpenSpot(__1, __instance.GetMapSlotTypeByName(__1)) && HomeCheck.IsHome();
         }
         catch (Exception ex)

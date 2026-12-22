@@ -2,12 +2,13 @@
 
 ## 0.6.1
 
-- `AnySpot` is now on by default.
+- `AnySpot` is on by default.
+- `UninstallPrep` also sends lamps, sinks and other things that aren't made for any type of spot back to where they first stood. Before, they stayed on their new spot, and you couldn't move them once the mod was gone.
 - With `UninstallPrep` on, `AnySpot` does nothing, so furniture on a spot you changed is packed up if it doesn't fit the default spot.
 
 ## 0.6.0
 
-- **Furniture on any spot**: the new `AnySpot` setting lets you put furniture on a spot made for another size or room. Off by default.
+- **Furniture on any spot**: the new `AnySpot` setting lets you put furniture on a spot made for another size or room.
 - **Move things that have no Move button**: the new `MoveFixtures` setting adds the button to junk piles, oil barrels, crates, lamps and more in your home. Off by default. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are.
 - Some furniture has a Move button, but no spot took it, like many lamps and sinks. You can now move it to any type of spot, in the rooms it's allowed in.
 - Furniture that has no package goes back to where it first stood when you delete the spot it's on.

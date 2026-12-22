@@ -73,6 +73,14 @@ public class MoveRulesTests
     public void FixturesThatArePartOfTheBuildingStayPut(int configId, int pieceType, bool isMovable) =>
         Assert.Equal(isMovable, MoveRules.IsMovable(configId, pieceType));
 
+    [Theory]
+    [InlineData(0, true, true)] // a wall lamp: it has a Move button, but the game has no spot for it
+    [InlineData(0, false, true)] // a junk pile
+    [InlineData(SlotTypes.Large, false, true)] // a crate
+    [InlineData(SlotTypes.Large, true, false)]
+    public void FurnitureTheGameCantMoveGoesBackBeforeTheModIsRemoved(int pieceType, bool hasMoveButton, bool goesBack) =>
+        Assert.Equal(goesBack, MoveRules.NeedsFirstPlace(pieceType, hasMoveButton));
+
     [Fact]
     public void FurnitureWithoutASpotTypeFollowsItsSpotAndLeavesADeletedOne()
     {

@@ -29,7 +29,7 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `UninstallPrep` | `false` | Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with `MoveFixtures` go back to where they first stood. The spot editor is hidden and `AnySpot` is off while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved. |
+| `UninstallPrep` | `false` | Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with `MoveFixtures` go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot. The spot editor is hidden and `AnySpot` is off while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved. |
 
 ## Keys
 

@@ -372,6 +372,11 @@ internal sealed class EditorSession
         if (!_isFixPending || !_live.IsHomeReady) return;
 
         _isFixPending = false;
+
+        // First, so a lamp on a spot Floor Plan added goes home and isn't packed up: without the mod no spot takes its
+        // package. Again after, because the fix can clear the spot a crate first stood on.
+        if (_isUninstalling) _fixer.SendFixturesBack();
+
         _fixer.Fix(true);
 
         if (_isUninstalling) _fixer.SendFixturesBack();

@@ -308,8 +308,8 @@ internal sealed class FurnitureFixer
     }
 
     /// <summary>
-    /// Sends the furniture that has no Move button of its own back to where the game first put it. Without Floor Plan
-    /// nobody could move it off the spot it stands on. A piece whose first place is taken stays.
+    /// Sends the furniture the game can't move by itself back to where the game first put it. Without Floor Plan nobody
+    /// could move it off the spot it stands on. A piece whose first place is taken stays.
     /// </summary>
     public void SendFixturesBack()
     {
@@ -322,7 +322,8 @@ internal sealed class FurnitureFixer
             foreach (var furniture in all)
             {
                 if (furniture == null || !furniture._IsShow_k__BackingField) continue;
-                if (MovePatches.Row(game.Config, furniture.AgentConfigId) is not { } row || MovePatches.HasMoveButton(row)) continue;
+                if (MovePatches.Row(game.Config, furniture.AgentConfigId) is not { } row) continue;
+                if (!MoveRules.NeedsFirstPlace(row._SlotType_k__BackingField, MovePatches.HasMoveButton(row))) continue;
                 if (AgentTools.GetAgentComponent<SlotComponent>(furniture) is { _SlotType_k__BackingField: PosType.Building }) fixtures.Add(furniture);
             }
 

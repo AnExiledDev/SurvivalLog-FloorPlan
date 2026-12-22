@@ -30,6 +30,12 @@ public static class MoveRules
     /// <summary>Whether Floor Plan may let this piece go where the game would not, or give it a Move button.</summary>
     public static bool IsMovable(int configId, int pieceType) => IsMovableType(pieceType) && !Fixed.Contains(configId);
 
+    /// <summary>
+    /// Whether a piece on a spot has to go back to its first place before Floor Plan is removed. No spot in the game is
+    /// made for type 0, so without Floor Plan its Move button finds no place to go, and a piece with no button can't move at all.
+    /// </summary>
+    public static bool NeedsFirstPlace(int pieceType, bool hasMoveButton) => pieceType == 0 || !hasMoveButton;
+
     /// <summary>A spot of the home itself that furniture stands on or hangs from. Spots on top of other furniture keep the game's rules.</summary>
     public static bool IsOpenSpot(string spot, int spotType) =>
         !string.IsNullOrEmpty(spot) && !FurnitureFixes.IsSubSpot(spot) && (SlotTypes.IsEditable(spotType) || spotType == SlotTypes.ExtraLarge);
