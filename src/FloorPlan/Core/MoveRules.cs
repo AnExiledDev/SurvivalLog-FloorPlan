@@ -1,0 +1,49 @@
+using System.Collections.Generic;
+
+namespace FloorPlan.Core;
+
+/// <summary>Which furniture the Layout screen may move, and which spots it may go on.</summary>
+public static class MoveRules
+{
+    /// <summary>The game's Move button (Config_FurnitureFunc 1608).</summary>
+    public const int MoveFunc = 1608;
+
+    /// <summary>
+    /// Config_Furniture ids that stay where they are. The building is made around the first two groups: the hole in the
+    /// wall or the way between floors would stay behind. The game plays story scenes around the vehicles.
+    /// </summary>
+    private static readonly HashSet<int> Fixed = new()
+    {
+        // Stairs, the ladder and basement entrances.
+        386, 879, 9180, 80055, 80127, 80147, 90376, 90377, 90388, 90395, 90454, 90713, 9075, 80057, 90299, 90457,
+
+        // Gates, shutters, a door and a window that are not of the door or window type.
+        347, 351, 826, 827, 90617, 90619, 90660, 90674, 90691, 90706,
+
+        // The missile truck and the armored RVs.
+        71005, 71006, 90704,
+    };
+
+    /// <summary>Whether furniture made for this spot type can be moved at all. Many fixtures have type 0: no spot is made for them.</summary>
+    public static bool IsMovableType(int pieceType) => pieceType is not (SlotTypes.Door or SlotTypes.Window or SlotTypes.Defense);
+
+    /// <summary>Whether Floor Plan may let this piece go where the game would not, or give it a Move button.</summary>
+    public static bool IsMovable(int configId, int pieceType) => IsMovableType(pieceType) && !Fixed.Contains(configId);
+
+    /// <summary>A spot of the home itself that furniture stands on or hangs from. Spots on top of other furniture keep the game's rules.</summary>
+    public static bool IsOpenSpot(string spot, int spotType) =>
+        !string.IsNullOrEmpty(spot) && !FurnitureFixes.IsSubSpot(spot) && (SlotTypes.IsEditable(spotType) || spotType == SlotTypes.ExtraLarge);
+
+    /// <summary>
+    /// Whether a piece may go on a spot. A place that is no spot has type 0, and the game would call that a match for a
+    /// piece of type 0, so two pieces could swap onto a place that can't hold furniture. That is always refused.
+    /// </summary>
+    public static bool MayPlace(bool gameSays, string spot, int spotType, int configId, int pieceType, bool isRoomAllowed, bool isAnySpot)
+    {
+        if (spotType == 0) return false;
+        if (gameSays) return true;
+        if (!IsOpenSpot(spot, spotType) || !IsMovable(configId, pieceType)) return false;
+
+        return isAnySpot || (pieceType == 0 && isRoomAllowed);
+    }
+}

@@ -14,6 +14,9 @@ public enum Destination
     ShoppingBag,
     Backpack,
     Floor,
+
+    /// <summary>A piece that has no package goes back to where the game first put it.</summary>
+    FirstPlace,
 }
 
 /// <summary>The places displaced furniture can go. Each answers whether it took the package.</summary>
@@ -76,7 +79,7 @@ public static class Displacement
 /// <param name="Slot">The spot it sits on.</param>
 /// <param name="SlotType">The spot type the furniture is made for (Config_Furniture.SlotType).</param>
 /// <param name="SpotExists">Whether the game still has a spot of that name.</param>
-/// <param name="Fits">Whether the game would let it be installed on that spot now (type and room).</param>
+/// <param name="Fits">Whether it may be on that spot now (see <see cref="MoveRules.MayPlace"/>).</param>
 /// <param name="At">Where it stands, or null when that could not be read.</param>
 /// <param name="Spot">Where its spot is now, or null when that could not be read.</param>
 public sealed record PlacedFurniture(long Id, string Slot, int SlotType, bool SpotExists, bool Fits, Pose? At, Pose? Spot);
@@ -106,7 +109,7 @@ public static class FurnitureFixes
 
         foreach (var piece in furniture)
         {
-            if (IsSubSpot(piece.Slot) || !SlotTypes.IsEditable(piece.SlotType)) continue;
+            if (IsSubSpot(piece.Slot) || !MoveRules.IsMovableType(piece.SlotType)) continue;
 
             // A spot name the game does not know and Floor Plan did not make belongs to someone else: left alone.
             if (!piece.SpotExists && !LiveRows.IsOurs(piece.Slot)) continue;

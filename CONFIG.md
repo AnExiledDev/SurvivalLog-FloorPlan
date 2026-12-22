@@ -18,11 +18,18 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `AllFree` | `false` | Opens every locked furniture spot in your home for free: the spots a talent opens and the spots the game sells for Survival Points. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built. Turn it off and the spots lock again. Furniture already on them stays. |
 | `BuyInEditor` | `false` | In the spot editor, a locked spot you select gets an Unlock button that learns the talent that opens it. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first. Spots the game sells for Survival Points are still bought on the Layout screen. |
 
+## Moving
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `AnySpot` | `false` | Lets you put furniture on any spot in your home, even one made for another size or room. While you place or move a piece, every spot is shown. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots, and so do the spots on top of other furniture. Turn it off and furniture stays where you put it, except on spots you changed in the spot editor: what doesn't fit those is packed up. |
+| `MoveFixtures` | `false` | Gives a Move button on the Layout screen to things in your home that don't have one, like junk piles, oil barrels, crates and lamps. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it. |
+
 ## Uninstall
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `UninstallPrep` | `false` | Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. The spot editor is hidden while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved. |
+| `UninstallPrep` | `false` | Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with `MoveFixtures` go back to where they first stood. The spot editor is hidden while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved. |
 
 ## Keys
 

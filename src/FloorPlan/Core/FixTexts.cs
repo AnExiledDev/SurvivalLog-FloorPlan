@@ -20,5 +20,6 @@ public static class FixTexts
         (Destination.ShoppingBag, new Phrase("{0} into the shopping bags", "{0} 件放入购物袋")),
         (Destination.Backpack, new Phrase("{0} into your backpack", "{0} 件放入背包")),
         (Destination.Floor, new Phrase("{0} on the floor by the door", "{0} 件放在门口地上")),
+        (Destination.FirstPlace, new Phrase("{0} back where it first stood", "{0} 件放回最初的位置")),
     };
 }

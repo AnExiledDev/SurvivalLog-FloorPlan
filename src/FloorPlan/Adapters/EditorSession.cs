@@ -373,6 +373,8 @@ internal sealed class EditorSession
 
         _isFixPending = false;
         _fixer.Fix(true);
+
+        if (_isUninstalling) _fixer.SendFixturesBack();
     }
 
     private void Click(WorldClick click)

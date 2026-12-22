@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- **Furniture on any spot**: the new `AnySpot` setting lets you put furniture on a spot made for another size or room. Off by default.
+- **Move things that have no Move button**: the new `MoveFixtures` setting adds the button to junk piles, oil barrels, crates, lamps and more in your home. Off by default. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are.
+- Some furniture has a Move button, but no spot took it, like many lamps and sinks. You can now move it to any type of spot, in the rooms it's allowed in.
+- Furniture that has no package goes back to where it first stood when you delete the spot it's on.
+- `UninstallPrep` sends things you moved with `MoveFixtures` back to where they first stood.
+
 ## 0.5.9
 
 - Your layout file is no longer lost when the mod can't read it, or can't read some of the spots in it. The mod keeps the old file under a new name before it saves a new one.

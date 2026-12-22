@@ -17,6 +17,10 @@ Changes work in the game right away. You build on a new spot like any other, and
 - **Locked spots**: the panel says which talent opens a locked spot and what it costs. A spot no talent opens is either sold for Survival Points on the Layout screen or opens later with that part of your home. You can't add, move, turn, resize or slide a spot into a locked spot, so nothing ends up hidden under one.
 - **Unlock from the editor** (`BuyInEditor`, off by default): a locked spot gets an **Unlock** button that learns the talent that opens it. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first. Buying a spot with Survival Points doesn't learn its talent, so a talent that needs that one still can't be learned. The button is grayed out while you don't have enough points.
 - **Every spot open for free** (`AllFree`, off by default): every locked furniture spot in your home opens without its talent or its Survival Points price, and the Layout screen shows it right away. Turn it off and they lock again. Furniture already on them stays. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built.
+- **Furniture on any spot** (`AnySpot`, off by default): put furniture on a spot made for another size or room. Doors, windows and defenses still need their own spots.
+- **Move things that have no Move button** (`MoveFixtures`, off by default): junk piles, oil barrels, crates, lamps and more get a Move button on the Layout screen. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are.
+- **Lamps and sinks move too**: some furniture has a Move button in the game, but no spot takes it. With Floor Plan it goes on any type of spot, in the rooms it's allowed in.
+- **Only in your home**: Floor Plan changes nothing in shops or places you explore.
 - **Move to**: click **Move to**, then click the floor where the selected spot should go.
 - **Nudge and turn**: the arrow buttons move the selected spot left, right, away, near, up or down, as seen from the camera. It always moves along the walls of the house, whichever way the camera faces. **Turn left** and **Turn right** turn it.
 - **Slide until it touches**: Left, Away, Near and Right slide the selected spot, as seen from the camera, until it meets a wall or another spot. Against a wall it goes flush. Next to another spot it stops 2 cm short, so the two never share an edge.
@@ -76,7 +80,7 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 Furniture on a spot Floor Plan added has no spot without the mod, so take it out first:
 
 1. Turn on `UninstallPrep` (Mod Manager's Mods screen, or `BepInEx\config\com.dev.survivallog.floorplan.cfg`).
-2. Load your save. Your home goes back to the default spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out.
+2. Load your save. Your home goes back to the default spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out. Things you moved with `MoveFixtures` go back to where they first stood.
 3. Save the game. Do the same for every save you want to keep playing.
 4. Quit, and delete `FloorPlan.dll` from `BepInEx\plugins`. Your layouts stay in `BepInEx\config\FloorPlan`; delete that folder too if you don't want them.
 

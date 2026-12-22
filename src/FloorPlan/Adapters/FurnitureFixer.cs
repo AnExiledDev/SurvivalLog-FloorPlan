@@ -103,7 +103,10 @@ internal sealed class FurnitureFixer
             var configId = furniture.AgentConfigId;
             var type = designs.TryGetValue(configId, out var design) && design != null ? design._SlotType_k__BackingField : 0;
             var exists = slots.ContainsKey(name);
-            var fits = exists && type == game.Config.GetMapSlotTypeByName(name) && game.Config.IsFurnitureAllowedOnSlot(configId, name) && game.Config.IsFurnitureRoomAllowed(configId, name);
+            var spotType = game.Config.GetMapSlotTypeByName(name);
+            var isRoomAllowed = game.Config.IsFurnitureRoomAllowed(configId, name);
+            var isMadeForSpot = type == spotType && game.Config.IsFurnitureAllowedOnSlot(configId, name) && isRoomAllowed;
+            var fits = exists && MoveRules.MayPlace(isMadeForSpot, name, spotType, configId, type, isRoomAllowed, MovePatches.IsAnySpot);
             var spot = exists && _live.IsMoved(name) ? SpotPose(game.Map, name) : null;
 
             placed[furniture.InstanceId] = new PlacedFurniture(furniture.InstanceId, name, type, exists, fits, PoseOf(furniture), spot);
@@ -139,6 +142,14 @@ internal sealed class FurnitureFixer
     /// </summary>
     private Destination Displace(Game game, Furniture furniture, string slot)
     {
+        // A piece that has no package can't be handed over, so it goes back with everything on it and in it.
+        if (PackageItems(game.Config, furniture.AgentConfigId).Count == 0 && ReturnToFirstPlace(game, furniture))
+        {
+            _log($"furniture {furniture.AgentConfigId} on {slot} no longer fits: sent back to where it first stood");
+
+            return Destination.FirstPlace;
+        }
+
         if (BusyTip(game, furniture) is { } busy)
         {
             _log($"furniture {furniture.AgentConfigId} on {slot} stays with what sits on it: the game will not take it down now ({busy})");
@@ -296,6 +307,90 @@ internal sealed class FurnitureFixer
         return ids;
     }
 
+    /// <summary>
+    /// Sends the furniture that has no Move button of its own back to where the game first put it. Without Floor Plan
+    /// nobody could move it off the spot it stands on. A piece whose first place is taken stays.
+    /// </summary>
+    public void SendFixturesBack()
+    {
+        try
+        {
+            if (LoadedHome() is not { } game || game.Agents.GetAllFurnitures() is not { } all) return;
+
+            var fixtures = new List<Furniture>();
+
+            foreach (var furniture in all)
+            {
+                if (furniture == null || !furniture._IsShow_k__BackingField) continue;
+                if (MovePatches.Row(game.Config, furniture.AgentConfigId) is not { } row || MovePatches.HasMoveButton(row)) continue;
+                if (AgentTools.GetAgentComponent<SlotComponent>(furniture) is { _SlotType_k__BackingField: PosType.Building }) fixtures.Add(furniture);
+            }
+
+            foreach (var furniture in fixtures)
+            {
+                if (ReturnToFirstPlace(game, furniture)) _log($"furniture {furniture.AgentConfigId} went back to where it first stood");
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("sending fixtures back", ex);
+        }
+    }
+
+    /// <summary>
+    /// Moves a piece to its place in Config_GuidanceFurniture, the table the game furnishes a new home from. False when it
+    /// has none, stands there already, or its spot is taken or gone.
+    /// </summary>
+    private static bool ReturnToFirstPlace(Game game, Furniture furniture)
+    {
+        if (game.World._InstallPlanManager is not { } plans || AgentTools.GetAgentComponent<SlotComponent>(furniture) is not { } slot) return false;
+        if (FirstPlace(game, furniture.AgentConfigId) is not { } first || first._PosPoint_k__BackingField is not { Length: > 0 } point) return false;
+        if (point == slot._SlotName_k__BackingField) return false;
+
+        var isSpot = first._PosType_k__BackingField == (int)PosType.Building;
+        Vector3 position;
+        Quaternion rotation;
+
+        if (isSpot)
+        {
+            if (plans.FindCellOccupant(point, furniture.InstanceId) != null || !game.Config.TryGetSlotPose(point, out position, out rotation)) return false;
+        }
+        else if (!game.Config.TryGetMapNodePose(point, out position, out rotation))
+        {
+            return false;
+        }
+
+        var children = game.World._SubSlotManager?.CollectChildren(furniture);
+
+        plans.RelocateFurniture(furniture, point, position, rotation);
+
+        if (children != null && children.Count > 0) plans.RelocateChildren(children, point);
+        if (isSpot) return true;
+
+        // The move treats every place as a spot. This one is a fixed point, which has no floor of its own either.
+        slot._SlotType_k__BackingField = (PosType)first._PosType_k__BackingField;
+        furniture.SetMapConfigId(first._MapPointID_k__BackingField);
+
+        return true;
+    }
+
+    /// <summary>The home's row for a piece, for this survivor or for all of them.</summary>
+    private static Config_GuidanceFurniture? FirstPlace(Game game, int configId)
+    {
+        if (game.Config._Config_GuidanceFurniture_Dict is not { } rows) return null;
+
+        var survivor = ConfigManager.GetCurrentPlayerSelectId();
+
+        foreach (var entry in rows)
+        {
+            if (entry.Value is not { } row || row._FurnitureId_k__BackingField != configId) continue;
+            if (row._PlayerSelectId_k__BackingField != 0 && row._PlayerSelectId_k__BackingField != survivor) continue;
+            if (game.Agents.IsHomeMap(row._MapPointID_k__BackingField)) return row;
+        }
+
+        return null;
+    }
+
     private static Pose? SpotPose(Config_Map map, string name)
     {
         var positions = map._BuildingNodeMap_k__BackingField;
@@ -331,7 +426,7 @@ internal sealed class FurnitureFixer
         var map = config?._customCache_k__BackingField?._MapConfig_k__BackingField;
 
         if (world == null || config == null || agents == null || role == null || map == null) return null;
-        if (world.GameModeKey != GameMode.Default || !agents.IsHomeMap(ExploreSearchStateManager.GetCurrentMapId())) return null;
+        if (!HomeCheck.IsHome()) return null;
 
         return new Game(world, config, agents, role, map);
     }
