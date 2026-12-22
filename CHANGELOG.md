@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.9
+
+- Your layout file is no longer lost when the mod can't read it, or can't read some of the spots in it. The mod keeps the old file under a new name before it saves a new one.
+- The panel stays where you scrolled it. Before, it jumped back to the top on every change.
+- Furniture that can't be packed up right now keeps everything that sits on it. Before, some of those things could already be packed up.
+- If the things inside a storage piece can't be put on the floor, the piece stays where it is, so nothing in it is lost.
+- After you delete a spot you got from a preset, its name isn't used again for a new spot. Another save could still have furniture on the old one.
+- Deleting the spot you were moving or lining up ends that move.
+- **Next problem** no longer stops at a spot you deleted after the check.
+- Changing the step size while you place a spot no longer changes the message to "Spot selected".
+- If the layout file can't be saved, your change still shows in the game, and the message still says it wasn't saved.
+
 ## 0.5.8
 
 - Made for Survival Log 1.2.24510. Needs Exiled's Toolkit 0.39.0 or newer.

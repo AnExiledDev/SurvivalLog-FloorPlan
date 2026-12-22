@@ -244,4 +244,19 @@ public class PageScriptTests
         Assert.Equal(0, page.Count("document.querySelectorAll('.fp-btn')"));
         Assert.Contains("slmod|floorplan|ready", page.Messages);
     }
+
+    [Fact]
+    public void A_redrawn_panel_stays_scrolled_where_it_was()
+    {
+        var editor = NewEditor();
+        var page = OnLayout(ViewOf(editor));
+
+        page.Run("panel().scrollTop = 120");
+        editor.ClickSpot(SmallSpot.Name);
+        page.Show(ViewOf(editor, Texts.Keys.Selected));
+        page.Poll();
+
+        Assert.Contains("Spot selected.", page.Text("panel().textContent"));
+        Assert.True(page.Is("panel().scrollTop === 120"));
+    }
 }

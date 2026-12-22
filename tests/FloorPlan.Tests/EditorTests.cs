@@ -202,4 +202,91 @@ public class EditorTests
             Assert.NotEqual("", Texts.Note(key, true));
         }
     }
+
+    [Fact]
+    public void A_name_deleted_after_loading_a_preset_is_not_given_to_a_new_spot()
+    {
+        var pose = new Pose(2, 0, 1, 0, 0, 0);
+
+        _editor.LoadPreset(new[] { new EditedSpot(Layout.NameOf(7), true, SlotTypes.Small, Floors.Ground, 1, pose) });
+        Layout.Remove(Layout.NameOf(7));
+
+        Assert.Equal(Layout.NameOf(8), Layout.Add(SlotTypes.Small, Floors.Ground, 1, pose));
+    }
+
+    [Fact]
+    public void A_name_deleted_from_a_file_with_no_highest_number_is_not_given_to_a_new_spot()
+    {
+        var pose = new Pose(2, 0, 1, 0, 0, 0);
+        var name = Layout.NameOf(7);
+        var layout = new FloorLayout(Homes.WageSlave, new[] { new EditedSpot(name, true, SlotTypes.Small, Floors.Ground, 1, pose) });
+
+        layout.Remove(name);
+
+        Assert.Equal(layout.NameOf(8), layout.Add(SlotTypes.Small, Floors.Ground, 1, pose));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Deleting_the_spot_being_moved_or_lined_up_ends_that(bool isMoving)
+    {
+        AddSmall();
+
+        if (isMoving) _editor.Move();
+        else _editor.StartAlign();
+
+        _editor.Delete();
+
+        Assert.Null(_editor.Selected);
+        Assert.IsType<ClickMode.Picking>(_editor.Mode);
+    }
+
+    [Fact]
+    public void Undoing_the_add_of_the_spot_being_moved_ends_the_move()
+    {
+        AddSmall();
+        _editor.Move();
+
+        _editor.Undo();
+
+        Assert.IsType<ClickMode.Picking>(_editor.Mode);
+    }
+
+    [Fact]
+    public void Undo_while_placing_a_new_spot_keeps_placing_it()
+    {
+        AddSmall();
+        _editor.Add(SlotTypes.Wall);
+
+        _editor.Undo();
+
+        Assert.Null(_editor.Selected);
+        Assert.Equal(new ClickMode.Placing(SlotTypes.Wall), _editor.Mode);
+    }
+
+    [Fact]
+    public void Next_problem_skips_a_spot_that_was_deleted()
+    {
+        AddSmall();
+        AddSmall();
+        _editor.Check(Floors.Ground, 0.5);
+
+        var deleted = _editor.ShownProblem!.Spot;
+
+        _editor.Delete();
+
+        Assert.StartsWith(FloorLayout.NewNamePrefix, deleted);
+        Assert.DoesNotContain(_editor.Problems, problem => problem.Spot == deleted);
+
+        _editor.NextProblem();
+
+        Assert.Equal(_editor.ShownProblem?.Spot, _editor.Selected);
+    }
+
+    private void AddSmall()
+    {
+        _editor.Add(SlotTypes.Small);
+        _editor.ClickFloor(2, 0, 1, Floors.Ground);
+    }
 }

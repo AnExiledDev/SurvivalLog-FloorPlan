@@ -49,7 +49,7 @@ public static class LayoutFile
             var root = document.RootElement;
 
             if (root.ValueKind != JsonValueKind.Object) return new LayoutRead(spots, 0, "not a layout file", 0);
-            if (!root.TryGetProperty("format", out var format) || !format.TryGetInt32(out var number) || number != Format) return new LayoutRead(spots, 0, "unknown format", 0);
+            if (!TryInt(root, "format", out var number) || number != Format) return new LayoutRead(spots, 0, "unknown format", 0);
             var highest = TryInt(root, "highestNumber", out var kept) && kept > 0 ? kept : 0;
 
             if (!root.TryGetProperty("spots", out var list) || list.ValueKind != JsonValueKind.Array) return new LayoutRead(spots, 0, null, highest);

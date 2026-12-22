@@ -438,14 +438,12 @@ public sealed class Editor
         if (Selected is not { } name) return Outcome.Unchanged(Texts.Keys.SelectFirst);
         if (!Layout.Remove(name)) return Outcome.Unchanged(Texts.Keys.NothingToReset);
 
-        if (!IsGameSpot(name))
-        {
-            Selected = null;
+        if (IsGameSpot(name)) return Outcome.Changed(Texts.Keys.Reset);
 
-            return Outcome.Changed(Texts.Keys.Deleted);
-        }
+        DropSelection();
+        DropGoneProblems();
 
-        return Outcome.Changed(Texts.Keys.Reset);
+        return Outcome.Changed(Texts.Keys.Deleted);
     }
 
     public Outcome Undo()
@@ -453,9 +451,35 @@ public sealed class Editor
         if (!Layout.Undo()) return Outcome.Unchanged(Texts.Keys.NothingToUndo);
 
         // An undone add leaves its spot selected by a name that is gone.
-        if (Selected != null && SpotNamed(Selected) == null) Selected = null;
+        if (Selected != null && SpotNamed(Selected) == null) DropSelection();
+
+        DropGoneProblems();
 
         return Outcome.Changed(Texts.Keys.Undone);
+    }
+
+    /// <summary>Takes the problems of spots that are gone off the list. Next problem goes on from where it was.</summary>
+    private void DropGoneProblems()
+    {
+        for (var i = _problems.Count - 1; i >= 0; i--)
+        {
+            if (SpotNamed(_problems[i].Spot) != null) continue;
+
+            _problems.RemoveAt(i);
+
+            if (i <= ProblemIndex) ProblemIndex--;
+        }
+    }
+
+    /// <summary>
+    /// Nothing is selected any more, so a move or a line up of that spot ends too. Placing a new spot goes on: it needs
+    /// no selected spot.
+    /// </summary>
+    private void DropSelection()
+    {
+        Selected = null;
+
+        if (Mode is ClickMode.Aligning or ClickMode.Placing { NewType: null }) Mode = new ClickMode.Picking();
     }
 
     /// <summary>

@@ -14,7 +14,7 @@ namespace FloorPlan.Adapters;
 /// Puts the loaded home's furniture right after its spots changed: a piece away from where its spot now is moves there
 /// with the game's relocation (the one the Layout screen's install plan uses), and a piece that no longer fits its
 /// spot is sent away (see <see cref="Displacement"/>) and taken down the way the game returns furniture to a package,
-/// with its contents dropped where it stood. Only spots a layout touches are looked at, and only at home.
+/// with what it held dropped where it stood. Only spots a layout touches are looked at, and only at home.
 /// </summary>
 internal sealed class FurnitureFixer
 {
@@ -139,25 +139,16 @@ internal sealed class FurnitureFixer
     /// </summary>
     private Destination Displace(Game game, Furniture furniture, string slot)
     {
-        if (IsBlockedByMoreThanWhatSitsOnIt(furniture, out var busy))
+        if (BusyTip(game, furniture) is { } busy)
         {
             _log($"furniture {furniture.AgentConfigId} on {slot} stays with what sits on it: the game will not take it down now ({busy})");
 
             return Destination.Kept;
         }
 
-        var children = game.World._SubSlotManager?.CollectChildren(furniture);
-
-        if (children != null)
+        foreach (var child in OnTopOf(game, furniture))
         {
-            for (var i = 0; i < children.Count; i++)
-            {
-                if (children[i] is not { } child) continue;
-
-                var sent = Displace(game, child, slot);
-
-                if (sent == Destination.Kept) return Destination.Kept;
-            }
+            if (Displace(game, child, slot) == Destination.Kept) return Destination.Kept;
         }
 
         if (AE_DisableFurniture.TryGetDemolishBlockTip(furniture, out var tip))
@@ -171,6 +162,15 @@ internal sealed class FurnitureFixer
         var dye = furniture._DyeSlot_k__BackingField;
         var position = AgentTools.GetAgentComponent<TransformComponent>(furniture)?.Position ?? Vector3.zero;
         var item = Displacement.ItemFor(PackageItems(game.Config, configId), game.Config.GetDyedPackageSlot, dye);
+
+        // Emptied before its package is handed over: a piece that can't be emptied has to stay, or what it holds is lost.
+        if (!DropContents(game, furniture, position))
+        {
+            _log($"furniture {configId} on {slot} stays: what it holds could not be put on the floor");
+
+            return Destination.Kept;
+        }
+
         var where = Displacement.Deliver(new Targets(game, position, _log, ReportOnce), configId, dye, item);
 
         if (where == Destination.Kept)
@@ -180,11 +180,41 @@ internal sealed class FurnitureFixer
             return where;
         }
 
-        DropContents(game, furniture, position);
         TakeDown(game, furniture, configId, where);
         _log($"furniture {configId} (color {dye}) on {slot} no longer fits: sent to {where}");
 
         return where;
+    }
+
+    /// <summary>
+    /// Why the game will not take the piece down now, or something on it, or null when it will. Asked of all of them before
+    /// any is sent away, so a piece that has to stay keeps everything on it.
+    /// </summary>
+    private static string? BusyTip(Game game, Furniture furniture)
+    {
+        if (IsBlockedByMoreThanWhatSitsOnIt(furniture, out var tip)) return tip;
+
+        foreach (var child in OnTopOf(game, furniture))
+        {
+            if (BusyTip(game, child) is { } busy) return busy;
+        }
+
+        return null;
+    }
+
+    private static List<Furniture> OnTopOf(Game game, Furniture furniture)
+    {
+        var found = game.World._SubSlotManager?.CollectChildren(furniture);
+        var children = new List<Furniture>();
+
+        if (found == null) return children;
+
+        for (var i = 0; i < found.Count; i++)
+        {
+            if (found[i] is { } child) children.Add(child);
+        }
+
+        return children;
     }
 
     private static bool IsBlockedByMoreThanWhatSitsOnIt(Furniture furniture, out string tip)
@@ -217,17 +247,21 @@ internal sealed class FurnitureFixer
             _error($"furniture {configId} was sent to {where} but the game did not take it down, so there may be two of it now");
     }
 
-    /// <summary>What a storage piece holds goes on the floor where it stood, as the game does when it packs one up.</summary>
-    private void DropContents(Game game, Furniture furniture, Vector3 position)
+    /// <summary>
+    /// What a storage piece holds goes on the floor where it stood, as the game does when it packs one up. False when
+    /// something may still be in it.
+    /// </summary>
+    private bool DropContents(Game game, Furniture furniture, Vector3 position)
     {
         try
         {
-            if (!game.Config._Config_Furniture_Dict.TryGetValue(furniture.AgentConfigId, out var design) || design == null || design._BagId_k__BackingField <= 0) return;
+            if (!game.Config._Config_Furniture_Dict.TryGetValue(furniture.AgentConfigId, out var design) || design == null || design._BagId_k__BackingField <= 0) return true;
 
             var items = game.World._ItemManager?.GetItemDataList(furniture.InstanceId);
             var drops = game.World._DropItemManager;
 
-            if (items == null || drops == null) return;
+            if (items == null) return true;
+            if (drops == null) return items.Count == 0;
 
             var ids = new List<long>();
 
@@ -236,11 +270,17 @@ internal sealed class FurnitureFixer
                 if (items[i] is { } item) ids.Add(item.InstanceId);
             }
 
-            foreach (var id in ids) drops.DropItemFromBagAt(id, position, furniture._MapConfigId_k__BackingField);
+            var isEmpty = true;
+
+            foreach (var id in ids) isEmpty &= drops.DropItemFromBagAt(id, position, furniture._MapConfigId_k__BackingField);
+
+            return isEmpty;
         }
         catch (Exception ex)
         {
             ReportOnce("dropping what furniture held", ex);
+
+            return false;
         }
     }
 

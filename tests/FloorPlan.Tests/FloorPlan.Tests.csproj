@@ -15,6 +15,7 @@
   <!-- The pure core is compiled straight in, with the Toolkit helpers it uses, so the tests need none of the game or BepInEx assemblies. -->
   <ItemGroup>
     <Compile Include="..\..\src\FloorPlan\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\FloorPlan\Adapters\LayoutStore.cs" Link="Adapters\LayoutStore.cs" />
     <Compile Include="$(ToolkitSrc)\Core\JsText.cs" Link="Toolkit\JsText.cs" />
     <Compile Include="$(ToolkitSrc)\Core\TextsCheck.cs" Link="Toolkit\TextsCheck.cs" />
     <Compile Include="$(ToolkitSrc)/Core/Phrase.cs" Link="Toolkit\Phrase.cs" />

@@ -100,8 +100,13 @@
     var panel = drawPanel(doc);
     var wasTyping = !!existing && !!doc.activeElement && existing.contains(doc.activeElement) && doc.activeElement.className === 'fp-input';
 
+    var scrolled = existing ? existing.scrollTop : 0;
+
     if (existing) existing.parentNode.replaceChild(panel, existing);
     else doc.body.appendChild(panel);
+
+    // The new panel starts at the top, so it goes back to where the player had scrolled the old one.
+    if (existing) panel.scrollTop = scrolled;
 
     // A redraw while the player types into the preset name box keeps the keyboard in the box.
     if (wasTyping) keepTyping(panel);

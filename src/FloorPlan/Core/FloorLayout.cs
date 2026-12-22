@@ -23,7 +23,7 @@ public sealed class FloorLayout
     {
         Home = home;
         _spots = new List<EditedSpot>(spots ?? Array.Empty<EditedSpot>());
-        HighestNumber = highestNumber;
+        HighestNumber = HighestIn(_spots, highestNumber);
     }
 
     public Home Home { get; }
@@ -87,6 +87,7 @@ public sealed class FloorLayout
     {
         Remember();
         _spots = new List<EditedSpot>(spots);
+        HighestNumber = HighestIn(_spots, HighestNumber);
     }
 
     public bool Undo()
@@ -111,12 +112,7 @@ public sealed class FloorLayout
     /// </summary>
     public int? NextNumber()
     {
-        var highest = HighestNumber;
-
-        foreach (var spot in _spots)
-        {
-            if (NumberOf(spot.Name) is { } number) highest = Math.Max(highest, number);
-        }
+        var highest = HighestIn(_spots, HighestNumber);
 
         if (highest < MaxNumber) return highest + 1;
 
@@ -126,6 +122,17 @@ public sealed class FloorLayout
         }
 
         return null;
+    }
+
+    /// <summary>The highest number a new spot in the list has, or the given one when that is higher.</summary>
+    private int HighestIn(List<EditedSpot> spots, int highest)
+    {
+        foreach (var spot in spots)
+        {
+            if (NumberOf(spot.Name) is { } number) highest = Math.Max(highest, number);
+        }
+
+        return highest;
     }
 
     private int? NumberOf(string name)

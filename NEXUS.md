@@ -34,7 +34,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Saved as you go[/b]: every change is saved right away to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
 [*][b]Works in the game[/b]: a new spot is a real spot you can build on, and a moved or resized spot works at its new place and size.[/*]
 [*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is moved to the right place when you load a game. Every save of a home uses the same layout, so furniture on a spot you deleted or made smaller since that save was last played is packed up when you load it.[/*]
-[*][b]Furniture that no longer fits is taken out when you click Done[/b]: it goes into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] if you have it, otherwise into the yard. If the yard is full, it goes into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
+[*][b]Furniture that no longer fits is taken out when you click Done or leave Layout[/b]: it goes into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] if you have it, otherwise into the yard. If the yard is full, it goes into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
 [/list]
 
 Doors, windows, tower defense spots and extra large spots cannot be changed.
@@ -118,7 +118,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]随改随存[/b]：每次更改都会立即保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]。[/*]
 [*][b]在游戏中生效[/b]：新增的槽位是真正可以摆放家具的槽位，移动或改尺寸的槽位按你设置的位置和尺寸生效。[/*]
 [*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会移到正确的位置。同一个家的所有存档共用一份布局，所以读取某个存档时，如果上次玩它之后你删除了槽位或把槽位改小，上面的家具会被收起。[/*]
-[*][b]点「完成」时取出不再适合的家具[/b]：安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地。屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
+[*][b]点「完成」或离开「布局」界面时取出不再适合的家具[/b]：安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地。屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
 [/list]
 
 门、窗、塔防装置槽位和超大槽位无法更改。

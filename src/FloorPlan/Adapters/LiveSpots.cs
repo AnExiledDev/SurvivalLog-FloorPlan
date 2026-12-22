@@ -209,7 +209,12 @@ internal sealed class LiveSpots
 
             foreach (var added in plan.Added)
             {
-                if (table.ContainsKey(added.Id)) continue;
+                if (table.ContainsKey(added.Id))
+                {
+                    if (_reported.Add("id " + added.Id)) _log($"spot {added.Name} was not added: something else has its id {added.Id} in the game's table");
+
+                    continue;
+                }
 
                 table.Add(added.Id, new Config_MapSlot
                 {
@@ -325,7 +330,12 @@ internal sealed class LiveSpots
             return;
         }
 
-        if (Template(map, spot) is not { } template) return;
+        if (Template(map, spot) is not { } template)
+        {
+            if (_reported.Add("template " + spot.Name)) _log($"spot {spot.Name} was not added: no spot in this home to copy its marker from");
+
+            return;
+        }
 
         var copy = Object.Instantiate(template.Marker.gameObject, _root!);
 

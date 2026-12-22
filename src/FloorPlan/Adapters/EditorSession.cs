@@ -23,8 +23,6 @@ internal sealed record EditorKeys(
 /// </summary>
 internal sealed class EditorSession
 {
-    /// <summary>How often a change of the game's language is looked for while the panel is up.</summary>
-
     private static readonly Func<bool> IsTyping = () => ExiledToolkit.Typing.IsActive;
 
     private readonly GameHome _game;
@@ -52,7 +50,6 @@ internal sealed class EditorSession
     private int _viewFloor = -1;
     private bool _isViewDirty;
     private bool _areBoxesDirty;
-    private bool _wasChinese;
     private bool _isFixPending;
     private bool _snap = true;
     private bool _hasPreview;
@@ -227,7 +224,7 @@ internal sealed class EditorSession
             PageCommand.Add add => editor.Add(add.Type),
             PageCommand.Move => editor.Move(),
             PageCommand.Cancel => editor.Cancel(),
-            PageCommand.Step step => Stepped(editor, step.Index),
+            PageCommand.Step step => Stepped(editor, step.Index, _note),
             PageCommand.Nudge nudge => editor.Nudge(nudge.Direction, x, z),
             PageCommand.Turn turn => editor.Turn(turn.Direction),
             PageCommand.Size size => editor.Resize(size.Type),
@@ -309,11 +306,11 @@ internal sealed class EditorSession
         return Outcome.Unchanged(snap ? Texts.Keys.SnapOn : Texts.Keys.SnapOff);
     }
 
-    private static Outcome Stepped(Editor editor, int index)
+    private static Outcome Stepped(Editor editor, int index, string note)
     {
         editor.ChangeStep(index);
 
-        return Outcome.Unchanged(Texts.Keys.Selected);
+        return Outcome.Unchanged(note);
     }
 
     private void OpenEditor()
@@ -466,12 +463,7 @@ internal sealed class EditorSession
 
         if (!outcome.IsChanged || _editor == null) return;
 
-        if (!_store.Save(_editor.Layout))
-        {
-            _note = Texts.Keys.NotSaved;
-
-            return;
-        }
+        if (!_store.Save(_editor.Layout)) _note = Texts.Keys.NotSaved;
 
         // The game takes the change at once; furniture moves with its spot, and is only sent away on Done.
         _live.Apply();
@@ -495,7 +487,6 @@ internal sealed class EditorSession
     private void ShowPanel()
     {
         _isViewDirty = false;
-        _wasChinese = GameLanguage.IsChinese();
 
         if (!_isEnabled || _isUninstalling || _home is not { } home)
         {
@@ -507,7 +498,7 @@ internal sealed class EditorSession
         var path = LayoutStore.ShownPath(home);
         var presets = new PresetList(_presetNames, _pickedPreset, PresetStore.ShownFolder(home));
 
-        Show(EditorView.Json(new EditorScreen(home, _editor, _note, path, _wasChinese, _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets)));
+        Show(EditorView.Json(new EditorScreen(home, _editor, _note, path, GameLanguage.IsChinese(), _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets)));
     }
 
     /// <summary>Where the selected spot stands on being unlocked, or null when nothing of the game's is selected.</summary>
