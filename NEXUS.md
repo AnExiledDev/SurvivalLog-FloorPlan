@@ -1,5 +1,5 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, and move or resize the game's spots, in an editor on the Layout screen. Click the floor to place a spot, then nudge it by the centimeter or turn it by the degree. Each character's home keeps its own layout, including the Veteran's. Changes work right away, and furniture moves with its spot.
+Summary: Add new furniture spots to your home, move or resize the game's spots, and put furniture on any spot. Place a spot with a click, then nudge it by the centimeter or turn it by the degree. A setting lets you move junk piles, crates and more too. Each home keeps its own layout, and furniture moves with its spot.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/3-remove-with-care.png[/img]
@@ -19,7 +19,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Locked spots[/b]: the panel names the talent that opens a locked spot and what it costs. You can't put another spot on top of a locked one.[/*]
 [*][b]Unlock from the editor[/b] (optional, off by default): a locked spot gets an Unlock button that learns its talent for you. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first.[/*]
 [*][b]Every spot open for free[/b] (optional, off by default): one setting opens every locked furniture spot without its talent or its Survival Points price. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built.[/*]
-[*][b]Furniture on any spot[/b] (optional, off by default): put furniture on a spot made for another size or room. Doors, windows and defenses still need their own spots.[/*]
+[*][b]Furniture on any spot[/b] (on by default): put furniture on a spot made for another size or room. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots.[/*]
 [*][b]Move things that have no Move button[/b] (optional, off by default): junk piles, oil barrels, crates, lamps and more get a Move button on the Layout screen. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are.[/*]
 [*][b]Lamps and sinks move too[/b]: some furniture has a Move button in the game, but no spot takes it. With Floor Plan it goes on any type of spot, in the rooms it's allowed in.[/*]
 [*][b]Only in your home[/b]: Floor Plan changes nothing in shops or places you explore.[/*]
@@ -37,8 +37,8 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Presets[/b]: save your spots under a name and load them again later. Each home has its own presets.[/*]
 [*][b]Saved as you go[/b]: every change is saved right away to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
 [*][b]Works in the game[/b]: a new spot is a real spot you can build on, and a moved or resized spot works at its new place and size.[/*]
-[*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is moved to the right place when you load a game. Every save of a home uses the same layout, so furniture on a spot you deleted or made smaller since that save was last played is packed up when you load it.[/*]
-[*][b]Furniture that no longer fits is taken out when you click Done or leave Layout[/b]: it goes into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] if you have it, otherwise into the yard. If the yard is full, it goes into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
+[*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is moved to the right place when you load a game. Every save of a home uses the same layout, so furniture on a spot you deleted since that save was last played is packed up when you load it.[/*]
+[*][b]Furniture with no spot is taken out when you click Done or leave Layout[/b]: when you delete a spot, the furniture on it goes into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] if you have it, otherwise into the yard. If the yard is full, it goes into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
 [/list]
 
 Doors, windows, tower defense spots and extra large spots cannot be changed.
@@ -59,7 +59,7 @@ Every editor action has a button, so every key is unbound by default. Set [font=
 [*]Survival Log 1.2.24510. A game update can break it until the mod is updated.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]. Install it first.[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.39.0 or newer. Floor Plan does not load without it. It keeps the editor keys quiet while you type, applies settings changed on the Mod Manager's Mods screen without a restart, and holds code Floor Plan shares with other mods.[/*]
-[*]Optional: [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 or newer, so furniture that no longer fits its spot goes into the bank instead of the yard.[/*]
+[*]Optional: [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 or newer, so furniture that gets packed up goes into the bank instead of the yard.[/*]
 [*]Optional: [url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]. With it, you can change every setting in game on its Mods screen and see what each one does, without opening the config file.[/*]
 [/list]
 
@@ -107,7 +107,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]未解锁的槽位[/b]：面板会写出解锁该槽位的天赋及其花费。其他槽位不能放在未解锁的槽位上。[/*]
 [*][b]在编辑器中解锁[/b]（可选，默认关闭）：未解锁的槽位会显示「解锁」按钮，直接为你学会对应的天赋。从游戏 1.2 版起，天赋界面上已经没有这些天赋。按钮花费该天赋的信念点，也需要先学会它的前置天赋。[/*]
 [*][b]免费开放全部槽位[/b]（可选，默认关闭）：一项设置即可免费开放所有未解锁的家具槽位，无需天赋，也不用花生存点。院子等还没建好的区域里的槽位，要等建好后才开放。[/*]
-[*][b]家具可放到任意槽位[/b]（可选，默认关闭）：家具可以放到为其他尺寸或房间准备的槽位上。门、窗和防御设施仍需放在各自的槽位上。[/*]
+[*][b]家具可放到任意槽位[/b]（默认开启）：家具可以放到为其他尺寸或房间准备的槽位上。大型家具放在小型槽位上可能会穿墙或挡路。门、窗和防御设施仍需放在各自的槽位上。[/*]
 [*][b]移动没有「移动」按钮的物件[/b]（可选，默认关闭）：杂物堆、油桶、板条箱、灯具等会在「布局」界面多出「移动」按钮。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。[/*]
 [*][b]灯具和水槽也能移动[/b]：有些家具在游戏中有「移动」按钮，却没有槽位能放。装上户型规划后，可以放到任意类型的槽位上，但仍限于允许的房间。[/*]
 [*][b]只影响你的家[/b]：商店和探索地点不会有任何改动。[/*]
@@ -125,8 +125,8 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]预设[/b]：把当前的家具槽位存为命名的预设，之后可以再次载入。每个家都有自己的预设。[/*]
 [*][b]随改随存[/b]：每次更改都会立即保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]。[/*]
 [*][b]在游戏中生效[/b]：新增的槽位是真正可以摆放家具的槽位，移动或改尺寸的槽位按你设置的位置和尺寸生效。[/*]
-[*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会移到正确的位置。同一个家的所有存档共用一份布局，所以读取某个存档时，如果上次玩它之后你删除了槽位或把槽位改小，上面的家具会被收起。[/*]
-[*][b]点「完成」或离开「布局」界面时取出不再适合的家具[/b]：安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地。屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
+[*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会移到正确的位置。同一个家的所有存档共用一份布局，所以读取某个存档时，如果上次玩它之后你删除了槽位，上面的家具会被收起。[/*]
+[*][b]点「完成」或离开「布局」界面时取出没有槽位的家具[/b]：删除槽位后，上面的家具会被取出。安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地。屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
 [/list]
 
 门、窗、塔防装置槽位和超大槽位无法更改。
@@ -144,7 +144,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*]Survival Log 1.2.24510。游戏更新后，在模组更新之前可能无法使用。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/12]BepInEx for Survival Log[/url]，请先安装。[/*]
 [*][url=https://www.nexusmods.com/survivallog/mods/61]Exiled's Toolkit[/url] 0.39.0 或更新版本。没有它户型规划不会加载。它让编辑器按键在输入文字时不响应，并让在 Mod Manager「模组」界面修改的设置无需重启即可生效，还提供户型规划与其他模组共用的部分。[/*]
-[*]可选：[url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 或更新版本，让不再适合所在槽位的家具存入包裹仓库，而不是放到屋外空地。[/*]
+[*]可选：[url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 0.5.2 或更新版本，让被收起的家具存入包裹仓库，而不是放到屋外空地。[/*]
 [*]可选：[url=https://www.nexusmods.com/survivallog/mods/73]Mod Manager[/url]。装了它，可以在游戏里它的「模组」界面修改每项设置，并看到每项的说明，不用打开配置文件。[/*]
 [/list]
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- `AnySpot` is now on by default.
+- With `UninstallPrep` on, `AnySpot` does nothing, so furniture on a spot you changed is packed up if it doesn't fit the default spot.
+
 ## 0.6.0
 
 - **Furniture on any spot**: the new `AnySpot` setting lets you put furniture on a spot made for another size or room. Off by default.
