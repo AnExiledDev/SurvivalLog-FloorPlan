@@ -43,7 +43,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 
 Doors, windows, tower defense spots and extra large spots can't be selected, added, moved or resized.
 
-The panel and its messages follow the game's language: English or Simplified Chinese.
+The panel and its messages follow the game's language: English, Chinese, Korean, Japanese, Russian or French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.45.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's `Language` setting.
 
 ## Hotkeys
 
