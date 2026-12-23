@@ -1,0 +1,830 @@
+{
+  "format": 1,
+  "language": "ko-KR",
+  "name": "한국어",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "FloorPlan.FixTexts.Relocated": {
+      "en": "{0} piece(s) of furniture moved with their spots.",
+      "zh": "{0} 件家具已随家具槽位移动。",
+      "text": "가구 {0}개가 자리와 함께 옮겨졌습니다."
+    },
+    "FloorPlan.FixTexts.Displaced": {
+      "en": "Furniture that no longer fits its spot: {0}.",
+      "zh": "不再适合所在家具槽位的家具：{0}。",
+      "text": "자리에 더 이상 맞지 않는 가구: {0}."
+    },
+    "FloorPlan.FixTexts.Kept": {
+      "en": "{0} piece(s) of furniture couldn't be taken out and stayed where they were.",
+      "zh": "{0} 件家具无法取出，留在原位。",
+      "text": "가구 {0}개는 꺼낼 수 없어 원래 자리에 남았습니다."
+    },
+    "FloorPlan.FixTexts.PlaceComma": {
+      "en": ", ",
+      "zh": "，",
+      "text": ", "
+    },
+    "FloorPlan.FixTexts.Places.0": {
+      "en": "{0} into Package Bank",
+      "zh": "{0} 件存入包裹仓库",
+      "text": "Package Bank에 {0}개"
+    },
+    "FloorPlan.FixTexts.Places.1": {
+      "en": "{0} to the yard",
+      "zh": "{0} 件放到屋外空地",
+      "text": "마당에 {0}개"
+    },
+    "FloorPlan.FixTexts.Places.2": {
+      "en": "{0} into the shopping bags",
+      "zh": "{0} 件放入购物袋",
+      "text": "쇼핑백에 {0}개"
+    },
+    "FloorPlan.FixTexts.Places.3": {
+      "en": "{0} into your backpack",
+      "zh": "{0} 件放入背包",
+      "text": "배낭에 {0}개"
+    },
+    "FloorPlan.FixTexts.Places.4": {
+      "en": "{0} on the floor by the door",
+      "zh": "{0} 件放在门口地上",
+      "text": "문 옆 바닥에 {0}개"
+    },
+    "FloorPlan.FixTexts.Places.5": {
+      "en": "{0} back where it first stood",
+      "zh": "{0} 件放回最初的位置",
+      "text": "처음 있던 곳에 {0}개"
+    },
+    "FloorPlan.HomeTexts.WageSlave": {
+      "en": "Wage Slave's home",
+      "zh": "打工仔的家",
+      "text": "직장인의 집"
+    },
+    "FloorPlan.HomeTexts.Student": {
+      "en": "Student's home",
+      "zh": "大学生的家",
+      "text": "대학생의 집"
+    },
+    "FloorPlan.HomeTexts.WarehouseManager": {
+      "en": "Warehouse Manager's home",
+      "zh": "仓库管理员的家",
+      "text": "창고 관리자의 집"
+    },
+    "FloorPlan.HomeTexts.Veteran": {
+      "en": "Veteran's home",
+      "zh": "退伍军人的家",
+      "text": "퇴역 군인의 집"
+    },
+    "FloorPlan.Texts.Notes.clickToSelect": {
+      "en": "Click a spot to select it, or add a new one.",
+      "zh": "点击一个家具槽位将其选中，或添加新的家具槽位。",
+      "text": "자리를 클릭해 선택하거나 새 자리를 추가하세요."
+    },
+    "FloorPlan.Texts.Notes.clickToPlace": {
+      "en": "Click the floor where the new spot goes.",
+      "zh": "点击地面，选择新家具槽位的位置。",
+      "text": "새 자리를 놓을 바닥을 클릭하세요."
+    },
+    "FloorPlan.Texts.Notes.clickToMove": {
+      "en": "Click the floor where the spot goes.",
+      "zh": "点击地面，选择家具槽位的新位置。",
+      "text": "자리를 옮길 바닥을 클릭하세요."
+    },
+    "FloorPlan.Texts.Notes.clickTheFloor": {
+      "en": "Click the floor, or Cancel.",
+      "zh": "请点击地面，或点「取消」。",
+      "text": "바닥을 클릭하거나 취소를 누르세요."
+    },
+    "FloorPlan.Texts.Notes.notAFloor": {
+      "en": "That is not a floor of your home. Click the floor inside.",
+      "zh": "那里不是家中的地面，请点击屋内地面。",
+      "text": "거기는 집의 바닥이 아닙니다. 집 안의 바닥을 클릭하세요."
+    },
+    "FloorPlan.Texts.Notes.selectFirst": {
+      "en": "Select a spot first.",
+      "zh": "请先选中一个家具槽位。",
+      "text": "먼저 자리를 선택하세요."
+    },
+    "FloorPlan.Texts.Notes.cannotEdit": {
+      "en": "Doors, windows, tower defense spots and extra large spots can't be changed.",
+      "zh": "门、窗、塔防装置槽位和超大槽位无法更改。",
+      "text": "문, 창문, 방어 시설 자리, 초대형 자리는 바꿀 수 없습니다."
+    },
+    "FloorPlan.Texts.Notes.onlySizes": {
+      "en": "Only small, medium and large spots change size.",
+      "zh": "只有小、中、大家具槽位可以更改尺寸。",
+      "text": "크기는 소형, 중간, 대형 자리만 바꿀 수 있습니다."
+    },
+    "FloorPlan.Texts.Notes.selected": {
+      "en": "Spot selected. To move it, click Move to. To nudge or turn it, open Fine tune.",
+      "zh": "已选中家具槽位。要移动它，点「移到」；要微调或旋转它，打开「微调」。",
+      "text": "자리를 선택했습니다. 옮기려면 이동을 누르세요. 조금씩 밀거나 돌리려면 미세 조정을 여세요."
+    },
+    "FloorPlan.Texts.Notes.added": {
+      "en": "Spot added.",
+      "zh": "已添加家具槽位。",
+      "text": "자리를 추가했습니다."
+    },
+    "FloorPlan.Texts.Notes.moved": {
+      "en": "Spot moved.",
+      "zh": "已移动家具槽位。",
+      "text": "자리를 옮겼습니다."
+    },
+    "FloorPlan.Texts.Notes.turned": {
+      "en": "Spot turned.",
+      "zh": "已旋转家具槽位。",
+      "text": "자리를 돌렸습니다."
+    },
+    "FloorPlan.Texts.Notes.resized": {
+      "en": "Size changed.",
+      "zh": "已更改尺寸。",
+      "text": "크기를 바꿨습니다."
+    },
+    "FloorPlan.Texts.Notes.deleted": {
+      "en": "Spot deleted.",
+      "zh": "已删除家具槽位。",
+      "text": "자리를 삭제했습니다."
+    },
+    "FloorPlan.Texts.Notes.reset": {
+      "en": "Spot reset to default.",
+      "zh": "家具槽位已重置为默认。",
+      "text": "자리를 기본값으로 되돌렸습니다."
+    },
+    "FloorPlan.Texts.Notes.nothingToReset": {
+      "en": "This spot has no changes.",
+      "zh": "这个家具槽位没有更改。",
+      "text": "이 자리는 바뀐 것이 없습니다."
+    },
+    "FloorPlan.Texts.Notes.undone": {
+      "en": "Undone.",
+      "zh": "已撤销。",
+      "text": "되돌렸습니다."
+    },
+    "FloorPlan.Texts.Notes.nothingToUndo": {
+      "en": "Nothing to undo.",
+      "zh": "没有可撤销的操作。",
+      "text": "되돌릴 것이 없습니다."
+    },
+    "FloorPlan.Texts.Notes.notSaved": {
+      "en": "Could not save the layout file. See BepInEx/floor-plan.log.",
+      "zh": "无法保存布局文件，详见 BepInEx/floor-plan.log。",
+      "text": "배치 파일을 저장하지 못했습니다. BepInEx/floor-plan.log를 확인하세요."
+    },
+    "FloorPlan.Texts.Notes.slid": {
+      "en": "Spot slid until it touched.",
+      "zh": "家具槽位已滑动到贴紧为止。",
+      "text": "자리를 맞닿을 때까지 밀었습니다."
+    },
+    "FloorPlan.Texts.Notes.alreadyTouching": {
+      "en": "The spot already touches something on that side.",
+      "zh": "家具槽位这一侧已经贴紧了。",
+      "text": "그쪽은 이미 무언가에 맞닿아 있습니다."
+    },
+    "FloorPlan.Texts.Notes.nothingAhead": {
+      "en": "There is nothing in that direction for the spot to slide up to.",
+      "zh": "这个方向没有可以贴靠的东西。",
+      "text": "그 방향에는 맞닿을 것이 없습니다."
+    },
+    "FloorPlan.Texts.Notes.addedBeside": {
+      "en": "New spot added beside the last one and selected. Press again to add another.",
+      "zh": "已在旁边添加新的家具槽位并选中。再按一次可继续添加。",
+      "text": "방금 자리 옆에 새 자리를 추가하고 선택했습니다. 다시 누르면 하나 더 추가합니다."
+    },
+    "FloorPlan.Texts.Notes.alignClickSpot": {
+      "en": "Click the spot to line it up with, or Cancel.",
+      "zh": "点击要对齐的家具槽位，或点「取消」。",
+      "text": "맞출 기준이 될 자리를 클릭하거나 취소를 누르세요."
+    },
+    "FloorPlan.Texts.Notes.alignClickOther": {
+      "en": "Click a different spot to line it up with.",
+      "zh": "请点击另一个家具槽位来对齐。",
+      "text": "기준이 될 다른 자리를 클릭하세요."
+    },
+    "FloorPlan.Texts.Notes.aligned": {
+      "en": "Spot lined up. It faces the same way and its edges are in line.",
+      "zh": "家具槽位已对齐，朝向相同，边缘对齐。",
+      "text": "자리를 맞췄습니다. 같은 방향을 보고 가장자리도 나란합니다."
+    },
+    "FloorPlan.Texts.Notes.noProblems": {
+      "en": "No problems found on this floor.",
+      "zh": "这一层没有发现问题。",
+      "text": "이 층에서 문제를 찾지 못했습니다."
+    },
+    "FloorPlan.Texts.Notes.checkFirst": {
+      "en": "Click Check floor first.",
+      "zh": "请先点「检查楼层」。",
+      "text": "먼저 층 검사를 누르세요."
+    },
+    "FloorPlan.Texts.Notes.problemShown": {
+      "en": "The spot with the problem is selected.",
+      "zh": "已选中有问题的家具槽位。",
+      "text": "문제가 있는 자리를 선택했습니다."
+    },
+    "FloorPlan.Texts.Notes.snapOn": {
+      "en": "Snap is on: spots you add or move line up with walls and nearby spots.",
+      "zh": "吸附已开启：添加或移动的家具槽位会与墙壁和附近的家具槽位对齐。",
+      "text": "맞춤이 켜졌습니다. 추가하거나 옮기는 자리가 벽과 가까운 자리에 맞춰집니다."
+    },
+    "FloorPlan.Texts.Notes.snapOff": {
+      "en": "Snap is off: spots go exactly where you click.",
+      "zh": "吸附已关闭：家具槽位会放在点击的位置。",
+      "text": "맞춤이 꺼졌습니다. 자리가 클릭한 곳에 그대로 놓입니다."
+    },
+    "FloorPlan.Texts.Notes.homeFull": {
+      "en": "This home already has 999 new spots, the most Floor Plan can add. Delete one to add another.",
+      "zh": "这个家新增的家具槽位已达上限 999 个。删除一个后才能再添加。",
+      "text": "이 집에는 이미 새 자리가 999개 있습니다. 평면도로 추가할 수 있는 최대 개수입니다. 더 추가하려면 하나를 삭제하세요."
+    },
+    "FloorPlan.Texts.Notes.onLocked": {
+      "en": "That would put the spot on top of a locked spot. Pick another place.",
+      "zh": "这样会与一个未解锁的家具槽位重叠，请换个位置。",
+      "text": "그러면 잠긴 자리와 겹칩니다. 다른 곳을 고르세요."
+    },
+    "FloorPlan.Texts.Notes.bought": {
+      "en": "Spot unlocked.",
+      "zh": "家具槽位已解锁。",
+      "text": "자리의 잠금을 풀었습니다."
+    },
+    "FloorPlan.Texts.Notes.buyFailed": {
+      "en": "The unlock didn't go through. See BepInEx/floor-plan.log.",
+      "zh": "解锁失败，详见 BepInEx/floor-plan.log。",
+      "text": "잠금을 풀지 못했습니다. BepInEx/floor-plan.log를 확인하세요."
+    },
+    "FloorPlan.Texts.Notes.boughtStillLocked": {
+      "en": "Talent learned, but the spot is still locked. See BepInEx/floor-plan.log.",
+      "zh": "已学会天赋，但家具槽位仍未解锁，详见 BepInEx/floor-plan.log。",
+      "text": "재능은 배웠지만 자리가 아직 잠겨 있습니다. BepInEx/floor-plan.log를 확인하세요."
+    },
+    "FloorPlan.Texts.Notes.notBuyable": {
+      "en": "This spot can't be unlocked right now.",
+      "zh": "这个家具槽位现在无法解锁。",
+      "text": "이 자리는 지금 잠금을 풀 수 없습니다."
+    },
+    "FloorPlan.Texts.Notes.presetPicked": {
+      "en": "Preset picked. Load sets your spots to match it. Update saves your spots into it.",
+      "zh": "已选择预设。点「载入」按预设摆放家具槽位，点「更新」把当前的家具槽位存入预设。",
+      "text": "프리셋을 골랐습니다. 세팅은 자리를 프리셋대로 바꾸고, 업데이트는 지금 자리를 프리셋에 저장합니다."
+    },
+    "FloorPlan.Texts.Notes.presetLoaded": {
+      "en": "Preset loaded. Undo takes it back.",
+      "zh": "已载入预设。点「撤销」可以恢复。",
+      "text": "프리셋을 불러왔습니다. 실행 취소로 되돌릴 수 있습니다."
+    },
+    "FloorPlan.Texts.Notes.presetLoadedSome": {
+      "en": "Preset loaded, but some of its spots were left out because they would sit on a locked spot. Undo takes it back.",
+      "zh": "已载入预设，但部分家具槽位会与未解锁的家具槽位重叠，已略过。点「撤销」可以恢复。",
+      "text": "프리셋을 불러왔지만, 잠긴 자리와 겹치는 일부 자리는 뺐습니다. 실행 취소로 되돌릴 수 있습니다."
+    },
+    "FloorPlan.Texts.Notes.presetCreated": {
+      "en": "Preset saved from your current spots.",
+      "zh": "已用当前的家具槽位保存预设。",
+      "text": "지금 자리로 프리셋을 저장했습니다."
+    },
+    "FloorPlan.Texts.Notes.presetUpdated": {
+      "en": "Preset updated with your current spots.",
+      "zh": "已用当前的家具槽位更新预设。",
+      "text": "지금 자리로 프리셋을 업데이트했습니다."
+    },
+    "FloorPlan.Texts.Notes.presetNameBad": {
+      "en": "Type a name for the preset, up to 40 letters, without \\ / : * ? \" < > |.",
+      "zh": "请输入预设名称，最多 40 个字，不能包含 \\ / : * ? \" < > |。",
+      "text": "프리셋 이름을 40자 이내로 입력하세요. 쓸 수 없는 문자: \\ / : * ? \" < > |"
+    },
+    "FloorPlan.Texts.Notes.presetNameTaken": {
+      "en": "There is already a preset with that name. Pick it and click Update to save over it.",
+      "zh": "已有同名预设。选中它后点「更新」即可覆盖。",
+      "text": "같은 이름의 프리셋이 이미 있습니다. 덮어쓰려면 그 프리셋을 고르고 업데이트를 누르세요."
+    },
+    "FloorPlan.Texts.Notes.presetPickFirst": {
+      "en": "Pick a preset first.",
+      "zh": "请先选择一个预设。",
+      "text": "먼저 프리셋을 고르세요."
+    },
+    "FloorPlan.Texts.Notes.presetUnreadable": {
+      "en": "Could not read that preset. See BepInEx/floor-plan.log.",
+      "zh": "无法读取这个预设，详见 BepInEx/floor-plan.log。",
+      "text": "그 프리셋을 읽지 못했습니다. BepInEx/floor-plan.log를 확인하세요."
+    },
+    "FloorPlan.Texts.Notes.presetNotSaved": {
+      "en": "Could not save the preset. See BepInEx/floor-plan.log.",
+      "zh": "无法保存预设，详见 BepInEx/floor-plan.log。",
+      "text": "프리셋을 저장하지 못했습니다. BepInEx/floor-plan.log를 확인하세요."
+    },
+    "FloorPlan.Texts.ProblemNames.Overlap": {
+      "en": "overlaps another spot",
+      "zh": "与另一个家具槽位重叠",
+      "text": "다른 자리와 겹칩니다"
+    },
+    "FloorPlan.Texts.ProblemNames.InWall": {
+      "en": "reaches into a wall",
+      "zh": "伸进了墙里",
+      "text": "벽 안으로 들어가 있습니다"
+    },
+    "FloorPlan.Texts.ProblemNames.Doorway": {
+      "en": "stands in a doorway",
+      "zh": "挡住了门口",
+      "text": "문간을 막고 있습니다"
+    },
+    "FloorPlan.Texts.ProblemNames.Unreachable": {
+      "en": "can't be reached from the front",
+      "zh": "从正面无法走到跟前",
+      "text": "앞쪽에서 다가갈 수 없습니다"
+    },
+    "FloorPlan.Texts.ProblemNames.Narrow": {
+      "en": "has a gap beside it too narrow to walk through",
+      "zh": "旁边的空隙太窄，无法通过",
+      "text": "옆 틈이 너무 좁아 지나갈 수 없습니다"
+    },
+    "FloorPlan.Texts.SlotTypeNames.1": {
+      "en": "Small",
+      "zh": "小",
+      "text": "소형"
+    },
+    "FloorPlan.Texts.SlotTypeNames.2": {
+      "en": "Medium",
+      "zh": "中",
+      "text": "중간"
+    },
+    "FloorPlan.Texts.SlotTypeNames.3": {
+      "en": "Large",
+      "zh": "大",
+      "text": "대형"
+    },
+    "FloorPlan.Texts.SlotTypeNames.4": {
+      "en": "Wall-Hanging",
+      "zh": "挂壁",
+      "text": "벽걸이"
+    },
+    "FloorPlan.Texts.SlotTypeNames.5": {
+      "en": "Central",
+      "zh": "中央",
+      "text": "중앙"
+    },
+    "FloorPlan.Texts.SlotTypeNames.6": {
+      "en": "Tabletop",
+      "zh": "桌上",
+      "text": "탁상"
+    },
+    "FloorPlan.Texts.SlotTypeNames.7": {
+      "en": "Bed",
+      "zh": "床",
+      "text": "침대"
+    },
+    "FloorPlan.Texts.SlotTypeNames.8": {
+      "en": "Door",
+      "zh": "门",
+      "text": "문"
+    },
+    "FloorPlan.Texts.SlotTypeNames.9": {
+      "en": "Window",
+      "zh": "窗",
+      "text": "창문"
+    },
+    "FloorPlan.Texts.SlotTypeNames.10": {
+      "en": "Tower Defense Device",
+      "zh": "塔防装置",
+      "text": "방어 시설"
+    },
+    "FloorPlan.Texts.SlotTypeNames.11": {
+      "en": "Extra Large",
+      "zh": "超大",
+      "text": "초대형"
+    },
+    "FloorPlan.Texts.Title": {
+      "en": "Floor Plan",
+      "zh": "户型规划",
+      "text": "평면도"
+    },
+    "FloorPlan.Texts.OpenEditor": {
+      "en": "Edit spots",
+      "zh": "编辑家具槽位",
+      "text": "자리 편집"
+    },
+    "FloorPlan.Texts.CloseEditor": {
+      "en": "Done",
+      "zh": "完成",
+      "text": "완료"
+    },
+    "FloorPlan.Texts.UnknownHome": {
+      "en": "Floor Plan doesn't support this character's home.",
+      "zh": "户型规划不支持这个角色的家。",
+      "text": "평면도는 이 캐릭터의 집을 지원하지 않습니다."
+    },
+    "FloorPlan.Texts.AddNew": {
+      "en": "Add a spot",
+      "zh": "添加家具槽位",
+      "text": "자리 추가"
+    },
+    "FloorPlan.Texts.Selection": {
+      "en": "Selected spot",
+      "zh": "选中的家具槽位",
+      "text": "선택한 자리"
+    },
+    "FloorPlan.Texts.NoneSelected": {
+      "en": "None selected",
+      "zh": "未选中",
+      "text": "선택 없음"
+    },
+    "FloorPlan.Texts.NewSpot": {
+      "en": "new",
+      "zh": "新增",
+      "text": "새 자리"
+    },
+    "FloorPlan.Texts.ChangedSpot": {
+      "en": "changed",
+      "zh": "已更改",
+      "text": "바뀜"
+    },
+    "FloorPlan.Texts.GameSpot": {
+      "en": "unchanged",
+      "zh": "未更改",
+      "text": "그대로"
+    },
+    "FloorPlan.Texts.Where": {
+      "en": "{0}, room {1}",
+      "zh": "{0}，房间 {1}",
+      "text": "{0}, 방 {1}"
+    },
+    "FloorPlan.Texts.Position": {
+      "en": "x {0}  y {1}  z {2}",
+      "zh": "x {0}  y {1}  z {2}",
+      "text": "x {0}  y {1}  z {2}"
+    },
+    "FloorPlan.Texts.Turn.One": {
+      "en": "turned {0} degree",
+      "zh": "旋转 {0} 度",
+      "text": "{0}도 회전"
+    },
+    "FloorPlan.Texts.Turn.Many": {
+      "en": "turned {0} degrees",
+      "zh": "旋转 {0} 度",
+      "text": "{0}도 회전",
+      "counts": {
+        "other": "{0}도 회전"
+      }
+    },
+    "FloorPlan.Texts.Step": {
+      "en": "Step",
+      "zh": "步长",
+      "text": "이동 간격"
+    },
+    "FloorPlan.Texts.Left": {
+      "en": "Left",
+      "zh": "左",
+      "text": "왼쪽"
+    },
+    "FloorPlan.Texts.Right": {
+      "en": "Right",
+      "zh": "右",
+      "text": "오른쪽"
+    },
+    "FloorPlan.Texts.Forward": {
+      "en": "Away",
+      "zh": "远",
+      "text": "멀리"
+    },
+    "FloorPlan.Texts.Back": {
+      "en": "Near",
+      "zh": "近",
+      "text": "가까이"
+    },
+    "FloorPlan.Texts.Up": {
+      "en": "Up",
+      "zh": "上",
+      "text": "위"
+    },
+    "FloorPlan.Texts.Down": {
+      "en": "Down",
+      "zh": "下",
+      "text": "아래"
+    },
+    "FloorPlan.Texts.TurnLeft": {
+      "en": "Turn left",
+      "zh": "左转",
+      "text": "왼쪽으로 돌리기"
+    },
+    "FloorPlan.Texts.TurnRight": {
+      "en": "Turn right",
+      "zh": "右转",
+      "text": "오른쪽으로 돌리기"
+    },
+    "FloorPlan.Texts.MoveTo": {
+      "en": "Move to",
+      "zh": "移到",
+      "text": "이동"
+    },
+    "FloorPlan.Texts.Cancel": {
+      "en": "Cancel",
+      "zh": "取消",
+      "text": "취소"
+    },
+    "FloorPlan.Texts.Size": {
+      "en": "Size",
+      "zh": "尺寸",
+      "text": "크기"
+    },
+    "FloorPlan.Texts.Delete": {
+      "en": "Delete",
+      "zh": "删除",
+      "text": "삭제"
+    },
+    "FloorPlan.Texts.ResetSpot": {
+      "en": "Reset",
+      "zh": "重置",
+      "text": "초기화"
+    },
+    "FloorPlan.Texts.Undo": {
+      "en": "Undo",
+      "zh": "撤销",
+      "text": "실행 취소"
+    },
+    "FloorPlan.Texts.Deselect": {
+      "en": "Deselect",
+      "zh": "取消选中",
+      "text": "선택 해제"
+    },
+    "FloorPlan.Texts.Summary": {
+      "en": "{0} new, {1} changed. Saved to {2}",
+      "zh": "新增 {0} 个，更改 {1} 个。已保存到 {2}",
+      "text": "새 자리 {0}개, 바뀐 자리 {1}개. 저장 위치: {2}"
+    },
+    "FloorPlan.Texts.NotLive": {
+      "en": "Changes work in the game right away, and furniture moves with its spot. Furniture that no longer fits its spot is taken out when you click Done or leave Layout.",
+      "zh": "更改会立即在游戏中生效，家具会随家具槽位移动。不再适合所在家具槽位的家具会在点「完成」或离开「布局」界面时取出。",
+      "text": "변경은 게임에 바로 반영되고, 가구는 자리와 함께 움직입니다. 자리에 더 이상 맞지 않는 가구는 완료를 누르거나 배치 화면을 나갈 때 치워집니다."
+    },
+    "FloorPlan.Texts.StepHints.One press moves 1 cm (a tenth of a grid square) or turns 1 degree.": {
+      "en": "One press moves 1 cm (a tenth of a grid square) or turns 1 degree.",
+      "zh": "每按一次移动 1 厘米（网格一格的十分之一），或旋转 1 度。",
+      "text": "한 번 누르면 1cm(격자 한 칸의 10분의 1) 움직이거나 1도 돌아갑니다."
+    },
+    "FloorPlan.Texts.StepHints.One press moves 10 cm (one grid square) or turns 15 degrees.": {
+      "en": "One press moves 10 cm (one grid square) or turns 15 degrees.",
+      "zh": "每按一次移动 10 厘米（网格一格），或旋转 15 度。",
+      "text": "한 번 누르면 10cm(격자 한 칸) 움직이거나 15도 돌아갑니다."
+    },
+    "FloorPlan.Texts.StepHints.One press moves 1 m (ten grid squares) or turns 90 degrees.": {
+      "en": "One press moves 1 m (ten grid squares) or turns 90 degrees.",
+      "zh": "每按一次移动 1 米（网格十格），或旋转 90 度。",
+      "text": "한 번 누르면 1m(격자 열 칸) 움직이거나 90도 돌아갑니다."
+    },
+    "FloorPlan.Texts.FineTune": {
+      "en": "Fine tune",
+      "zh": "微调",
+      "text": "미세 조정"
+    },
+    "FloorPlan.Texts.Locked": {
+      "en": "Locked",
+      "zh": "未解锁",
+      "text": "잠김"
+    },
+    "FloorPlan.Texts.LockedNotForSale": {
+      "en": "Locked. No talent opens this spot. If the Layout screen shows a price on it, you can buy it there with Survival Points. If not, it opens when this part of your home opens up.",
+      "zh": "未解锁。没有天赋可以解锁这个家具槽位。如果「布局」界面上显示了它的价格，可以在那里用生存点购买；否则它会随家中这一部分开放而解锁。",
+      "text": "잠겨 있습니다. 이 자리를 여는 재능은 없습니다. 배치 화면에 가격이 보이면 거기서 생존 포인트로 살 수 있습니다. 가격이 없으면 집의 이 부분이 열릴 때 함께 열립니다."
+    },
+    "FloorPlan.Texts.LockedShownOnly": {
+      "en": "Locked. The talent {0} ({1} Planning Points) opens it. That talent is no longer on the talent screen, but with the BuyInEditor setting on you can learn it here.",
+      "zh": "未解锁。天赋「{0}」（{1} 信念点）可以解锁它。天赋界面上已经没有这个天赋，打开 BuyInEditor 设置后可以在这里学会。",
+      "text": "잠겨 있습니다. 재능 '{0}'(계획 포인트 {1})으로 열립니다. 이 재능은 이제 재능 화면에 없지만, BuyInEditor 설정을 켜면 여기서 배울 수 있습니다."
+    },
+    "FloorPlan.Texts.LockedBuyable": {
+      "en": "Locked. The talent {0} unlocks it.",
+      "zh": "未解锁。天赋「{0}」可以解锁它。",
+      "text": "잠겨 있습니다. 재능 '{0}'을(를) 배우면 열립니다."
+    },
+    "FloorPlan.Texts.LockedTooFew": {
+      "en": "Locked. The talent {0} costs {1} Planning Points, and you have {2}.",
+      "zh": "未解锁。天赋「{0}」需要 {1} 信念点，你现在有 {2}。",
+      "text": "잠겨 있습니다. 재능 '{0}'에는 계획 포인트가 {1} 필요한데, 지금 {2} 있습니다."
+    },
+    "FloorPlan.Texts.LockedNeedsTalents": {
+      "en": "Locked. The talent {0} needs other talents learned first. Unlock this home's other locked spots here first. Spots bought with Survival Points don't count, because buying a spot doesn't learn its talent.",
+      "zh": "未解锁。天赋「{0}」需要先学会其他天赋。请先在这里解锁家中其他未解锁的家具槽位。用生存点购买的家具槽位不算，因为购买不会学会对应的天赋。",
+      "text": "잠겨 있습니다. 재능 '{0}'을(를) 배우려면 다른 재능을 먼저 배워야 합니다. 이 집의 다른 잠긴 자리를 먼저 여기서 여세요. 생존 포인트로 산 자리는 재능을 배운 것이 아니므로 치지 않습니다."
+    },
+    "FloorPlan.Texts.LockedOwned": {
+      "en": "Still locked, even though you have the talent {0}.",
+      "zh": "仍未解锁，虽然你已拥有天赋「{0}」。",
+      "text": "재능 '{0}'이(가) 있는데도 아직 잠겨 있습니다."
+    },
+    "FloorPlan.Texts.BuyFor": {
+      "en": "Unlock for {0} Planning Points",
+      "zh": "花费 {0} 信念点解锁",
+      "text": "잠금 해제: 계획 포인트 {0}"
+    },
+    "FloorPlan.Texts.PresetsTitle": {
+      "en": "Presets",
+      "zh": "预设",
+      "text": "프리셋"
+    },
+    "FloorPlan.Texts.NoPresets": {
+      "en": "No presets for this home yet. Type a name and click Save as new.",
+      "zh": "这个家还没有预设。输入名称后点「另存为新预设」。",
+      "text": "이 집의 프리셋이 아직 없습니다. 이름을 입력하고 새로 저장을 누르세요."
+    },
+    "FloorPlan.Texts.LoadPreset": {
+      "en": "Load",
+      "zh": "载入",
+      "text": "세팅"
+    },
+    "FloorPlan.Texts.UpdatePreset": {
+      "en": "Update",
+      "zh": "更新",
+      "text": "업데이트"
+    },
+    "FloorPlan.Texts.NewPreset": {
+      "en": "Save as new",
+      "zh": "另存为新预设",
+      "text": "새로 저장"
+    },
+    "FloorPlan.Texts.PresetName": {
+      "en": "Preset name",
+      "zh": "预设名称",
+      "text": "프리셋 이름"
+    },
+    "FloorPlan.Texts.PresetHint": {
+      "en": "Presets are saved in {0}",
+      "zh": "预设保存在 {0}",
+      "text": "프리셋 저장 위치: {0}"
+    },
+    "FloorPlan.Texts.SlideTo": {
+      "en": "Slide until it touches",
+      "zh": "滑动到贴紧",
+      "text": "맞닿을 때까지 밀기"
+    },
+    "FloorPlan.Texts.AddBeside": {
+      "en": "Add beside",
+      "zh": "在旁边添加",
+      "text": "옆에 추가"
+    },
+    "FloorPlan.Texts.InFront": {
+      "en": "In front",
+      "zh": "前方",
+      "text": "앞쪽"
+    },
+    "FloorPlan.Texts.LineUp": {
+      "en": "Line up with",
+      "zh": "对齐到",
+      "text": "다른 자리에 맞추기"
+    },
+    "FloorPlan.Texts.CheckFloor": {
+      "en": "Check floor",
+      "zh": "检查楼层",
+      "text": "층 검사"
+    },
+    "FloorPlan.Texts.NextProblem": {
+      "en": "Next problem",
+      "zh": "下一个问题",
+      "text": "다음 문제"
+    },
+    "FloorPlan.Texts.SnapIsOn": {
+      "en": "Snap: on",
+      "zh": "吸附：开",
+      "text": "맞춤: 켜짐"
+    },
+    "FloorPlan.Texts.SnapIsOff": {
+      "en": "Snap: off",
+      "zh": "吸附：关",
+      "text": "맞춤: 꺼짐"
+    },
+    "FloorPlan.Texts.ProblemLine": {
+      "en": "Problem {0} of {1}: this {2} spot {3}.",
+      "zh": "问题 {0}/{1}：这个{2}家具槽位{3}。",
+      "text": "문제 {0}/{1}: 이 자리({2})는 {3}."
+    },
+    "FloorPlan.Texts.GapHint.One": {
+      "en": "Red floor between spots is too narrow to walk through (under {0} square). Your character can't reach furniture behind it.",
+      "zh": "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。",
+      "text": "자리 사이의 빨간 바닥은 너무 좁아 지나갈 수 없습니다({0}칸 미만). 캐릭터가 그 뒤의 가구에 갈 수 없습니다."
+    },
+    "FloorPlan.Texts.GapHint.Many": {
+      "en": "Red floor between spots is too narrow to walk through (under {0} squares). Your character can't reach furniture behind it.",
+      "zh": "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。",
+      "text": "자리 사이의 빨간 바닥은 너무 좁아 지나갈 수 없습니다({0}칸 미만). 캐릭터가 그 뒤의 가구에 갈 수 없습니다.",
+      "counts": {
+        "other": "자리 사이의 빨간 바닥은 너무 좁아 지나갈 수 없습니다({0}칸 미만). 캐릭터가 그 뒤의 가구에 갈 수 없습니다."
+      }
+    },
+    "FloorPlan.about.Description": {
+      "en": "Adds a spot editor to the game's Layout screen. Add new furniture spots to your home, move the game's spots by the centimeter, and change their size between small, medium and large. You can put furniture on any spot, and a setting lets you move things that have no Move button. Each home keeps its own layout file. Changes work in the game right away, and furniture moves with its spot. Furniture on a spot you delete goes to Package Bank, the yard, the shopping bags, your backpack or the floor by the door.",
+      "zh": "在游戏「布局」界面中加入家具槽位编辑器。可以为家中添加新的家具槽位，按厘米精确移动游戏原有的家具槽位，并在小、中、大之间更改尺寸。家具可以放到任意槽位上，还有一项设置可以移动没有「移动」按钮的物件。每个家各有自己的布局文件。更改立即在游戏中生效，家具会随家具槽位移动。删除槽位后，上面的家具会放入包裹仓库、屋外空地、购物袋、背包或门口地上。",
+      "text": "게임의 배치 화면에 자리 편집기를 더합니다. 집에 새 가구 자리를 추가하고, 게임의 자리를 센티미터 단위로 옮기고, 크기를 소형, 중간, 대형으로 바꿀 수 있습니다. 가구를 어느 자리에나 놓을 수 있고, 이동 버튼이 없는 물건을 옮기게 해 주는 설정도 있습니다. 집마다 배치 파일이 따로 있습니다. 변경은 게임에 바로 반영되고, 가구는 자리와 함께 움직입니다. 삭제한 자리의 가구는 Package Bank, 마당, 쇼핑백, 배낭 또는 문 옆 바닥으로 갑니다."
+    },
+    "FloorPlan.config.Editor.Enabled": {
+      "en": "Show the Floor Plan panel on the right of the game's Layout screen. Its Edit spots button opens the spot editor. Set to false to hide the panel.",
+      "zh": "在游戏「布局」界面右侧显示户型规划面板，点「编辑家具槽位」打开家具槽位编辑器。设为 false 则隐藏面板。",
+      "text": "게임 배치 화면의 오른쪽에 평면도 패널을 표시합니다. 자리 편집 버튼을 누르면 자리 편집기가 열립니다. false면 패널을 숨깁니다."
+    },
+    "FloorPlan.config.Keys.NudgeLeft": {
+      "en": "Moves the selected spot left, as seen from the camera. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向左移动（以镜头方向为准）。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 카메라 기준으로 왼쪽으로 옮깁니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.NudgeRight": {
+      "en": "Moves the selected spot right, as seen from the camera. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向右移动（以镜头方向为准）。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 카메라 기준으로 오른쪽으로 옮깁니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.NudgeAway": {
+      "en": "Moves the selected spot away from the camera. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向远离镜头的方向移动。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 카메라에서 멀어지게 옮깁니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.NudgeNear": {
+      "en": "Moves the selected spot toward the camera. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向靠近镜头的方向移动。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 카메라 쪽으로 옮깁니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.NudgeUp": {
+      "en": "Moves the selected spot up. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向上移动。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 위로 옮깁니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.NudgeDown": {
+      "en": "Moves the selected spot down. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向下移动。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 아래로 옮깁니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.TurnLeft": {
+      "en": "Turns the selected spot to the left. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向左旋转。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 왼쪽으로 돌립니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.TurnRight": {
+      "en": "Turns the selected spot to the right. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向右旋转。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 오른쪽으로 돌립니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Editor.ShowGrid": {
+      "en": "While a spot is selected in the spot editor, draw a grid on the floor around it. Each square is one 10 cm step, and every fifth line is thicker.",
+      "zh": "在家具槽位编辑器中选中家具槽位时，在其周围的地面上显示网格。每格为一步，即 10 厘米，每隔五条线有一条加粗。",
+      "text": "자리 편집기에서 자리를 선택한 동안 그 주위 바닥에 격자를 그립니다. 한 칸은 10cm이고, 다섯 번째 선마다 더 굵습니다."
+    },
+    "FloorPlan.config.Editor.MinWalkGap": {
+      "en": "In the spot editor, floor between two spots shows red when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. Set to 0 to turn the red off.",
+      "zh": "在家具槽位编辑器中，两个家具槽位之间的间隙小于此值（米）时显示为红色，因为角色无法通过。0.5 即网格五格。设为 0 则关闭红色提示。",
+      "text": "자리 편집기에서 두 자리 사이의 틈이 이 값(미터)보다 좁으면 캐릭터가 지나갈 수 없으므로 바닥이 빨갛게 표시됩니다. 0.5는 격자 다섯 칸입니다. 0이면 빨간 표시를 끕니다."
+    },
+    "FloorPlan.config.Keys.Undo": {
+      "en": "Undoes the last change in the spot editor. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "撤销家具槽位编辑器中的上一步更改。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "자리 편집기에서 마지막 변경을 되돌립니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Editor.Snap": {
+      "en": "In the spot editor, a spot you add or move with a click lines up as it goes down: near a wall it turns its back to the wall and goes flush, and it lines up with the edges of walls and spots near it. A box on the floor shows where it will land. The panel's Snap button changes this too. Set to false to put spots exactly where you click.",
+      "zh": "在家具槽位编辑器中，点击添加或移动的家具槽位放下时会自动对齐：靠近墙壁时背靠墙壁并贴紧，并与附近墙壁和家具槽位的边缘对齐。会显示一个方框标出放置位置。面板上的「吸附」按钮也可切换此项。设为 false 则放在点击的确切位置。",
+      "text": "자리 편집기에서 클릭으로 추가하거나 옮기는 자리가 놓일 때 자동으로 맞춰집니다. 벽 가까이에서는 벽을 등지고 딱 붙고, 가까운 벽과 자리의 가장자리에 맞춰집니다. 놓일 곳은 바닥에 상자로 표시됩니다. 패널의 맞춤 버튼으로도 바꿀 수 있습니다. false면 클릭한 곳에 그대로 놓입니다."
+    },
+    "FloorPlan.config.Keys.SlideLeft": {
+      "en": "Slides the selected spot left, as seen from the camera, until it touches a wall or another spot. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向左滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 카메라 기준으로 왼쪽으로, 벽이나 다른 자리에 맞닿을 때까지 밉니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.SlideRight": {
+      "en": "Slides the selected spot right, as seen from the camera, until it touches a wall or another spot. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向右滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 카메라 기준으로 오른쪽으로, 벽이나 다른 자리에 맞닿을 때까지 밉니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.SlideAway": {
+      "en": "Slides the selected spot away from the camera until it touches a wall or another spot. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向远离镜头的方向滑动，直到贴紧墙壁或其他家具槽位。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 카메라에서 멀어지는 쪽으로, 벽이나 다른 자리에 맞닿을 때까지 밉니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.SlideNear": {
+      "en": "Slides the selected spot toward the camera until it touches a wall or another spot. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向靠近镜头的方向滑动，直到贴紧墙壁或其他家具槽位。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "선택한 자리를 카메라 쪽으로, 벽이나 다른 자리에 맞닿을 때까지 밉니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널에 버튼이 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.PlaceFreely": {
+      "en": "Hold this key while you click to add or move a spot, and the spot goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.",
+      "zh": "添加或移动家具槽位时按住此键再点击，家具槽位会放在点击的确切位置，不自动对齐。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上的「吸附」按钮可关闭对齐。输入文字时不响应。",
+      "text": "이 키를 누른 채 클릭해 자리를 추가하거나 옮기면, 맞춤 없이 클릭한 곳에 그대로 놓입니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널의 맞춤 버튼으로 맞춤을 끌 수 있습니다. 글을 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Unlocks.AllFree": {
+      "en": "Opens every locked furniture spot in your home for free: the spots a talent opens and the spots the game sells for Survival Points. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built. Turn it off and the spots lock again. Furniture already on them stays.",
+      "zh": "免费开放家中所有未解锁的家具槽位，包括由天赋解锁的槽位和游戏用生存点出售的槽位。院子等还没建好的区域里的槽位，要等建好后才开放。再次关闭后这些槽位恢复锁定，已放在上面的家具保留。",
+      "text": "집의 잠긴 가구 자리를 모두 무료로 엽니다. 재능으로 여는 자리와 게임이 생존 포인트로 파는 자리가 모두 포함됩니다. 마당처럼 아직 짓지 않은 곳의 자리는 지을 때까지 닫혀 있습니다. 끄면 자리가 다시 잠깁니다. 이미 놓은 가구는 그대로 남습니다."
+    },
+    "FloorPlan.config.Unlocks.BuyInEditor": {
+      "en": "In the spot editor, a locked spot you select gets an Unlock button that learns the talent that opens it. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first. Spots the game sells for Survival Points are still bought on the Layout screen.",
+      "zh": "在家具槽位编辑器中选中未解锁的家具槽位时显示「解锁」按钮，直接为你学会解锁它的天赋。从游戏 1.2 版起，天赋界面上已经没有这些天赋。按钮花费该天赋的信念点，也需要先学会它的前置天赋。游戏用生存点出售的家具槽位仍在「布局」界面购买。",
+      "text": "자리 편집기에서 잠긴 자리를 선택하면 그 자리를 여는 재능을 배우는 잠금 해제 버튼이 나옵니다. 게임 버전 1.2부터 이 재능들은 재능 화면에 없습니다. 버튼은 재능의 계획 포인트를 쓰며, 앞선 재능을 먼저 배워야 합니다. 게임이 생존 포인트로 파는 자리는 그대로 배치 화면에서 삽니다."
+    },
+    "FloorPlan.config.Moving.AnySpot": {
+      "en": "Lets you put furniture on any spot in your home, even one made for another size or room. While you place or move a piece, every spot is shown. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots, and so do the spots on top of other furniture. Turn it off and furniture stays where you put it, except on spots you changed in the spot editor: what doesn't fit those is packed up.",
+      "zh": "家具可以放到家中任意家具槽位上，包括为其他尺寸或房间准备的槽位。放置或移动家具时会显示所有槽位。大型家具放在小型槽位上可能会穿墙或挡路。门、窗和防御设施仍需放在各自的槽位上，其他家具上面的槽位也仍有限制。关闭后家具留在原处，但在家具槽位编辑器中改动过的槽位除外：放不下的家具会被打包拿走。",
+      "text": "집의 어느 자리에나 가구를 놓을 수 있습니다. 다른 크기나 방을 위한 자리도 됩니다. 가구를 놓거나 옮기는 동안 모든 자리가 표시됩니다. 작은 자리에 큰 가구를 놓으면 벽을 뚫거나 길을 막을 수 있습니다. 문, 창문, 방어 시설은 여전히 전용 자리가 필요하고, 다른 가구 위의 자리도 마찬가지입니다. 꺼도 가구는 놓은 곳에 남지만, 자리 편집기에서 바꾼 자리는 예외입니다. 그 자리에 맞지 않는 가구는 포장됩니다."
+    },
+    "FloorPlan.config.Moving.MoveFixtures": {
+      "en": "Gives a Move button on the Layout screen to things in your home that don't have one, like junk piles, oil barrels, crates and lamps. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it.",
+      "zh": "为家中没有「移动」按钮的物件在「布局」界面加上该按钮，例如杂物堆、油桶、板条箱和灯具。它们大多没有对应的槽位类型，因此可以放到任意类型的槽位上。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。关闭后按钮消失，已移动的物件留在原处。",
+      "text": "집에서 이동 버튼이 없는 물건에 배치 화면의 이동 버튼을 줍니다. 예: 잡동사니 더미, 기름통, 상자, 램프. 대부분은 정해진 자리 종류가 없어서 어떤 종류의 자리에도 놓을 수 있습니다. 문, 창문, 대문, 계단, 사다리, 지하실 입구, 미사일 트럭, 장갑 캠핑카는 그대로 있습니다. 끄면 버튼이 사라집니다. 이미 옮긴 물건은 놓은 곳에 남습니다."
+    },
+    "FloorPlan.config.Uninstall.UninstallPrep": {
+      "en": "Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with MoveFixtures go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot. The spot editor is hidden and AnySpot is off while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved.",
+      "zh": "移除户型规划模组之前请先打开此项，然后读取存档。家里会恢复成游戏原本的家具槽位。被移动过的家具槽位上的家具会跟着回到原位；放在户型规划新增的家具槽位上、或已放不下的家具，会像删除家具槽位时一样被打包拿走。用 MoveFixtures 移动过的物件会回到最初的位置，没有对应槽位类型的灯具、水槽等也一样。此项打开期间家具槽位编辑器会隐藏，AnySpot 也不起作用。然后存档。每个还要继续玩的存档都要这样做一次，之后退出游戏，再删除 FloorPlan.dll。再关掉此项会恢复你的布局，但家具不会搬回来。移动了哪些家具写在 floor-plan.log 里。",
+      "text": "평면도를 제거하기 전에 이것을 켜고 세이브를 불러오세요. 집이 기본 가구 자리로 돌아갑니다. 옮긴 자리의 가구는 자리와 함께 돌아가고, 평면도가 추가한 자리나 더 이상 맞지 않는 자리의 가구는 자리를 삭제할 때처럼 포장되어 치워집니다. MoveFixtures로 옮긴 물건은 처음 있던 곳으로 돌아가며, 정해진 자리 종류가 없는 램프, 싱크대 등도 마찬가지입니다. 이것이 켜져 있는 동안 자리 편집기는 숨겨지고 AnySpot은 꺼집니다. 그다음 게임을 저장하세요. 계속 플레이할 세이브마다 이렇게 한 뒤 게임을 끄고 FloorPlan.dll을 삭제하세요. 다시 끄면 배치는 돌아오지만 가구는 옮겨진 곳에 남습니다. 옮긴 것은 floor-plan.log에 나옵니다."
+    }
+  }
+}

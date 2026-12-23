@@ -43,7 +43,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 
 Doors, windows, tower defense spots and extra large spots cannot be changed.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.45.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Hotkeys[/size]
 Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font], [font=Courier New]Undo[/font], [font=Courier New]SlideLeft[/font], [font=Courier New]SlideRight[/font], [font=Courier New]SlideAway[/font] and [font=Courier New]SlideNear[/font] in the config to use the keyboard while the editor is open. Hold [font=Courier New]PlaceFreely[/font] while you click to place a spot without snapping. Keys do nothing while you type in a text box.
@@ -133,7 +133,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 门、窗、塔防装置槽位和超大槽位无法更改。
 
-支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.45.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]快捷键[/size]
 编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font]、[font=Courier New]Undo[/font]、[font=Courier New]SlideLeft[/font]、[font=Courier New]SlideRight[/font]、[font=Courier New]SlideAway[/font] 和 [font=Courier New]SlideNear[/font]，在编辑器打开时用键盘操作。点击时按住 [font=Courier New]PlaceFreely[/font] 可不吸附地放置槽位。输入文字时按键不响应。
