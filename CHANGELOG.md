@@ -5,6 +5,7 @@
 - New look for the panel: flat, with icons on the buttons.
 - The spot you selected has an X that deselects it.
 - **Undo**, **Check floor** and **Snap** stay at the bottom of the panel while you scroll.
+- Made for Survival Log 1.3.25706.
 
 ## 0.6.2
 
