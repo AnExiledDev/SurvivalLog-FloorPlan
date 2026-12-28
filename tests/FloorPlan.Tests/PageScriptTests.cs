@@ -125,6 +125,24 @@ public class PageScriptTests
     }
 
     [Fact]
+    public void Every_button_has_a_word_on_it()
+    {
+        var editor = NewEditor();
+
+        editor.ClickSpot(SmallSpot.Name);
+
+        var page = OnLayout(ViewOf(editor, Texts.Keys.Selected));
+
+        page.Click("panelButton('local|add')");
+        page.Click("panelButton('local|fine')");
+
+        var bare = page.Text("panel().querySelectorAll('[data-act]').filter(function (node) { return !(node.textContent || '').trim() && !node.getAttribute('aria-label'); }).map(function (node) { return node.getAttribute('data-act'); }).join(' ')");
+
+        Assert.Equal("", bare);
+        Assert.DoesNotContain("undefined", page.Text("panel().textContent"));
+    }
+
+    [Fact]
     public void A_click_on_a_button_s_icon_counts_as_a_click_on_the_button()
     {
         var page = OnLayout(ViewOf(NewEditor()));
