@@ -8,7 +8,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 
 ## Features
 
-- **Floor Plan panel**: while the game's Layout screen is open, a panel sits on the right of the screen, styled like the Layout screen's buttons. It names the home you are in and has an **Edit spots** button that opens the editor. **Done** closes it.
+- **Floor Plan panel**: while the game's Layout screen is open, a panel sits on the right of the screen. It names the home you are in and has an **Edit spots** button that opens the editor. **Done** closes it.
 - **A layout for each home**: Wage Slave's, Student's, Warehouse Manager's and Veteran's homes each have their own layout file, so a spot you add in one home never shows up in another. The cat has no furniture spots, so the panel doesn't show up there.
 - **Add a spot**: pick a type (Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed), then click the floor where the spot goes. It faces the same way as the nearest spot of its type. A wall or tabletop spot starts at the height of the nearest spot of its type, since there is no floor under it to click.
 - **Every spot is shown**: while the editor is open, every furniture spot in the home has a box, including the ones you haven't unlocked yet, which the game hides on the Layout screen. You can move and resize a locked spot like any other, but you still need to unlock it before you can build on it.

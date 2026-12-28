@@ -125,11 +125,11 @@ public class PageScriptTests
     }
 
     [Fact]
-    public void A_click_on_a_button_s_corner_mark_counts_as_a_click_on_the_button()
+    public void A_click_on_a_button_s_icon_counts_as_a_click_on_the_button()
     {
         var page = OnLayout(ViewOf(NewEditor()));
 
-        page.Click("panelButton('check').querySelector('.corner')");
+        page.Click("panelButton('check').querySelector('svg')");
 
         Assert.IsType<PageCommand.Check>(Assert.Single(page.Sent));
     }
