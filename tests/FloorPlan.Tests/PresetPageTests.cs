@@ -93,4 +93,90 @@ public class PresetPageTests
 
         Assert.Equal("", page.Text("panel().querySelector('.fp-input').value"));
     }
+
+    private static readonly PageCommand Took = new PageCommand.Focus(true);
+    private static readonly PageCommand GaveBack = new PageCommand.Focus(false);
+
+    private static PageScript WithTheNameBoxInUse()
+    {
+        var page = WithPresetsOpen(ViewOf(List(null, "Kitchen")));
+
+        page.Run("panel().querySelector('.fp-input').focus()");
+
+        return page;
+    }
+
+    [Fact]
+    public void The_name_box_asks_for_the_keyboard_and_gives_it_back_when_the_player_leaves_it()
+    {
+        var page = WithTheNameBoxInUse();
+
+        Assert.Equal(new[] { Took }, page.Sent);
+
+        page.Run("panel().querySelector('.fp-input').blur()");
+
+        Assert.Equal(new[] { Took, GaveBack }, page.Sent);
+    }
+
+    [Fact]
+    public void A_redraw_while_typing_keeps_the_box_and_the_keyboard()
+    {
+        var page = WithTheNameBoxInUse();
+
+        page.Show(ViewOf(List(null, "Kitchen", "Bedroom")));
+        page.Poll();
+
+        Assert.True(page.Is("layoutPage().activeElement === panel().querySelector('.fp-input')"));
+        Assert.Equal(Took, page.Sent[^1]);
+    }
+
+    [Fact]
+    public void Folding_the_presets_shut_while_typing_gives_the_keyboard_back()
+    {
+        var page = WithTheNameBoxInUse();
+
+        page.Click("panelButton('local|presets')");
+        page.Poll();
+
+        Assert.Equal(GaveBack, page.Sent[^1]);
+    }
+
+    [Fact]
+    public void Leaving_the_Layout_screen_while_typing_gives_the_keyboard_back_and_the_box_can_ask_again()
+    {
+        var page = WithTheNameBoxInUse();
+
+        page.Run("layoutPage().body.children.length = 0; document.querySelector('iframe').remove()");
+        page.Show(null);
+
+        Assert.Equal(GaveBack, page.Sent[^1]);
+
+        page.OpenLayout();
+        page.Show(ViewOf(List(null, "Kitchen")));
+        page.Poll();
+        page.Run("panel().querySelector('.fp-input').focus()");
+
+        Assert.Equal(Took, page.Sent[^1]);
+    }
+
+    [Fact]
+    public void A_click_on_the_floor_takes_the_player_out_of_the_name_box()
+    {
+        var page = WithTheNameBoxInUse();
+
+        page.Run("window.__slfloorplan.stopTyping()");
+
+        Assert.Equal(new[] { Took, GaveBack }, page.Sent);
+        Assert.False(page.Is("layoutPage().activeElement === panel().querySelector('.fp-input')"));
+    }
+
+    [Theory]
+    [InlineData("1", true)]
+    [InlineData("0", false)]
+    public void A_focus_message_is_read(string argument, bool isTyping) =>
+        Assert.Equal(new PageCommand.Focus(isTyping), PageCommand.Parse("slmod|floorplan|focus|" + argument));
+
+    [Fact]
+    public void A_focus_message_with_any_other_value_is_not_read() =>
+        Assert.IsType<PageCommand.Unknown>(PageCommand.Parse("slmod|floorplan|focus|2"));
 }

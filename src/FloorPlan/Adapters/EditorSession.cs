@@ -38,6 +38,8 @@ internal sealed class EditorSession
     private readonly SpotLocks _locks;
     private readonly HashSet<int> _seenViewFloors = new();
 
+    private readonly WebKeyboard _keyboard = new();
+
     private bool _isEnabled = true;
     private bool _isUninstalling;
     private EditorKeys _keys = EditorKeys.None;
@@ -176,6 +178,7 @@ internal sealed class EditorSession
     private void LeaveLayout()
     {
         _wasInLayout = false;
+        _keyboard.Release();
         CloseEditor();
         Show(null);
     }
@@ -189,8 +192,17 @@ internal sealed class EditorSession
             return;
         }
 
+        if (command is PageCommand.Focus focus)
+        {
+            if (focus.IsTyping && _wasInLayout) _keyboard.Claim();
+            else _keyboard.Release();
+
+            return;
+        }
+
         if (command is PageCommand.Ready)
         {
+            _keyboard.Release();
             _isViewDirty = true;
 
             return;
@@ -384,6 +396,7 @@ internal sealed class EditorSession
 
     private void Click(WorldClick click)
     {
+        if (_keyboard.IsClaimed) _page.Call("stopTyping()");
         if (_editor is not { } editor) return;
 
         if (editor.Mode is ClickMode.Placing)

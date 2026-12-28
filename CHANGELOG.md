@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- You can type a preset's name again.
+
 ## 0.7.0
 
 - New look for the panel: flat, with icons on the buttons.

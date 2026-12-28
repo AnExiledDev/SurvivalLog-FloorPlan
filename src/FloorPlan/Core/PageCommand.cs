@@ -74,6 +74,9 @@ public abstract record PageCommand
     /// <summary>Save the current layout as a new preset of this name, as typed.</summary>
     public sealed record PresetNew(string Name) : PageCommand;
 
+    /// <summary>The preset name box took the keyboard (true) or let it go (false).</summary>
+    public sealed record Focus(bool IsTyping) : PageCommand;
+
     /// <summary>The page script just installed itself.</summary>
     public sealed record Ready : PageCommand;
 
@@ -115,6 +118,7 @@ public abstract record PageCommand
             ("presetload", 1) => new PresetLoad(),
             ("presetupdate", 1) => new PresetUpdate(),
             ("presetnew", 2) => new PresetNew(Uri.UnescapeDataString(parts[1])),
+            ("focus", 2) when parts[1] is "0" or "1" => new Focus(parts[1] == "1"),
             ("ready", 1) => new Ready(),
             ("noscript", 1) => new NoScript(),
             _ => new Unknown(message),

@@ -21,9 +21,27 @@
   var addOpen = false;
   var presetsOpen = false;
   var presetText = '';
+  var isTyping = false;
 
   function send(message) {
     if (etk) etk.send(PREFIX, message);
+  }
+
+  // The game sends no keys to its pages while playing, so the plugin turns them on while the preset name box is in use.
+  function typing(isOn) {
+    if (isTyping === isOn) return;
+
+    isTyping = isOn;
+    send('focus|' + (isOn ? '1' : '0'));
+  }
+
+  // The plugin calls this when the player clicks the floor, which the page itself never hears about.
+  function stopTyping() {
+    var box = placed && placed.node.querySelector('.fp-input');
+
+    if (box) box.blur();
+
+    typing(false);
   }
 
   // Icons from Material Design Icons.
@@ -97,6 +115,7 @@
 
   function show(data) {
     view = data || null;
+    if (!view) typing(false);
     version++;
 
     // A preset just saved under the typed name comes back picked, so the box is cleared for the next one.
@@ -152,7 +171,7 @@
     if (existing) panel.scrollTop = scrolled;
 
     // A redraw while the player types into the preset name box keeps the keyboard in the box.
-    if (wasTyping) keepTyping(panel);
+    if (!wasTyping || !keepTyping(panel)) typing(false);
 
     placed = { frame: frame, doc: doc, node: panel };
 
@@ -283,7 +302,12 @@
     box.setAttribute('placeholder', w.presetName);
     box.value = presetText;
     box.addEventListener('input', function () { presetText = box.value; });
-    box.addEventListener('keydown', function (e) { if (e.key === 'Enter') send('presetnew|' + encodeURIComponent(presetText)); });
+    box.addEventListener('focus', function () { typing(true); });
+    box.addEventListener('blur', function () { typing(false); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') send('presetnew|' + encodeURIComponent(presetText));
+      if (e.key === 'Escape') box.blur();
+    });
     panel.appendChild(row('fp-row', box, button(w.newPreset, 'presetnew', true, '')));
     if (presets.hint) panel.appendChild(el('div', 'fp-small', presets.hint));
   }
@@ -291,7 +315,9 @@
   function keepTyping(panel) {
     var box = panel.querySelector('.fp-input');
 
-    if (box && box.focus) box.focus();
+    if (box) box.focus();
+
+    return !!box;
   }
 
   function drawSelected(body, sel, w, el, button, row) {
@@ -388,7 +414,7 @@
     show(view);
   }
 
-  window.__slfloorplan = { show: show };
+  window.__slfloorplan = { show: show, stopTyping: stopTyping };
 
   // The game can run this script before the Toolkit's: the panel waits for it, and a view sent meanwhile is kept.
   (window.ExiledToolkitReady = window.ExiledToolkitReady || []).push(function (toolkit) {

@@ -135,6 +135,30 @@ var FakeElement = class {
     if (this.parentElement) this.parentElement.removeChild(this);
   }
 
+  // As in a browser: focus leaves the old element first, and both events bubble.
+  focus() {
+    var doc = documentOf(this);
+
+    if (!doc || doc.activeElement === this) return;
+
+    doc.activeElement.blur();
+    doc.focused = this;
+    (this.listeners.focus || []).forEach(function (listener) { listener({ target: doc.focused }); });
+    bubble('focusin', this);
+  }
+
+  blur() {
+    var doc = documentOf(this);
+
+    var element = this;
+
+    if (!doc || doc.focused !== this) return;
+
+    doc.focused = null;
+    (this.listeners.blur || []).forEach(function (listener) { listener({ target: element }); });
+    bubble('focusout', this);
+  }
+
   contains(other) {
     for (var element = other; element; element = element.parentElement) {
       if (element === this) return true;
@@ -212,9 +236,15 @@ var FakeDocument = class {
   constructor() {
     this.head = new FakeElement('head');
     this.body = new FakeElement('body');
+    this.focused = null;
+    this.head.doc = this;
+    this.body.doc = this;
     this.head.isRoot = true;
     this.body.isRoot = true;
   }
+
+  // As in a browser: the body once the focused element is gone, and nothing says it went.
+  get activeElement() { return this.focused && this.focused.isConnected ? this.focused : this.body; }
 
   createElement(tagName) { return new FakeElement(tagName); }
 
@@ -295,12 +325,24 @@ function drawingOf(node) {
 // A click as the game's click-through delivers one: dispatched on whatever is under the pointer, grayed buttons
 // included, bubbling up until a listener stops it (webui-core.js:33-36).
 function click(target) {
+  bubble('click', target);
+}
+
+function bubble(type, target) {
   var isStopped = false;
   var event = { target: target, stopPropagation: function () { isStopped = true; } };
 
   for (var node = target; node && !isStopped; node = node.parentElement) {
-    (node.listeners.click || []).slice().forEach(function (listener) { listener(event); });
+    (node.listeners[type] || []).slice().forEach(function (listener) { listener(event); });
   }
+}
+
+function documentOf(element) {
+  for (var node = element; node; node = node.parentElement) {
+    if (node.isRoot) return node.doc;
+  }
+
+  return null;
 }
 
 // The player typing into a text box: its value changes, then its input listeners run, as in a browser.
