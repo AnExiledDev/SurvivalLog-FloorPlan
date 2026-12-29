@@ -28,6 +28,9 @@ public sealed class PathCheck
     /// <summary>How far above or below a piece a character may stand to use it.</summary>
     public const double ReachHeight = 2.0;
 
+    /// <summary>How tall a character is (the walking map's agent height). A piece hung higher is out of the way.</summary>
+    public const double CharacterHeight = 2.0;
+
     /// <summary>The height above the floor at which nothing may stand between the character and the piece.</summary>
     public const double SightHeight = 0.15;
 
@@ -67,8 +70,7 @@ public sealed class PathCheck
 
     /// <summary>
     /// The boxes the copy needs for spots with no furniture, so each spot is checked as if the piece it is made for
-    /// stood there. Only pieces standing on the floor get one; wall, tabletop and ceiling pieces add no obstacle of
-    /// their own.
+    /// stood there. Only pieces in a character's way get one (<see cref="StandsInTheWay"/>).
     /// </summary>
     public static List<PathBlocker> StandIns(PathFloor floor)
     {
@@ -76,11 +78,27 @@ public sealed class PathCheck
 
         foreach (var piece in floor.Pieces)
         {
-            if (!piece.Filled && SlotTypes.StandsOnFloor(piece.Type)) standIns.Add(new PathBlocker(piece.Spot, piece.Body));
+            if (!piece.Filled && StandsInTheWay(piece, floor.FloorY)) standIns.Add(new PathBlocker(piece.Spot, piece.Body));
         }
 
         return standIns;
     }
+
+    /// <summary>
+    /// Whether the piece is in a character's way. On the floor, furniture that stands there is, and so is a wall lamp put
+    /// on the floor; a tabletop piece or a rug is not. On a wall or the ceiling, a piece is only in the way when it hangs
+    /// lower than a character is tall.
+    /// </summary>
+    public static bool StandsInTheWay(PathPiece piece, double floorY)
+    {
+        if (SurfaceOf(piece) == Surface.Floor) return SlotTypes.StandsOnFloor(piece.Type) || piece.Type == SlotTypes.Wall;
+
+        return piece.Body.Bottom < floorY + CharacterHeight;
+    }
+
+    /// <summary>What the piece is placed on: as given, or by its type for one of the game's spots.</summary>
+    public static Surface SurfaceOf(PathPiece piece) =>
+        piece.Surface ?? (piece.Type is SlotTypes.Wall or SlotTypes.Window ? Surface.Wall : Surface.Floor);
 
     /// <summary>
     /// Where an obstacle of a piece of furniture goes in the draft. The furniture stands at <paramref name="owner"/> in
@@ -289,7 +307,8 @@ public sealed class PathCheck
     {
         _reached = true;
 
-        if (piece.Type == SlotTypes.Wall)
+        // A floor piece hung on a wall or the ceiling is used the way a wall piece is, from the floor below it.
+        if (piece.Type == SlotTypes.Wall || (SlotTypes.StandsOnFloor(piece.Type) && SurfaceOf(piece) != Surface.Floor))
         {
             if (piece.StandPoint is { } stand)
             {

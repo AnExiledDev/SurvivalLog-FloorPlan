@@ -122,15 +122,49 @@ public class PathCheckTests
     }
 
     [Fact]
-    public void Empty_wall_and_tabletop_spots_add_no_obstacle()
+    public void Empty_high_wall_and_tabletop_spots_add_no_obstacle()
     {
-        var wall = Piece("W", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false);
+        var wall = Hung(Piece("W", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 2.1);
         var top = Piece("T", 1, 1, 0.3, 0.3, type: SlotTypes.Tabletop, filled: false);
         var behind = Piece("P", 2, 3.6, 0.3, 0.2);
         var floor = Floor(new[] { wall, top, behind }, Door);
 
         Assert.Empty(PathCheck.StandIns(floor));
         Assert.DoesNotContain("P", Check(floor, MiddleWall()).Unusable);
+    }
+
+    [Fact]
+    public void An_empty_lamp_spot_on_the_floor_blocks_like_any_floor_piece()
+    {
+        // A free lamp has a wall type row, but standing on the floor it is in the way all the same.
+        var lamp = Piece("L", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false) with { Surface = Surface.Floor };
+        var behind = Piece("P", 2, 3.6, 0.3, 0.2);
+        var floor = Floor(new[] { lamp, behind }, Door);
+
+        Assert.Equal(new[] { "L" }, PathCheck.StandIns(floor).Select(b => b.Spot));
+        Assert.Equal(new[] { "P" }, Check(floor, MiddleWall()).Unusable);
+    }
+
+    [Fact]
+    public void A_hung_piece_blocks_only_when_it_comes_down_lower_than_a_character()
+    {
+        var low = Hung(Piece("Low", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 1.0);
+        var high = Hung(Piece("High", 1, 1, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 2.1);
+        var ceiling = Hung(Piece("Ceiling", 3, 1, 0.5, 0.2, type: SlotTypes.Medium, filled: false), Surface.Ceiling, 1.5);
+        var floor = Floor(new[] { low, high, ceiling }, Door);
+
+        Assert.Equal(new[] { "Low", "Ceiling" }, PathCheck.StandIns(floor).Select(b => b.Spot));
+    }
+
+    [Fact]
+    public void A_low_cabinet_on_the_wall_closes_the_gap_a_high_one_leaves_open()
+    {
+        var behind = Piece("P", 2, 3.6, 0.3, 0.2);
+        var low = Hung(Piece("C", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 1.0);
+        var high = Hung(Piece("C", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 2.1);
+
+        Assert.Equal(new[] { "P" }, Check(Floor(new[] { low, behind }, Door), MiddleWall()).Unusable);
+        Assert.DoesNotContain("P", Check(Floor(new[] { high, behind }, Door), MiddleWall()).Unusable);
     }
 
     [Fact]
@@ -279,6 +313,10 @@ public class PathCheckTests
 
         return new PathPiece(spot, type, pose, game ?? pose, new TurnedBox(x, 0.5, z, halfX, 0.5, halfZ, ry), null, filled);
     }
+
+    /// <summary>The piece on that surface, its body 0.6 m tall from that height up.</summary>
+    private static PathPiece Hung(PathPiece piece, Surface surface, double bottom) =>
+        piece with { Surface = surface, Body = piece.Body with { Y = bottom + 0.3, HalfY = 0.3 } };
 
     private static TurnedBox Block(double minX, double minZ, double maxX, double maxZ) => TurnedBox.Of(new FloorRect(minX, minZ, maxX, maxZ), 0, 2.5);
 

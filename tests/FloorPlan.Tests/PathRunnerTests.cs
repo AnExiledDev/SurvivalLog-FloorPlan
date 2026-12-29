@@ -248,6 +248,24 @@ public class PathRunnerTests
     }
 
     [Fact]
+    public void Closing_twice_removes_the_copy_once_and_leaves_the_runner_closed()
+    {
+        var run = new Run();
+
+        run.Runner.DraftChanged(OpenDraft);
+        run.TickUntilReport();
+        run.Runner.Close();
+        run.Runner.Close();
+        run.Runner.DraftChanged(PenDraft);
+        run.TickFor(2);
+
+        Assert.Equal(1, run.Copies[0].Closes);
+        Assert.Single(run.Copies);
+        Assert.Single(run.Reports);
+        Assert.False(run.Runner.IsOpen);
+    }
+
+    [Fact]
     public void Closing_after_a_failure_lets_the_next_open_try_again()
     {
         var failing = true;
@@ -384,7 +402,13 @@ public class PathRunnerTests
             return ++_frames >= SettleFrames ? PathSettle.Ready : PathSettle.Waiting;
         }
 
-        public void Close() => IsClosed = true;
+        public int Closes { get; private set; }
+
+        public void Close()
+        {
+            IsClosed = true;
+            Closes++;
+        }
 
         private sealed class Finder : IPathfinder
         {

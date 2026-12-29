@@ -13,10 +13,12 @@ using Pose = FloorPlan.Core.Pose;
 namespace FloorPlan.Adapters;
 
 /// <summary>
-/// A private copy of the home's walkable floor, far below and away from the world, where the draft's pieces stand.
-/// It loads the home's Humanoid floor data a second time at an offset, and copies every obstacle that cuts the
-/// home's floor there, so the game's pathfinder can be asked about the draft without touching the home. Only the
-/// copies the draft changes are moved. Characters never go near it.
+/// Two private copies of the home's walkable floor, far below and away from the world. It loads the home's Humanoid
+/// floor data twice more at offsets, and copies every obstacle that cuts the home's floor into both, so the game's
+/// pathfinder can be asked about the draft without touching the home. In the draft's copy the pieces stand where the
+/// draft has them, and only the copies the draft changes are moved. The other copy keeps the home as it was when it
+/// was opened: Floor Plan moves furniture with its spots while the editor is open, so the home itself soon looks like
+/// the draft and can't tell what the draft cut off. Characters never go near either.
 /// </summary>
 /// <remarks>
 /// Every copy sits under one holder; <see cref="Close"/> removes the floor data and the holder, and a failed open
@@ -25,8 +27,11 @@ namespace FloorPlan.Adapters;
 /// </remarks>
 internal sealed class NavCopy : IPathCopy
 {
-    /// <summary>Where the copy goes, from the home. Far enough that no query near the home finds it.</summary>
+    /// <summary>Where the draft's copy goes, from the home. Far enough that no query near the home finds it.</summary>
     public static readonly Vector3 Offset = new(3000f, -300f, 3000f);
+
+    /// <summary>Where the copy of the home as it was opened goes, as far from the home and from the draft's copy.</summary>
+    public static readonly Vector3 BaseOffset = new(-3000f, -300f, 3000f);
 
     private const string HolderName = "FloorPlan_pathCopy";
     private const string FurnitureRootName = "FurnitureRoot";
@@ -77,7 +82,7 @@ internal sealed class NavCopy : IPathCopy
 
     private NavCopy(NavMeshQueryFilter filter)
     {
-        Game = new NavPaths(Vector3.zero, filter);
+        Game = new NavPaths(BaseOffset, filter);
         Draft = new NavPaths(Offset, filter);
     }
 
@@ -140,7 +145,7 @@ internal sealed class NavCopy : IPathCopy
         _phase = Phase.Copying;
         _cursor = 0;
         _plainFrames = 0;
-        _probes.Clear();
+        _probes.RemoveAll(probe => !probe.IsBase);
         _blockers.Clear();
     }
 
@@ -205,7 +210,7 @@ internal sealed class NavCopy : IPathCopy
         _floor = null;
     }
 
-    /// <summary>Loads each loaded Humanoid floor of the home a second time, at the offset. The zombies' floor is left out.</summary>
+    /// <summary>Loads each loaded Humanoid floor of the home twice more, at the two offsets. The zombies' floor is left out.</summary>
     private void CopyFloor(int humanoid)
     {
         var surfaces = NavMeshSurface.activeSurfaces;
@@ -218,11 +223,16 @@ internal sealed class NavCopy : IPathCopy
             if (surface.m_NavMeshData is not { } data || !surface.m_NavMeshDataInstance.valid) continue;
 
             var transform = surface.transform;
-            var instance = NavMesh.AddNavMeshData(data, transform.position + Offset, transform.rotation);
 
-            if (!instance.valid) throw new InvalidOperationException("the home's walkable floor could not be loaded a second time");
+            foreach (var offset in new[] { Offset, BaseOffset })
+            {
+                var instance = NavMesh.AddNavMeshData(data, transform.position + offset, transform.rotation);
 
-            _instances.Add(instance);
+                if (!instance.valid) throw new InvalidOperationException("the home's walkable floor could not be loaded again");
+
+                _instances.Add(instance);
+            }
+
             _surfaces.Add(surface);
         }
 
@@ -256,7 +266,10 @@ internal sealed class NavCopy : IPathCopy
         return null;
     }
 
-    /// <summary>Makes the copies of the obstacles near the floor that have none yet. True once all are made.</summary>
+    /// <summary>
+    /// Makes the copies of the obstacles near the floor that have none yet, one for each copy of the floor. The one in
+    /// the home as it was opened goes where the obstacle stood then, and never moves. True once all are made.
+    /// </summary>
     private bool CopyObstacles(PathFloor floor)
     {
         var holder = _holder!.transform;
@@ -268,11 +281,22 @@ internal sealed class NavCopy : IPathCopy
             var source = _sources[_cursor];
 
             if (source.Copy != null || !IsNear(source.Pose, floor.Area)) continue;
+            if (!IsLive(source.Obstacle)) continue;
 
             source.Copy = CopyOf(source.Obstacle, holder);
+            PlaceBase(CopyOf(source.Obstacle, holder), source.Pose);
         }
 
         return true;
+    }
+
+    private void PlaceBase(NavMeshObstacle copy, Pose pose)
+    {
+        copy.transform.SetPositionAndRotation(ToWorld(pose) + BaseOffset, Quaternion.Euler((float)pose.Rx, (float)pose.Ry, (float)pose.Rz));
+
+        if (FloorUnder(BoxOf(copy, BaseOffset), Game) is { } floor) AddProbe(floor, true, true);
+
+        copy.gameObject.SetActive(true);
     }
 
     private void StartPlacing(PathFloor floor)
@@ -367,10 +391,10 @@ internal sealed class NavCopy : IPathCopy
     /// </summary>
     private void Show(NavMeshObstacle copy, Shown placed)
     {
-        var box = BoxOf(copy);
+        var box = BoxOf(copy, Offset);
 
         placed.Box = box;
-        placed.CutFloor = FloorUnder(box);
+        placed.CutFloor = FloorUnder(box, Draft);
         copy.gameObject.SetActive(true);
 
         if (placed.CutFloor is { } floor) AddProbe(floor, true);
@@ -384,30 +408,36 @@ internal sealed class NavCopy : IPathCopy
     }
 
     /// <summary>The floor right under the middle of a box that stands on it, or null when it has none or doesn't reach it.</summary>
-    private Point3? FloorUnder(TurnedBox box)
+    private static Point3? FloorUnder(TurnedBox box, IPathfinder finder)
     {
-        if (Draft.Sample(new Point3(box.X, box.Bottom, box.Z), FloorSearch) is not { } floor) return null;
+        if (finder.Sample(new Point3(box.X, box.Bottom, box.Z), FloorSearch) is not { } floor) return null;
         if (floor.FlatDistanceTo(new Point3(box.X, floor.Y, box.Z)) > CutReach) return null;
         if (box.Bottom > floor.Y + CutsBelow || box.Top < floor.Y + CutsAbove) return null;
 
         return floor;
     }
 
-    private void AddProbe(Point3 at, bool isCut)
+    private void AddProbe(Point3 at, bool isCut, bool isBase = false)
     {
-        if (_probes.Count < MostProbes) _probes.Add(new Probe(at, isCut));
+        // Each copy of the floor has its own share, so the cuts made at open don't crowd out the draft's.
+        if (_probes.FindAll(probe => probe.IsBase == isBase).Count < MostProbes) _probes.Add(new Probe(at, isCut, isBase));
     }
 
     /// <summary>
     /// Whether the floor shows every change asked about: no floor right under a copy that moved there, and floor again
-    /// where one left, unless another copy still stands close to it.
+    /// where one left, unless another copy still stands close to it. A cut in the copy of the home as it was opened is
+    /// asked about only until it shows, since nothing there moves again.
     /// </summary>
     private bool AreCutsDone()
     {
+        _probes.RemoveAll(probe => probe.IsBase && Game.Sample(probe.At, CutReach) == null);
+
         if (_probes.Count == 0) return ++_plainFrames >= PlainFrames;
 
         foreach (var probe in _probes)
         {
+            if (probe.IsBase) return false;
+
             var hasFloor = Draft.Sample(probe.At, CutReach) != null;
 
             if (probe.IsCut && hasFloor) return false;
@@ -487,10 +517,10 @@ internal sealed class NavCopy : IPathCopy
     }
 
     /// <summary>A copy's box in the home's coordinates, turned only about the vertical axis.</summary>
-    private static TurnedBox BoxOf(NavMeshObstacle copy)
+    private static TurnedBox BoxOf(NavMeshObstacle copy, Vector3 offset)
     {
         var transform = copy.transform;
-        var middle = transform.TransformPoint(copy.center) - Offset;
+        var middle = transform.TransformPoint(copy.center) - offset;
         var scale = transform.lossyScale;
         var size = copy.size;
         var half = new Vector3(Math.Abs(size.x * scale.x) / 2, Math.Abs(size.y * scale.y) / 2, Math.Abs(size.z * scale.z) / 2);
@@ -546,5 +576,5 @@ internal sealed class NavCopy : IPathCopy
         public PathBlocker? Placed { get; set; }
     }
 
-    private readonly record struct Probe(Point3 At, bool IsCut);
+    private readonly record struct Probe(Point3 At, bool IsCut, bool IsBase);
 }

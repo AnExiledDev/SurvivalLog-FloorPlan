@@ -20,6 +20,12 @@ public enum ProblemKind
 
     /// <summary>The floor between the spot and another is too narrow to walk through.</summary>
     Narrow,
+
+    /// <summary>
+    /// The door or stairs (Spot is its name) can't be reached any more from the other doors and stairs it was joined
+    /// to. Only the path check finds it.
+    /// </summary>
+    CutOff,
 }
 
 /// <summary>One problem Check floor found, about one spot the editor can select (Spot), of that type.</summary>

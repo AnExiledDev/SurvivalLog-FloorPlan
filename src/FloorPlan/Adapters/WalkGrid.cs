@@ -62,6 +62,11 @@ internal sealed class WalkGrid
     private GameObject? _guides;
     private Shader? _shader;
     private bool _isShaderLooked;
+    private GameObject? _paths;
+    private FlatMesh? _joined;
+    private FlatMesh? _cutOff;
+    private FlatMesh? _unusable;
+    private PathReport? _drawnReport;
 
     public WalkGrid(Action<string> report)
     {
@@ -112,6 +117,91 @@ internal sealed class WalkGrid
         ReleaseGuides();
         ReleaseOutline();
     }
+
+    /// <summary>
+    /// What the path check found on a floor: the floor a character can walk on, faint; the floor the draft cuts off, in
+    /// red; and the spots nobody can walk up to, in red. They keep their own objects and meshes, apart from the spot
+    /// boxes, and are filled again only for a new report; showing the same report again only shows them.
+    /// </summary>
+    public void DrawPaths(int layer, PathReport report, PathFloor floor)
+    {
+        if (Shader() is null) return;
+
+        if (_paths == null)
+        {
+            // The objects may have gone with a scene change; their meshes have not.
+            ReleasePaths();
+
+            _paths = new GameObject("FloorPlan_paths") { layer = layer };
+            _joined = new FlatMesh(MakeHolder(_paths.transform, layer, "FloorPlan_paths_joined", Minor, out var joined), joined);
+            _cutOff = new FlatMesh(MakeHolder(_paths.transform, layer, "FloorPlan_paths_cut_off", Red, out var cutOff), cutOff);
+            _unusable = new FlatMesh(MakeHolder(_paths.transform, layer, "FloorPlan_paths_unusable", Red, out var unusable), unusable);
+        }
+
+        if (!ReferenceEquals(report, _drawnReport))
+        {
+            var half = floor.GridStep * 0.4;
+
+            _joined!.Fill(Squares(report.Joined, half), Lift, Minor);
+            _cutOff!.Fill(Squares(report.CutOff, half), Lift * 1.5f, Red);
+            _unusable!.Fill(Bodies(PathDraft.UnusableBodies(report, floor), (float)floor.FloorY), Lift * 2f, Red);
+            _drawnReport = report;
+        }
+
+        _paths.SetActive(true);
+    }
+
+    /// <summary>Hides what the path check found. Its objects are kept for the next report.</summary>
+    public void HidePaths()
+    {
+        if (_paths != null) _paths.SetActive(false);
+    }
+
+    /// <summary>Removes what the path check drew, objects, meshes and all.</summary>
+    public void ReleasePaths()
+    {
+        _joined?.Release();
+        _cutOff?.Release();
+        _unusable?.Release();
+
+        if (_paths != null) Object.Destroy(_paths);
+
+        _paths = null;
+        _joined = null;
+        _cutOff = null;
+        _unusable = null;
+        _drawnReport = null;
+    }
+
+    private static List<Quad> Squares(IReadOnlyList<Point3> points, double half)
+    {
+        var quads = new List<Quad>(points.Count);
+
+        foreach (var p in points)
+        {
+            quads.Add(new Quad(new Vector3((float)(p.X - half), (float)p.Y, (float)(p.Z - half)), new Vector3((float)(p.X - half), (float)p.Y, (float)(p.Z + half)),
+                new Vector3((float)(p.X + half), (float)p.Y, (float)(p.Z + half)), new Vector3((float)(p.X + half), (float)p.Y, (float)(p.Z - half))));
+        }
+
+        return quads;
+    }
+
+    /// <summary>Each box's outline on the floor at height y, filled in.</summary>
+    private static List<Quad> Bodies(List<TurnedBox> boxes, float y)
+    {
+        var quads = new List<Quad>(boxes.Count);
+
+        foreach (var box in boxes)
+        {
+            var corners = box.Corners();
+
+            quads.Add(new Quad(Corner(corners[0], y), Corner(corners[1], y), Corner(corners[2], y), Corner(corners[3], y)));
+        }
+
+        return quads;
+    }
+
+    private static Vector3 Corner((double X, double Z) corner, float y) => new((float)corner.X, y, (float)corner.Z);
 
     /// <summary>
     /// The lines a placed spot lined up with, at height y. They keep one object and one mesh, filled again in place on
@@ -475,5 +565,100 @@ internal sealed class WalkGrid
         _materials[color] = material;
 
         return material;
+    }
+
+    /// <summary>Four corners on the floor, in order round the quad.</summary>
+    private readonly record struct Quad(Vector3 A, Vector3 B, Vector3 C, Vector3 D);
+
+    /// <summary>
+    /// One object with a mesh of flat quads, filled again in place. Its buffers only grow when there are more quads than
+    /// ever before, and the quads not in use fold to nothing.
+    /// </summary>
+    private sealed class FlatMesh
+    {
+        /// <summary>A mesh takes at most 65535 corners with the default index size.</summary>
+        private const int MostQuads = 65535 / 4;
+
+        private readonly GameObject _holder;
+        private readonly Mesh _mesh;
+        private Il2CppStructArray<Vector3>? _vertices;
+        private Il2CppStructArray<int>? _triangles;
+        private int _capacity;
+
+        public FlatMesh(GameObject holder, Mesh mesh)
+        {
+            _holder = holder;
+            _mesh = mesh;
+        }
+
+        public void Fill(List<Quad> quads, float lift, Color color)
+        {
+            var count = Math.Min(quads.Count, MostQuads);
+
+            if (_capacity < count) Grow(Math.Min(Math.Max(16, count * 2), MostQuads), color);
+
+            var vertices = _vertices;
+            var triangles = _triangles;
+
+            if (vertices == null || triangles == null)
+            {
+                _holder.SetActive(false);
+
+                return;
+            }
+
+            for (var i = 0; i < _capacity; i++)
+            {
+                var v = i * 4;
+                var t = i * 6;
+
+                if (i >= count)
+                {
+                    for (var k = 0; k < 6; k++) triangles[t + k] = 0;
+
+                    continue;
+                }
+
+                var quad = quads[i];
+                var up = new Vector3(0, lift, 0);
+
+                vertices[v] = quad.A + up;
+                vertices[v + 1] = quad.B + up;
+                vertices[v + 2] = quad.C + up;
+                vertices[v + 3] = quad.D + up;
+                triangles[t] = v;
+                triangles[t + 1] = v + 1;
+                triangles[t + 2] = v + 2;
+                triangles[t + 3] = v;
+                triangles[t + 4] = v + 2;
+                triangles[t + 5] = v + 3;
+            }
+
+            _mesh.vertices = vertices;
+            _mesh.triangles = triangles;
+            _mesh.RecalculateBounds();
+            _holder.SetActive(count > 0);
+        }
+
+        public void Release()
+        {
+            if (_mesh != null) Object.Destroy(_mesh);
+            if (_holder != null) Object.Destroy(_holder);
+        }
+
+        private void Grow(int capacity, Color color)
+        {
+            _capacity = capacity;
+            _vertices = new Il2CppStructArray<Vector3>(capacity * 4);
+            _triangles = new Il2CppStructArray<int>(capacity * 6);
+
+            var colors = new Il2CppStructArray<Color>(capacity * 4);
+
+            for (var i = 0; i < colors.Length; i++) colors[i] = color;
+
+            _mesh.Clear();
+            _mesh.vertices = _vertices;
+            _mesh.colors = colors;
+        }
     }
 }

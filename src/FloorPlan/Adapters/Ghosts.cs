@@ -46,9 +46,16 @@ internal sealed class Ghosts
     /// Draws the boxes again from scratch. Only the floor in view gets boxes when the game says which one that is. The
     /// floor in view also gets the grid around the selected spot and the red gaps; the number of red gaps is returned.
     /// </summary>
-    public int Show(Editor editor, int viewFloor, WalkSettings walk)
+    public int Show(Editor editor, int viewFloor, WalkSettings walk) => Show(editor, viewFloor, walk, null, null);
+
+    /// <summary>
+    /// Draws the boxes as <see cref="Show(Editor, int, WalkSettings)"/> does. When the path check has a report on the
+    /// floor drawn, it shows what the check found in place of the red gaps, and 0 gaps are returned. While the check
+    /// waits, is not available or failed, the red gaps show as before.
+    /// </summary>
+    public int Show(Editor editor, int viewFloor, WalkSettings walk, PathReport? path, PathFloor? pathFloor)
     {
-        Clear();
+        ClearBoxes();
 
         Boxes? templates = null;
 
@@ -91,11 +98,16 @@ internal sealed class Ghosts
             ReportOnce("drawing spot boxes", ex);
         }
 
-        if (templates == null || _holder == null) return 0;
+        if (templates == null || _holder == null)
+        {
+            HidePaths();
+
+            return 0;
+        }
 
         try
         {
-            return DrawWalk(templates, editor, viewFloor, walk);
+            return DrawWalk(templates, editor, viewFloor, walk, path, pathFloor);
         }
         catch (Exception ex)
         {
@@ -105,7 +117,22 @@ internal sealed class Ghosts
         }
     }
 
+    /// <summary>Takes everything away, what the path check drew too.</summary>
     public void Clear()
+    {
+        ClearBoxes();
+
+        try
+        {
+            _grid.ReleasePaths();
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("removing what the path check drew", ex);
+        }
+    }
+
+    private void ClearBoxes()
     {
         try
         {
@@ -120,6 +147,18 @@ internal sealed class Ghosts
         }
 
         _holder = null;
+    }
+
+    private void HidePaths()
+    {
+        try
+        {
+            _grid.HidePaths();
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("hiding what the path check drew", ex);
+        }
     }
 
     /// <summary>The box a spot of that type covers: as measured from the game's box, else as Floor Plan knows it.</summary>
@@ -220,17 +259,20 @@ internal sealed class Ghosts
 
     /// <summary>
     /// The grid around the selected spot when it stands on the floor in view, and the red gaps of that floor. With the
-    /// floor in view unknown, the selected spot's floor is used.
+    /// floor in view unknown, the selected spot's floor is used. With a path check report on that floor, what it found
+    /// shows in place of the red gaps.
     /// </summary>
-    private int DrawWalk(Boxes templates, Editor editor, int viewFloor, WalkSettings walk)
+    private int DrawWalk(Boxes templates, Editor editor, int viewFloor, WalkSettings walk, PathReport? path, PathFloor? pathFloor)
     {
         var current = editor.Current;
         var floor = Floors.IsKnown(viewFloor) ? viewFloor : current?.Map ?? 0;
+        var showsPaths = Floors.IsKnown(floor) && PathDraft.ShowsPaths(path, pathFloor, floor);
 
+        if (!showsPaths) HidePaths();
         if (!Floors.IsKnown(floor)) return 0;
 
         var boxes = WalkGaps.Boxes(editor, floor, type => FootprintOf(templates, type));
-        var gaps = walk.MinGap > 0 ? WalkGaps.Narrow(boxes, walk.MinGap) : new List<NarrowGap>();
+        var gaps = walk.MinGap > 0 && !showsPaths ? WalkGaps.Narrow(boxes, walk.MinGap) : new List<NarrowGap>();
         var center = walk.ShowGrid && current != null && current.Map == floor ? current : null;
         var floorY = FloorHeight(center, boxes);
         var layer = templates.ByType.Count > 0 ? new List<Transform>(templates.ByType.Values)[0].gameObject.layer : 0;
@@ -242,6 +284,8 @@ internal sealed class Ghosts
         var arrow = facing == null ? new List<FloorTriangle>() : FacingArrow.Triangles(facing.Pose, FootprintOf(templates, facing.Type) is { } box ? -box.MinZ : null);
 
         _grid.Draw(_holder!.transform, layer, center, floorY ?? 0, gaps, arrow, facing?.Pose.Y ?? 0);
+
+        if (showsPaths) _grid.DrawPaths(layer, path!, pathFloor!);
 
         return gaps.Count;
     }

@@ -109,6 +109,10 @@ public readonly record struct TurnedBox(double X, double Y, double Z, double Hal
 
     public TurnedBox Moved(double dx, double dy, double dz) => this with { X = X + dx, Y = Y + dy, Z = Z + dz };
 
+    /// <summary>The four corners of the box on the floor, in order round it.</summary>
+    public (double X, double Z)[] Corners() =>
+        new[] { ToWorld(-HalfX, -HalfZ), ToWorld(-HalfX, HalfZ), ToWorld(HalfX, HalfZ), ToWorld(HalfX, -HalfZ) };
+
     /// <summary>Keeps the part of the line from start + low * step to start + high * step that is within half of 0.</summary>
     private static bool Clip(double start, double step, double half, ref double low, ref double high)
     {
@@ -158,11 +162,18 @@ public readonly record struct TurnedBox(double X, double Y, double Z, double Hal
 /// <param name="Spot">The spot's name.</param>
 /// <param name="Type">Its slot type (<see cref="SlotTypes"/>).</param>
 /// <param name="Pose">Where the draft has it.</param>
-/// <param name="GamePose">Where the game has it now, or null for a new spot. Its furniture stands here in the game.</param>
-/// <param name="Body">The box of the piece it is made for, at the draft's place, standing on the floor.</param>
+/// <param name="GamePose">Where its furniture stands in the game, or null when none does.</param>
+/// <param name="Body">The box of the piece it is made for, where the draft has it, at its own height.</param>
 /// <param name="StandPoint">Where a character stands to use a wall piece, moved with the spot, or null when it has none.</param>
 /// <param name="Filled">Whether furniture stands on the spot in the game now.</param>
-public sealed record PathPiece(string Spot, int Type, Pose Pose, Pose? GamePose, TurnedBox Body, Point3? StandPoint, bool Filled);
+public sealed record PathPiece(string Spot, int Type, Pose Pose, Pose? GamePose, TurnedBox Body, Point3? StandPoint, bool Filled)
+{
+    /// <summary>
+    /// What the piece is placed on. Null for one of the game's spots, which go by their type: wall and window spots are
+    /// on a wall, the rest on the floor.
+    /// </summary>
+    public Surface? Surface { get; init; }
+}
 
 /// <summary>A door or the end of a stairs: where a character comes onto the floor.</summary>
 public sealed record PathAnchor(string Name, Point3 Point);
@@ -182,7 +193,7 @@ public sealed record PathFloor(int Map, double FloorY, FloorRect Area, IReadOnly
 {
     public const double DefaultGridStep = 0.5;
 
-    /// <summary>Where the game has the spots the draft deletes. Their furniture leaves the floor.</summary>
+    /// <summary>Where furniture stands in the game whose spot the draft takes away. It leaves the floor.</summary>
     public IReadOnlyList<Pose> Gone { get; init; } = Array.Empty<Pose>();
 
     /// <summary>The home's walls on this floor. A character can't reach anything through them.</summary>
@@ -237,7 +248,7 @@ public enum PathSettle
 /// </summary>
 public interface IPathCopy
 {
-    /// <summary>The home as it stands now.</summary>
+    /// <summary>The home as it stood when the copy was made, before the draft moved anything.</summary>
     IPathfinder Game { get; }
 
     /// <summary>The copy, with the pieces where the draft has them.</summary>
