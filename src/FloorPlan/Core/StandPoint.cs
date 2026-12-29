@@ -19,10 +19,10 @@ public static class StandPoint
     public const double Side = 0.5;
 
     /// <summary>
-    /// The points in front of a spot on a wall, on the floor at floorY, each turned to face the wall. Straight out
+    /// The points in front of a spot on a wall, on the floor at floorY, starting firstOut meters away, each turned to face the wall. Straight out
     /// first, further each time, then a step to either side.
     /// </summary>
-    public static Pose[] InFront(Pose wallSpot, double floorY)
+    public static Pose[] InFront(Pose wallSpot, double floorY, double firstOut = FirstOut)
     {
         var turn = Pose.Angle(wallSpot.Ry);
         var radians = turn * Math.PI / 180.0;
@@ -30,18 +30,18 @@ public static class StandPoint
         // The piece's front is its local -z, so out from the wall is -forward and along it is the piece's right.
         var (outX, outZ) = (-Math.Sin(radians), -Math.Cos(radians));
         var (alongX, alongZ) = (Math.Cos(radians), -Math.Sin(radians));
-        var steps = (int)Math.Round((MaxOut - FirstOut) / OutStep) + 1;
+        var steps = Math.Max(0, (int)Math.Round((MaxOut - firstOut) / OutStep)) + 1;
         var points = new Pose[steps + 2];
 
         for (var i = 0; i < steps; i++)
         {
-            var distance = FirstOut + i * OutStep;
+            var distance = firstOut + i * OutStep;
 
             points[i] = new Pose(wallSpot.X + outX * distance, floorY, wallSpot.Z + outZ * distance, 0, turn, 0);
         }
 
-        points[steps] = new Pose(wallSpot.X + outX * FirstOut - alongX * Side, floorY, wallSpot.Z + outZ * FirstOut - alongZ * Side, 0, turn, 0);
-        points[steps + 1] = new Pose(wallSpot.X + outX * FirstOut + alongX * Side, floorY, wallSpot.Z + outZ * FirstOut + alongZ * Side, 0, turn, 0);
+        points[steps] = new Pose(wallSpot.X + outX * firstOut - alongX * Side, floorY, wallSpot.Z + outZ * firstOut - alongZ * Side, 0, turn, 0);
+        points[steps + 1] = new Pose(wallSpot.X + outX * firstOut + alongX * Side, floorY, wallSpot.Z + outZ * firstOut + alongZ * Side, 0, turn, 0);
 
         return points;
     }

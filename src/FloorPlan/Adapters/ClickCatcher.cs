@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using ExiledToolkit.Game;
 using FloorPlan.Core;
 using GameCore.HotUpdate;
+using GameCore.HotUpdate.Battle.Logic;
 using GameCore.HotUpdate.Battle.Show;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
@@ -42,6 +43,9 @@ internal static class ClickCatcher
 
     private static readonly Queue<WorldClick> Clicks = new();
 
+    /// <summary>Clicks for the piece being placed. Kept apart from the editor's, which are read on the Layout screen even while the editor is closed.</summary>
+    private static readonly Queue<WorldClick> PlacingClicks = new();
+
     /// <summary>Kept and reused, so reading the floor under the mouse every frame makes no garbage.</summary>
     private static readonly Il2CppStructArray<RaycastHit> FloorHits = new(16);
 
@@ -49,6 +53,7 @@ internal static class ClickCatcher
     private static CameraManager? _cameras;
     private static bool _isHeld;
     private static bool _isCatching;
+    private static bool _isPlacing;
 
     /// <summary>Set by the session while the editor is open on the Layout screen.</summary>
     public static bool IsCatching
@@ -62,6 +67,20 @@ internal static class ClickCatcher
 
             _isHeld = false;
             IsHoldingCamera = false;
+        }
+    }
+
+    /// <summary>
+    /// Set while a piece that can go anywhere waits to be placed. A click on a normal spot box still goes to the game, and
+    /// so does every click while the game is busy with something else. The editor comes first when both are on.
+    /// </summary>
+    public static bool IsPlacing
+    {
+        get => _isPlacing;
+        set
+        {
+            _isPlacing = value;
+            PlacingClicks.Clear();
         }
     }
 
@@ -88,6 +107,9 @@ internal static class ClickCatcher
     public static bool TryTake(out WorldClick click) => Clicks.TryDequeue(out click!);
 
     public static void Clear() => Clicks.Clear();
+
+    /// <summary>The next click for the piece being placed.</summary>
+    public static bool TryTakePlacing(out WorldClick click) => PlacingClicks.TryDequeue(out click!);
 
     /// <summary>
     /// What the left mouse button did this frame. Call it once a frame while the editor catches clicks. A press over one
@@ -192,7 +214,7 @@ internal static class ClickCatcher
     }
 
     /// <summary>Whether the mouse is over a window and not the world. This is the game's check, worked out once a frame.</summary>
-    private static bool IsOverWindow()
+    public static bool IsOverWindow()
     {
         try
         {
@@ -209,7 +231,7 @@ internal static class ClickCatcher
     /// <summary>Never throws into the game: on any failure the click goes on to the game as if the mod were not here.</summary>
     private static bool Catch(CameraManager __instance, Vector2 screenPosition)
     {
-        if (!_isCatching) return true;
+        if (!_isCatching && !_isPlacing) return true;
 
         try
         {
@@ -221,7 +243,11 @@ internal static class ClickCatcher
 
             var ray = camera.ScreenPointToRay(new Vector3(screenPosition.x, screenPosition.y, 0f));
 
-            Clicks.Enqueue(new WorldClick(SpotHit(ray), RayOf(ray), FloorUnder(ray)));
+            var spot = SpotHit(ray);
+
+            if (!_isCatching && (spot != null || IsGameBusy(__instance))) return true;
+
+            (_isCatching ? Clicks : PlacingClicks).Enqueue(new WorldClick(spot, RayOf(ray), FloorUnder(ray)));
 
             return false;
         }
@@ -232,6 +258,14 @@ internal static class ClickCatcher
             return true;
         }
     }
+
+    /// <summary>Whether the game wants the click for something else: moving several pieces at once, a photo, aiming or painting.</summary>
+    private static bool IsGameBusy(CameraManager cameras) =>
+        cameras._batchDragging || cameras._isPhotoMode || cameras.IsPointAimMode || cameras.IsRenovationPlanMode
+        || GameSingleton.Existing<BattleLogicWorld>()?._InstallPlanManager?._IsBatchLayoutActive_k__BackingField == true;
+
+    /// <summary>The same check for the outline, which should not show when a click would go to the game.</summary>
+    public static bool IsGameBusy() => _cameras != null && IsGameBusy(_cameras);
 
     /// <summary>Skips the game's camera move while a piece is dragged. Never throws into the game.</summary>
     private static bool HoldCamera() => !(_isCatching && IsHoldingCamera);

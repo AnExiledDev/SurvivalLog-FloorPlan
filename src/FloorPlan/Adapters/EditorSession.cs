@@ -41,6 +41,7 @@ internal sealed class EditorSession
     private readonly WebKeyboard _keyboard = new();
     private readonly PieceCarry _carry;
     private readonly PreviewWatch _previewWatch = new();
+    private readonly KeyRepeats _repeats = new();
     private readonly PanelDelta _panel = new();
     private readonly PieceBounds _bounds;
     private readonly PathSession _paths;
@@ -119,6 +120,9 @@ internal sealed class EditorSession
     }
 
     public void UseKeys(EditorKeys keys) => _keys = keys;
+
+    /// <summary>How many times a second a held move or turn key acts. 0 acts once per press.</summary>
+    public void UseRepeat(double perSecond) => _repeats.PerSecond = perSecond;
 
     /// <summary>Called on the main thread at start and after each change of the BuyInEditor setting.</summary>
     public void UseBuying(bool isBuyingOn)
@@ -586,14 +590,14 @@ internal sealed class EditorSession
         // Escape lets go of what is in the hand and puts it back. Nothing is saved.
         if (_editor is { Hand: not null } && _drag is { } drag && Pressed(KeyCode.Escape)) Apply(drag.Escape());
 
-        if (Pressed(keys.Left)) Handle(new PageCommand.Nudge(NudgeDirection.Left));
-        if (Pressed(keys.Right)) Handle(new PageCommand.Nudge(NudgeDirection.Right));
-        if (Pressed(keys.Forward)) Handle(new PageCommand.Nudge(NudgeDirection.Forward));
-        if (Pressed(keys.Back)) Handle(new PageCommand.Nudge(NudgeDirection.Back));
-        if (Pressed(keys.Up)) Handle(new PageCommand.Nudge(NudgeDirection.Up));
-        if (Pressed(keys.Down)) Handle(new PageCommand.Nudge(NudgeDirection.Down));
-        if (Pressed(keys.TurnLeft)) Handle(new PageCommand.Turn(-1));
-        if (Pressed(keys.TurnRight)) Handle(new PageCommand.Turn(1));
+        RepeatNudge(keys.Left, NudgeDirection.Left);
+        RepeatNudge(keys.Right, NudgeDirection.Right);
+        RepeatNudge(keys.Forward, NudgeDirection.Forward);
+        RepeatNudge(keys.Back, NudgeDirection.Back);
+        RepeatNudge(keys.Up, NudgeDirection.Up);
+        RepeatNudge(keys.Down, NudgeDirection.Down);
+        RepeatTurn(keys.TurnLeft, -1);
+        RepeatTurn(keys.TurnRight, 1);
         if (Pressed(keys.Undo)) Handle(new PageCommand.Undo());
         if (Pressed(keys.Redo)) Handle(new PageCommand.Redo());
         if (Pressed(keys.SlideLeft)) Handle(new PageCommand.Slide(NudgeDirection.Left));
@@ -603,7 +607,7 @@ internal sealed class EditorSession
     }
 
     /// <summary>Snapping is on unless the Place freely key is held (and the player is not typing).</summary>
-    private bool IsSnapping()
+    public bool IsSnapping()
     {
         var key = _keys.PlaceFreely;
 
@@ -664,6 +668,22 @@ internal sealed class EditorSession
     }
 
     private static bool Pressed(KeyCode key) => Hotkey.Fires(key != KeyCode.None, () => Input.GetKeyDown(key), IsTyping);
+
+    /// <summary>Moves the selected spot when the key is pressed, and again and again while it is held.</summary>
+    private void RepeatNudge(KeyCode key, NudgeDirection direction)
+    {
+        if (!_repeats.Fires(key, IsTyping()) || !_wasInLayout || _editor is not { } editor) return;
+
+        var (x, z) = GameHome.CameraForward();
+
+        Apply(editor.Nudge(direction, x, z, isRepeat: !Input.GetKeyDown(key)));
+    }
+
+    /// <summary>Turns it the same way.</summary>
+    private void RepeatTurn(KeyCode key, int direction)
+    {
+        if (_repeats.Fires(key, IsTyping()) && _wasInLayout && _editor is { } editor) Apply(editor.Turn(direction, isRepeat: !Input.GetKeyDown(key)));
+    }
 
     private void Apply(Outcome outcome)
     {

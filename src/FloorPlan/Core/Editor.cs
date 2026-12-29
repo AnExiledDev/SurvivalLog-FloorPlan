@@ -499,11 +499,11 @@ public sealed class Editor
     }
 
     /// <summary>Puts the changed spot into the layout, unless that pushes it into a locked spot it was clear of.</summary>
-    private Outcome Put(EditedSpot before, EditedSpot after, string note)
+    private Outcome Put(EditedSpot before, EditedSpot after, string note, bool isRepeat = false)
     {
         if (IsIntoLocked(before, after)) return Outcome.Unchanged(Texts.Keys.OnLocked);
 
-        Layout.Put(after);
+        Layout.Put(after, isRepeat);
 
         return Outcome.Changed(note);
     }
@@ -651,8 +651,11 @@ public sealed class Editor
     /// Moves the spot in the hand one step, or the selected spot when the hand is empty. A spot in the hand still follows
     /// the mouse: a step along the floor moves it away from the mouse, a step up or down raises or lowers it.
     /// </summary>
-    public Outcome Nudge(NudgeDirection direction, double cameraForwardX, double cameraForwardZ)
+    /// <param name="isRepeat">Whether a held key does this again, so it stays one undo step.</param>
+    public Outcome Nudge(NudgeDirection direction, double cameraForwardX, double cameraForwardZ, bool isRepeat = false)
     {
+        if (!isRepeat) Layout.EndRun();
+
         var (dx, dy, dz) = Core.Nudge.Delta(direction, Step, cameraForwardX, cameraForwardZ);
 
         if (Hand is { Aimed: { Surface: Surface.Wall } onWall } held)
@@ -679,7 +682,7 @@ public sealed class Editor
         if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
         if (spot.Type == SlotTypes.Wall) (dx, dy, dz) = Core.Nudge.OnWall(direction, Step, spot.Pose.Ry, cameraForwardX, cameraForwardZ);
 
-        return Put(spot, spot with { Pose = spot.Pose.Moved(dx, dy, dz) }, Texts.Keys.Moved);
+        return Put(spot, spot with { Pose = spot.Pose.Moved(dx, dy, dz) }, Texts.Keys.Moved, isRepeat);
     }
 
     /// <summary>How much of a move goes along a wall, for a piece hung on it with that turn: right, seen from in front, counts up.</summary>
@@ -694,8 +697,11 @@ public sealed class Editor
     /// Turns the spot in the hand by the step's angle, or the selected spot when the hand is empty: clockwise seen from
     /// above for a positive direction. Turning the spot in the hand leaves the selected spot where it is.
     /// </summary>
-    public Outcome Turn(int direction)
+    /// <param name="isRepeat">Whether a held key does this again, so it stays one undo step.</param>
+    public Outcome Turn(int direction, bool isRepeat = false)
     {
+        if (!isRepeat) Layout.EndRun();
+
         var degrees = Math.Sign(direction) * Core.Nudge.Turns[Step];
 
         if (Hand is { Aimed.Surface: Surface.Wall }) return Outcome.Unchanged(Texts.Keys.WallFaces);
@@ -709,7 +715,7 @@ public sealed class Editor
 
         if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
 
-        return Put(spot, spot with { Pose = spot.Pose.Turned(degrees) }, Texts.Keys.Turned);
+        return Put(spot, spot with { Pose = spot.Pose.Turned(degrees) }, Texts.Keys.Turned, isRepeat);
     }
 
     /// <summary>

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FloorPlan.Core;
+using GameCore.HotUpdate.Battle;
 using UnityEngine;
 
 namespace FloorPlan.Adapters;
@@ -14,6 +15,8 @@ internal sealed class PieceBounds
 {
     /// <summary>A model smaller than this on every side drew nothing worth measuring, so the type's size is kept.</summary>
     private const float Smallest = 0.01f;
+
+    private const string PrefabFolder = "Assets/RuntimeAssets/Prefabs/Furniture/";
 
     private readonly Action<string> _log;
     private readonly Dictionary<int, PieceSize> _sizes = new();
@@ -54,6 +57,26 @@ internal sealed class PieceBounds
         }
     }
 
+    /// <summary>The size of a piece that stands nowhere yet, measured from the game's prefab for it.</summary>
+    public PieceSize MeasurePrefab(int furnitureId, int slotType, string? resName)
+    {
+        if (TryGet(furnitureId, out var known)) return known;
+        if (string.IsNullOrEmpty(resName)) return PieceSize.OfType(slotType);
+
+        try
+        {
+            return Measure(furnitureId, slotType, BattleResource.LoadPrefabWithFallback(PrefabFolder + resName));
+        }
+        catch (Exception ex)
+        {
+            if (!_hasFailed) _log($"loading the model of furniture {furnitureId} to measure it failed, pieces use their spot's size (reported once): {ex}");
+
+            _hasFailed = true;
+
+            return PieceSize.OfType(slotType);
+        }
+    }
+
     /// <summary>The box around every mesh the model draws, in the model's own axes from its point, in meters.</summary>
     private static PieceSize? Read(GameObject model)
     {
@@ -64,9 +87,9 @@ internal sealed class PieceBounds
         var max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
         var isAny = false;
 
-        foreach (var renderer in model.GetComponentsInChildren<Renderer>(false))
+        foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
         {
-            if (renderer == null || !renderer.enabled || !IsMesh(renderer)) continue;
+            if (renderer == null || !renderer.enabled || !IsMesh(renderer) || !IsShown(renderer.transform, root)) continue;
 
             var bounds = renderer.localBounds;
             var (c, e) = (bounds.center, bounds.extents);
@@ -94,6 +117,20 @@ internal sealed class PieceBounds
         if (span.x < Smallest && span.y < Smallest && span.z < Smallest) return null;
 
         return new PieceSize(Round(min.x), Round(min.y), Round(min.z), Round(max.x), Round(max.y), Round(max.z));
+    }
+
+    /// <summary>
+    /// Whether nothing between the mesh and the model's root is switched off. Asked this way and not with Unity's own
+    /// active check, because a prefab that stands nowhere counts as switched off there.
+    /// </summary>
+    private static bool IsShown(Transform? transform, Transform root)
+    {
+        for (; transform != null && transform != root; transform = transform.parent)
+        {
+            if (!transform.gameObject.activeSelf) return false;
+        }
+
+        return true;
     }
 
     /// <summary>Meshes only: a particle or line effect has no size a player would line up with.</summary>

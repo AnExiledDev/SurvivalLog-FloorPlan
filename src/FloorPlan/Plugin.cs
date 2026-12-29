@@ -87,6 +87,29 @@ public sealed class Plugin : BasePlugin
         var uninstallPrep = Config.Bind("Uninstall", "UninstallPrep", false,
             "Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with MoveFixtures go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot. The spot editor is hidden and AnySpot is off while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved.\n" +
             "移除户型规划模组之前请先打开此项，然后读取存档。家里会恢复成游戏原本的家具槽位。被移动过的家具槽位上的家具会跟着回到原位；放在户型规划新增的家具槽位上、或已放不下的家具，会像删除家具槽位时一样被打包拿走。用 MoveFixtures 移动过的物件会回到最初的位置，没有对应槽位类型的灯具、水槽等也一样。此项打开期间家具槽位编辑器会隐藏，AnySpot 也不起作用。然后存档。每个还要继续玩的存档都要这样做一次，之后退出游戏，再删除 FloorPlan.dll。再关掉此项会恢复你的布局，但家具不会搬回来。移动了哪些家具写在 floor-plan.log 里。");
+        var keyRepeat = Config.Bind("Keys", "RepeatSpeed", 8.0,
+            new ConfigDescription(
+                "How many times a second a move, turn or height key acts while you hold it. Set to 0 to act once per press.\n" +
+                "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。",
+                new AcceptableValueRange<double>(0.0, 30.0)));
+        var placeAnywhere = Config.Bind("Placing", "PlaceAnywhere", true,
+            "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click puts it there. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.\n" +
+            "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击即可放下。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。");
+        var ceilingHeight = Config.Bind("Placing", "CeilingHeight", 3.0,
+            new ConfigDescription(
+                "How high above the floor a piece hangs when you place it on the ceiling, in meters. The height keys change it for one floor until you quit the game.\n" +
+                "把家具放到天花板上时离地面的高度（米）。高度键可以单独调整某一层，退出游戏后恢复。",
+                new AcceptableValueRange<double>(1.5, 4.0)));
+        var standDistance = Config.Bind("Placing", "StandDistance", StandPoint.FirstOut,
+            new ConfigDescription(
+                "How far from the wall your character stands to use something you hung there, in meters. If that place is blocked, a spot farther out or to the side is used.\n" +
+                "使用挂在墙上的家具时，角色站在离墙多远的位置（米）。如果那里被挡住，就站得更远一点或靠旁边一点。",
+                new AcceptableValueRange<double>(0.3, 1.5)));
+        var placeUp = PlacingKey("PlaceUp", KeyCode.PageUp, "Moves the piece you're placing up.", "将正在放置的家具向上移动。");
+        var placeDown = PlacingKey("PlaceDown", KeyCode.PageDown, "Moves the piece you're placing down.", "将正在放置的家具向下移动。");
+        var placeTurnLeft = PlacingKey("PlaceTurnLeft", KeyCode.LeftBracket, "Turns the piece you're placing to the left.", "将正在放置的家具向左旋转。");
+        var placeTurnRight = PlacingKey("PlaceTurnRight", KeyCode.RightBracket, "Turns the piece you're placing to the right.", "将正在放置的家具向右旋转。");
+        var placeCeiling = PlacingKey("PlaceOnCeiling", KeyCode.Backslash, "Switches the piece you're placing between the ceiling and the walls and floor.", "让正在放置的家具在天花板与墙面、地面之间切换。");
         var log = new ModLog(Log, "floor-plan.log");
         var hooks = new PatchKit(new Harmony(Guid), log.Write);
         var store = new LayoutStore(Path.Combine(Paths.ConfigPath, "FloorPlan"), log.Write);
@@ -102,6 +125,8 @@ public sealed class Plugin : BasePlugin
         var paths = new PathSession(live, bounds, log.Write);
         var page = new WebPage(typeof(Plugin).Assembly, "FloorPlan.page.js", "window.__slfloorplan", PageCommand.Prefix + "noscript", log.Write);
         var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, fixer, new SpotLocks(game.PlayerSelectId, log.Write), bounds, paths, log.Write);
+
+        var placing = new PlacingSession(game, live, bounds, new Ghosts(log.Write), session.IsSnapping, log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
         ClickCatcher.Apply(hooks);
@@ -129,18 +154,43 @@ public sealed class Plugin : BasePlugin
             () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value, slideLeft.Value, slideRight.Value, slideAway.Value, slideNear.Value, placeFreely.Value, redo.Value)),
             left, right, away, near, up, down, turnLeft, turnRight, undo, slideLeft, slideRight, slideAway, slideNear, placeFreely, redo);
         LiveSettings.Watch(dragToMove, session.UseDrag);
-        LiveSettings.Watch(() => session.UseSnapping(new SnapSettings(snapCatch.Value, snapHold.Value)), snapCatch, snapHold);
+        LiveSettings.Watch(
+            () =>
+            {
+                var snapping = new SnapSettings(snapCatch.Value, snapHold.Value);
+
+                session.UseSnapping(snapping);
+                placing.UseSnapping(snapping);
+            },
+            snapCatch, snapHold);
+        LiveSettings.Watch(keyRepeat, perSecond =>
+        {
+            session.UseRepeat(perSecond);
+            placing.UseRepeat(perSecond);
+        });
+        LiveSettings.Watch(() => placing.UseEnabled(placeAnywhere.Value && !uninstallPrep.Value), placeAnywhere, uninstallPrep);
+        LiveSettings.Watch(ceilingHeight, placing.UseCeiling);
+        LiveSettings.Watch(standDistance, meters => live.StandDistance = meters);
+        LiveSettings.Watch(
+            () => placing.UseKeys(new PlacingKeys(placeUp.Value, placeDown.Value, placeTurnLeft.Value, placeTurnRight.Value, placeCeiling.Value)),
+            placeUp, placeDown, placeTurnLeft, placeTurnRight, placeCeiling);
         session.SaveSnap = value => snap.Value = value;
         LiveSettings.Watch(snap, session.UseSnap);
         LiveSettings.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
 
         FloorDumper.Instance = new FloorDumper(game, Path.Combine(Paths.BepInExRootPath, "floor-plan-dumps"), Version, log.Write);
         Ticker.Session = session;
+        Ticker.Placing = placing;
         Ticker.Fixer = fixer;
         Ticker.Dumper = FloorDumper.Instance;
         Ticker.Log = log.Write;
         AddComponent<Ticker>();
     }
+
+    private ConfigEntry<KeyCode> PlacingKey(string name, KeyCode key, string english, string chinese) =>
+        Config.Bind("Keys", name, key,
+            english + " Works while you place something that can go anywhere. Ignored while typing.\n" +
+            chinese + "仅在放置可以放在任意位置的家具时有效。输入文字时不响应。");
 
     private ConfigEntry<KeyCode> Key(string name, string english, string chinese) =>
         Config.Bind("Keys", name, Enum.Parse<KeyCode>(Hotkey.DefaultKey),

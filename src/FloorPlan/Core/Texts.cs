@@ -72,6 +72,10 @@ public static class Texts
         public const string CantPlace = "cantPlace";
         public const string CoversWindow = "coversWindow";
         public const string TooTall = "tooTall";
+        public const string PlaceHint = "placeHint";
+        public const string PlacedOverlapping = "placedOverlapping";
+        public const string PlacedNoStand = "placedNoStand";
+        public const string CantReach = "cantReach";
         public const string WallFaces = "wallFaces";
     }
 
@@ -139,6 +143,10 @@ public static class Texts
         [Keys.CantPlace] = new("You can't place it there.", "不能放在那里。"),
         [Keys.CoversWindow] = new("A piece can't cover a window.", "家具不能挡住窗户。"),
         [Keys.TooTall] = new("It's too tall for this wall.", "它太高，这面墙放不下。"),
+        [Keys.PlaceHint] = new("Click a wall, the floor or the ceiling to place it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.", "点击墙面、地面或天花板即可放置。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。"),
+        [Keys.PlacedOverlapping] = new("It overlaps other furniture.", "它与其他家具重叠。"),
+        [Keys.PlacedNoStand] = new("There's nowhere to stand in front of it, so you may not be able to use it.", "它前面没有可以站的地方，可能无法使用。"),
+        [Keys.CantReach] = new("You couldn't open it there. There's nowhere to stand in front of it.", "放在那里就打不开了，它前面没有可以站的地方。"),
         [Keys.WallFaces] = new("A spot on a wall always faces the room, so it can't be turned.", "墙上的家具槽位始终朝向房间，无法旋转。"),
     };
 

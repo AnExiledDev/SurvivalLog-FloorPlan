@@ -16,6 +16,9 @@ public sealed class FloorLayout
     /// <summary>The highest number a new spot's name can have: the game's table has room for 999 new spots per home.</summary>
     public const int MaxNumber = 999;
 
+    /// <summary>The spot the last undo step moved, while a held key may still add to that step.</summary>
+    private string? _run;
+
     private readonly List<List<EditedSpot>> _undo = new();
     private readonly List<List<EditedSpot>> _redo = new();
     private List<EditedSpot> _spots;
@@ -61,12 +64,18 @@ public sealed class FloorLayout
         return name;
     }
 
-    /// <summary>Puts a spot in the layout, in place of the one of that name if there is one. One undo step.</summary>
-    public void Put(EditedSpot spot)
+    /// <summary>
+    /// Puts a spot in the layout, in place of the one of that name if there is one. One undo step, or part of the last
+    /// step when <paramref name="isRepeat"/> and that step moved the same spot: a key held down is one step.
+    /// </summary>
+    public void Put(EditedSpot spot, bool isRepeat = false)
     {
         var index = _spots.FindIndex(existing => existing.Name == spot.Name);
 
-        Remember();
+        if (isRepeat && _run == spot.Name) _spots = new List<EditedSpot>(_spots);
+        else Remember();
+
+        _run = spot.Name;
 
         if (index < 0) _spots.Add(spot);
         else _spots[index] = spot;
@@ -93,8 +102,13 @@ public sealed class FloorLayout
         HighestNumber = HighestIn(_spots, HighestNumber);
     }
 
+    /// <summary>The next edit starts a new undo step, whatever it is.</summary>
+    public void EndRun() => _run = null;
+
     public bool Undo()
     {
+        EndRun();
+
         if (_undo.Count == 0) return false;
 
         _redo.Add(_spots);
@@ -107,6 +121,8 @@ public sealed class FloorLayout
     /// <summary>Puts back the last edit undone. Any new edit after an undo clears what can be put back.</summary>
     public bool Redo()
     {
+        EndRun();
+
         if (_redo.Count == 0) return false;
 
         _undo.Add(_spots);
@@ -162,6 +178,7 @@ public sealed class FloorLayout
 
     private void Remember()
     {
+        EndRun();
         _redo.Clear();
         _undo.Add(new List<EditedSpot>(_spots));
 

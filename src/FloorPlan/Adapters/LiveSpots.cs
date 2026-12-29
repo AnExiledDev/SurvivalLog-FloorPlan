@@ -118,6 +118,12 @@ internal sealed class LiveSpots
     /// </summary>
     public bool HasStandPoint(string name) => _placedFree.Contains(name) && !_noStand.Contains(name);
 
+    /// <summary>How far out from a wall a character stands to use a piece hanging on it, in meters.</summary>
+    public double StandDistance { get; set; } = StandPoint.FirstOut;
+
+    /// <summary>Whether a character could stand at a piece placed there. Only a wall can have nowhere to stand in front of it.</summary>
+    public bool HasRoomToStand(FreeSpot spot) => spot.Surface != Surface.Wall || StandFor(spot, null, default) != null;
+
     private static bool IsMadeHere(string name) => LiveRows.IsOurs(name) || name.StartsWith(FreeSpotName.Marker, StringComparison.Ordinal);
 
     /// <summary>
@@ -914,7 +920,7 @@ internal sealed class LiveSpots
             return Walkable(below) ?? below;
         }
 
-        foreach (var point in StandPoint.InFront(spot.Pose, floorY))
+        foreach (var point in StandPoint.InFront(spot.Pose, floorY, StandDistance))
         {
             if (Walkable(point) is { } found && StandPoint.IsInFront(spot.Pose, found.X, found.Z)) return found;
         }

@@ -289,4 +289,38 @@ public class EditorTests
         _editor.Add(SlotTypes.Small);
         _editor.ClickFloor(2, 0, 1, Floors.Ground);
     }
+
+    [Fact]
+    public void Holding_a_key_is_one_undo_step_and_the_next_press_is_another()
+    {
+        _editor.ClickSpot(SmallSpot.Name);
+        _editor.Nudge(NudgeDirection.Right, 0, 1);
+        _editor.Nudge(NudgeDirection.Right, 0, 1, isRepeat: true);
+        _editor.Nudge(NudgeDirection.Right, 0, 1, isRepeat: true);
+        _editor.Nudge(NudgeDirection.Right, 0, 1);
+
+        Assert.Equal(0.4, _editor.Current!.Pose.X, 9);
+
+        _editor.Undo();
+
+        Assert.Equal(0.3, _editor.Current!.Pose.X, 9);
+
+        _editor.Undo();
+
+        Assert.Equal(0, _editor.Current!.Pose.X, 9);
+    }
+
+    [Fact]
+    public void A_key_still_held_after_an_undo_starts_a_new_step()
+    {
+        _editor.ClickSpot(SmallSpot.Name);
+        _editor.Nudge(NudgeDirection.Right, 0, 1);
+        _editor.Nudge(NudgeDirection.Right, 0, 1);
+        _editor.Undo();
+        _editor.Turn(1, isRepeat: true);
+        _editor.Undo();
+
+        Assert.Equal(0.1, _editor.Current!.Pose.X, 9);
+        Assert.Equal(90, _editor.Current!.Pose.Ry, 9);
+    }
 }

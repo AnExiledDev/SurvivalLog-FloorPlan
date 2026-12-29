@@ -68,4 +68,15 @@ public class StandPointTests
 
         Assert.Equal(new Pose(1, 0.1, -3, 0, 45, 0), below);
     }
+
+    [Fact]
+    public void A_stand_distance_from_the_settings_moves_the_first_point_and_the_ones_to_the_side()
+    {
+        var points = StandPoint.InFront(new Pose(0, 1.4, 0, 0, 0, 0), 0, 0.9);
+
+        Assert.Equal(5, points.Length);
+        Assert.Equal(-0.9, points[0].Z, 9);
+        Assert.Equal(-1.5, points[2].Z, 9);
+        Assert.Equal(-0.9, points[3].Z, 9);
+    }
 }
