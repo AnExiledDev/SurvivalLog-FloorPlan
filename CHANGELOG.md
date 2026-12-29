@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.8.0
+
+- **Drag spots**: in the spot editor, press on a spot and drag it where you want it. The furniture on it comes along, with an outline as big as the piece itself. Let go to drop it, or press Escape to put it back where it was. A short click still selects the spot. The new `DragToMove` setting turns dragging off.
+- One drag is one step for **Undo**.
+- **Redo**: a new button next to **Undo** brings back what you undid. It has a key too (`Redo`, unbound).
+- While you add a spot or move one, the turn and nudge buttons and keys act on that spot. Before, they turned or moved the spot you had selected, and saved that change at once.
+- When a spot can't go where you drop it, you keep holding it and the panel says why. Before, you had to press **Move to** again.
+- A spot dropped on top of another one now gets a warning.
+- The panel shows how high the selected spot sits, and whether it is on the floor, a wall or other furniture.
+- **Put back**: a fixture you moved gets a button that sends it back to where it first stood. Each fixture has its own first place, so two of the same never share one. A piece someone is using is not moved until they are done with it.
+- Lamps and wall lights get a Move button on the Layout screen. The new `MoveLights` setting turns this off. `MoveFixtures` now covers everything else.
+- Two new settings, `SnapCatch` and `SnapHold`, set how close a dragged spot has to come before it lines up with something, and how far you have to pull it away again.
+- The click and the box that shows where a spot will land use the same camera, so a spot lands where the box was. The box also follows when the camera moves.
+- Clicks only land on the floor in view. Before, a click could go through to a hidden floor.
+- The layout file is saved a second after your last change, and at once when you click **Done**, leave the Layout screen or quit. A write that fails is tried again.
+- A layout file made by a newer version of Floor Plan is left alone and never written over. Before, it read as empty.
+- Made for Survival Log 1.3.25706.
+
 ## 0.7.2
 
 - Changing floors or placing furniture on the Layout screen no longer causes an error after you edit a new spot. The error left spots from the wrong floor on the screen.

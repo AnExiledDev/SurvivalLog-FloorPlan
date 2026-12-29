@@ -1,5 +1,5 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, move or resize the game's spots, and put furniture on any spot. Place a spot with a click, then nudge it by the centimeter or turn it by the degree. A setting lets you move junk piles, crates and more too. Each home keeps its own layout, and furniture moves with its spot.
+Summary: Add new furniture spots to your home, move or resize the game's spots, and put furniture on any spot. Drag a spot where you want it or click to place it, then nudge it by the centimeter or turn it by the degree. A setting lets you move junk piles, crates and more too. Each home keeps its own layout, and furniture moves with its spot.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/3-remove-with-care.png[/img]
@@ -20,11 +20,15 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Unlock from the editor[/b] (optional, off by default): a locked spot gets an Unlock button that learns its talent for you. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first.[/*]
 [*][b]Every spot open for free[/b] (optional, off by default): one setting opens every locked furniture spot without its talent or its Survival Points price. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built.[/*]
 [*][b]Furniture on any spot[/b] (on by default): put furniture on a spot made for another size or room. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots.[/*]
-[*][b]Move things that have no Move button[/b] (optional, off by default): junk piles, oil barrels, crates, lamps and more get a Move button on the Layout screen. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are.[/*]
+[*][b]Move lamps and wall lights[/b] (on by default): lamps and wall lights get a Move button on the Layout screen.[/*]
+[*][b]Move things that have no Move button[/b] (optional, off by default): junk piles, oil barrels, crates and every other fixture get a Move button on the Layout screen. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are.[/*]
+[*][b]Put back[/b]: a fixture you moved gets a button that sends it back to where it first stood.[/*]
 [*][b]Lamps and sinks move too[/b]: some furniture has a Move button in the game, but no spot takes it. With Floor Plan it goes on any type of spot, in the rooms it's allowed in.[/*]
 [*][b]Only in your home[/b]: Floor Plan changes nothing in shops or places you explore.[/*]
 [*][b]Select a spot[/b]: click its box in the world to see its type, floor and room, its exact position and which way it is turned.[/*]
+[*][b]Drag a spot[/b]: press on a spot and drag it. The furniture on it comes along, with an outline as big as the piece. Let go to drop it, or press Escape to put it back. A short click still selects the spot, and one drag is one step for Undo.[/*]
 [*][b]Move to[/b]: click it, then click the floor where the selected spot should go.[/*]
+[*][b]Turn what you hold[/b]: while you add, move or drag a spot, the turn and nudge buttons act on that spot. When it can't go somewhere you keep holding it, and the panel says why.[/*]
 [*][b]Nudge and turn[/b]: arrow buttons move the selected spot left, right, away, near, up or down, as seen from the camera. You pick how far one press goes: 1 cm or 1 degree, 10 cm or 15 degrees, or 1 m or 90 degrees.[/*]
 [*][b]Grid, walk gaps and facing arrow[/b]: a grid of 10 cm squares around the selected spot, red floor where two spots are too close to walk between, and an arrow showing which way the selected spot faces.[/*]
 [*][b]Slide until it touches[/b]: slide the selected spot until it goes flush against a wall, or stops 2 cm short of another spot.[/*]
@@ -33,9 +37,9 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Line up with[/b]: the selected spot turns to face the same way as another spot and lines up with it.[/*]
 [*][b]Check floor[/b]: finds spots that overlap, reach into a wall, block a doorway, can't be reached, or leave a gap too narrow to walk through, and shows them one by one.[/*]
 [*][b]Size[/b]: change a small, medium or large spot to either of the other two sizes.[/*]
-[*][b]Delete, Reset and Undo[/b]: delete a spot you added, reset one of the game's spots to its default place and size, or undo the last change.[/*]
+[*][b]Delete, Reset, Undo and Redo[/b]: delete a spot you added, reset one of the game's spots to its default place and size, undo the last change, or redo what you undid.[/*]
 [*][b]Presets[/b]: save your spots under a name and load them again later. Each home has its own presets.[/*]
-[*][b]Saved as you go[/b]: every change is saved right away to [font=Courier New]BepInEx\config\FloorPlan[/font].[/*]
+[*][b]Saved as you go[/b]: your changes are saved to [font=Courier New]BepInEx\config\FloorPlan[/font] a second after the last one, and at once when you click Done or quit.[/*]
 [*][b]Works in the game[/b]: a new spot is a real spot you can build on, and a moved or resized spot works at its new place and size.[/*]
 [*][b]Furniture moves with its spot[/b] as soon as you move or turn the spot, and is moved to the right place when you load a game. Every save of a home uses the same layout, so furniture on a spot you deleted since that save was last played is packed up when you load it.[/*]
 [*][b]Furniture with no spot is taken out when you click Done or leave Layout[/b]: when you delete a spot, the furniture on it goes into [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] if you have it, otherwise into the yard. If the yard is full, it goes into the shopping bags, then your backpack, then onto the floor by the front door.[/*]
@@ -46,7 +50,7 @@ Doors, windows, tower defense spots and extra large spots cannot be changed.
 Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Hotkeys[/size]
-Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font], [font=Courier New]Undo[/font], [font=Courier New]SlideLeft[/font], [font=Courier New]SlideRight[/font], [font=Courier New]SlideAway[/font] and [font=Courier New]SlideNear[/font] in the config to use the keyboard while the editor is open. Hold [font=Courier New]PlaceFreely[/font] while you click to place a spot without snapping. Keys do nothing while you type in a text box.
+Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font], [font=Courier New]Undo[/font], [font=Courier New]Redo[/font], [font=Courier New]SlideLeft[/font], [font=Courier New]SlideRight[/font], [font=Courier New]SlideAway[/font] and [font=Courier New]SlideNear[/font] in the config to use the keyboard while the editor is open. Hold [font=Courier New]PlaceFreely[/font] while you click to place a spot without snapping. Keys do nothing while you type in a text box.
 
 [size=5]Known issues[/size]
 [list]
@@ -110,11 +114,15 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]在编辑器中解锁[/b]（可选，默认关闭）：未解锁的槽位会显示「解锁」按钮，直接为你学会对应的天赋。从游戏 1.2 版起，天赋界面上已经没有这些天赋。按钮花费该天赋的信念点，也需要先学会它的前置天赋。[/*]
 [*][b]免费开放全部槽位[/b]（可选，默认关闭）：一项设置即可免费开放所有未解锁的家具槽位，无需天赋，也不用花生存点。院子等还没建好的区域里的槽位，要等建好后才开放。[/*]
 [*][b]家具可放到任意槽位[/b]（默认开启）：家具可以放到为其他尺寸或房间准备的槽位上。大型家具放在小型槽位上可能会穿墙或挡路。门、窗和防御设施仍需放在各自的槽位上。[/*]
-[*][b]移动没有「移动」按钮的物件[/b]（可选，默认关闭）：杂物堆、油桶、板条箱、灯具等会在「布局」界面多出「移动」按钮。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。[/*]
+[*][b]移动灯具和壁灯[/b]（默认开启）：灯具和壁灯会在「布局」界面多出「移动」按钮。[/*]
+[*][b]移动没有「移动」按钮的物件[/b]（可选，默认关闭）：杂物堆、油桶、板条箱和其他所有固定物件会在「布局」界面多出「移动」按钮。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。[/*]
+[*][b]放回原处[/b]：移动过的固定物件会有一个按钮，把它送回最初的位置。[/*]
 [*][b]灯具和水槽也能移动[/b]：有些家具在游戏中有「移动」按钮，却没有槽位能放。装上户型规划后，可以放到任意类型的槽位上，但仍限于允许的房间。[/*]
 [*][b]只影响你的家[/b]：商店和探索地点不会有任何改动。[/*]
 [*][b]选中家具槽位[/b]：在场景中点击它的方框，查看类型、楼层、房间、精确位置和朝向。[/*]
+[*][b]拖动槽位[/b]：按住槽位拖动，上面的家具会跟着走，并显示与家具一样大的轮廓。松开即放下，按 Escape 则放回原处。不移动鼠标的单击仍然是选中，一次拖动只算一步撤销。[/*]
 [*][b]移到[/b]：点「移到」，再点击地面，把选中的槽位移过去。[/*]
+[*][b]旋转手上的槽位[/b]：添加、移动或拖动槽位时，旋转和微调按钮作用在这个槽位上。放不下时槽位仍在手上，面板会说明原因。[/*]
 [*][b]微调和旋转[/b]：方向按钮按镜头方向把选中的槽位向左、右、远、近、上、下移动。每按一次走多远由你选择：1 厘米或 1 度、10 厘米或 15 度、1 米或 90 度。[/*]
 [*][b]滑动到贴紧[/b]：将选中的槽位滑动到贴紧墙壁，或停在另一个槽位前 2 厘米处。[/*]
 [*][b]在旁边添加[/b]：在选中槽位的旁边或前方添加一个朝向相同的副本。再按一次可继续添加。[/*]
@@ -123,9 +131,9 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]检查楼层[/b]：找出重叠、伸进墙里、挡住门口、无法走到跟前或旁边空隙太窄的槽位，并逐个显示。[/*]
 [*][b]网格、通行间隙与朝向箭头[/b]：选中槽位周围的地面显示每格 10 厘米的网格，两个槽位之间过窄无法通行时地面显示为红色，箭头显示选中槽位的朝向。[/*]
 [*][b]尺寸[/b]：小、中、大槽位可以改成另外两种尺寸。[/*]
-[*][b]删除、重置和撤销[/b]：删除你添加的槽位，把游戏原有的槽位重置为默认位置和尺寸，或撤销上一步更改。[/*]
+[*][b]删除、重置、撤销和重做[/b]：删除你添加的槽位，把游戏原有的槽位重置为默认位置和尺寸，撤销上一步更改，或重做刚撤销的更改。[/*]
 [*][b]预设[/b]：把当前的家具槽位存为命名的预设，之后可以再次载入。每个家都有自己的预设。[/*]
-[*][b]随改随存[/b]：每次更改都会立即保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]。[/*]
+[*][b]随改随存[/b]：最后一次更改一秒后保存到 [font=Courier New]BepInEx\config\FloorPlan[/font]，点「完成」或退出游戏时立即保存。[/*]
 [*][b]在游戏中生效[/b]：新增的槽位是真正可以摆放家具的槽位，移动或改尺寸的槽位按你设置的位置和尺寸生效。[/*]
 [*][b]家具随槽位移动[/b]：移动或旋转槽位时家具立即跟着移动，读档时也会移到正确的位置。同一个家的所有存档共用一份布局，所以读取某个存档时，如果上次玩它之后你删除了槽位，上面的家具会被收起。[/*]
 [*][b]点「完成」或离开「布局」界面时取出没有槽位的家具[/b]：删除槽位后，上面的家具会被取出。安装了 [url=https://www.nexusmods.com/survivallog/mods/79]Package Bank[/url] 时存入包裹仓库，否则放到屋外空地。屋外空地满了就放入购物袋，再放入背包，最后放在门口地上。[/*]
@@ -136,7 +144,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]快捷键[/size]
-编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font]、[font=Courier New]Undo[/font]、[font=Courier New]SlideLeft[/font]、[font=Courier New]SlideRight[/font]、[font=Courier New]SlideAway[/font] 和 [font=Courier New]SlideNear[/font]，在编辑器打开时用键盘操作。点击时按住 [font=Courier New]PlaceFreely[/font] 可不吸附地放置槽位。输入文字时按键不响应。
+编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font]、[font=Courier New]Undo[/font]、[font=Courier New]Redo[/font]、[font=Courier New]SlideLeft[/font]、[font=Courier New]SlideRight[/font]、[font=Courier New]SlideAway[/font] 和 [font=Courier New]SlideNear[/font]，在编辑器打开时用键盘操作。点击时按住 [font=Courier New]PlaceFreely[/font] 可不吸附地放置槽位。输入文字时按键不响应。
 
 [size=5]已知问题[/size]
 [list]

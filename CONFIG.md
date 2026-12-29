@@ -10,6 +10,9 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `ShowGrid` | `true` | While a spot is selected in the spot editor, draws a grid on the floor around it. Each square is one 10 cm step, and every fifth line is thicker. |
 | `Snap` | `true` | A spot you add or move with a click lines up as it goes down: near a wall it turns its back to the wall and goes flush, and it lines up with the edges of walls and spots near it. A box on the floor shows where it will land. The panel's Snap button changes this too. `false` puts spots exactly where you click. |
 | `MinWalkGap` | `0.5` | Floor between two spots shows red in the spot editor when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. `0` turns the red off. |
+| `DragToMove` | `true` | In the spot editor, press on a spot and drag it to move it. It follows the mouse and goes down where you let go. A click without moving still selects it. `false` moves spots only with the Move button and a click. |
+| `SnapCatch` | `0.12` | While you drag a spot, it lines up with a wall or another spot's edge once it comes this close, in meters. From 0 to 1. |
+| `SnapHold` | `0.18` | While you drag a spot that lined up, it stays lined up until the mouse goes this far past the edge, in meters. Set it a bit higher than `SnapCatch`. From 0 to 1. |
 
 ## Unlocks
 
@@ -23,7 +26,8 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `AnySpot` | `true` | Lets you put furniture on any spot in your home, even one made for another size or room. While you place or move a piece, every spot is shown. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots, and so do the spots on top of other furniture. Turn it off and furniture stays where you put it, except on spots you changed in the spot editor: what doesn't fit those is packed up. |
-| `MoveFixtures` | `false` | Gives a Move button on the Layout screen to things in your home that don't have one, like junk piles, oil barrels, crates and lamps. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it. |
+| `MoveLights` | `true` | Gives lamps and wall lights a Move button on the Layout screen. Turn it off and the button goes away. What you moved stays where you put it. |
+| `MoveFixtures` | `false` | Also gives every other fixture a Move button. Lamps have their own setting. Fixtures are things like junk piles, oil barrels and crates. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it. |
 
 ## Uninstall
 
@@ -44,14 +48,15 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `TurnLeft` | `None` | Turns the selected spot to the left. |
 | `TurnRight` | `None` | Turns the selected spot to the right. |
 | `Undo` | `None` | Undoes the last change in the spot editor. |
+| `Redo` | `None` | Redoes the last change you undid in the spot editor. |
 | `SlideLeft` | `None` | Slides the selected spot left, as seen from the camera, until it touches a wall or another spot. |
 | `SlideRight` | `None` | Slides the selected spot right, as seen from the camera, until it touches a wall or another spot. |
 | `SlideAway` | `None` | Slides the selected spot away from the camera until it touches a wall or another spot. |
 | `SlideNear` | `None` | Slides the selected spot toward the camera until it touches a wall or another spot. |
 | `PlaceFreely` | `None` | Hold this key while you click to add or move a spot, and the spot goes exactly where you click, without snapping. |
 
-Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypad4`. `None`, the default, leaves the key unbound: the panel has a button for every action. The keys work only while the spot editor is open on the Layout screen, and do nothing while you type in a text box. A nudge or turn moves by the step picked on the panel.
+Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypad4`. `None`, the default, leaves the key unbound: the panel has a button for every action. The keys work only while the spot editor is open on the Layout screen, and do nothing while you type in a text box. A nudge or turn moves by the step picked on the panel. While you add, move or drag a spot, the nudge and turn keys act on that spot. Escape lets go of a spot you are dragging and puts it back.
 
 ## Layout files
 
-Each home's layout is saved to its own file in `BepInEx\config\FloorPlan`: `wage-slave.json`, `student.json`, `warehouse-manager.json` and `veteran.json`. The editor writes them every time you change something. You can edit one by hand while the game is closed. A spot with an `original` field is one of the game's spots that you changed. A spot without one is new. If the mod can't read a file, that home starts with an empty layout. If it can't read one spot, it leaves that spot out. Either way your file stays as it is until you change something in the editor. The mod then renames it, with `.unreadable-` and the date added to the name, and writes a new one.
+Each home's layout is saved to its own file in `BepInEx\config\FloorPlan`: `wage-slave.json`, `student.json`, `warehouse-manager.json` and `veteran.json`. The editor writes them a second after your last change, and at once when you click Done, leave the Layout screen or quit. A file made by a newer version of Floor Plan is left alone and never written over. You can edit one by hand while the game is closed. A spot with an `original` field is one of the game's spots that you changed. A spot without one is new. If the mod can't read a file, that home starts with an empty layout. If it can't read one spot, it leaves that spot out. Either way your file stays as it is until you change something in the editor. The mod then renames it, with `.unreadable-` and the date added to the name, and writes a new one.
