@@ -102,6 +102,50 @@ public class LightsAndMarksTests
         Assert.False(MoveRules.MayPlaceFree(SpotOn(Surface.Ceiling, SlotTypes.Wall), SlotTypes.Wall, surfaces));
     }
 
+    // The neighbor girl's kitchen cabinets. Config_Furniture gives them the medium floor type, but her kitchen hangs them.
+    [Theory]
+    [InlineData(80068)]
+    [InlineData(80081)]
+    [InlineData(80083)]
+    [InlineData(80084)]
+    public void A_kitchen_wall_cabinet_goes_freely_on_walls_only(int id)
+    {
+        var surfaces = MoveRules.FreeSurfaces(id, SlotTypes.Medium, false, null);
+
+        Assert.Equal(SurfaceSet.Wall, surfaces);
+        Assert.True(MoveRules.MayPlaceFree(SpotOn(Surface.Wall, SlotTypes.Wall), SlotTypes.Medium, surfaces));
+        Assert.False(MoveRules.MayPlaceFree(SpotOn(Surface.Floor, SlotTypes.Medium), SlotTypes.Medium, surfaces));
+        Assert.False(MoveRules.MayPlaceFree(SpotOn(Surface.Ceiling, SlotTypes.Wall), SlotTypes.Medium, surfaces));
+    }
+
+    [Theory]
+    [InlineData(64000, SlotTypes.Medium)]
+    [InlineData(80162, SlotTypes.Medium)]
+    [InlineData(90435, SlotTypes.Medium)]
+    [InlineData(90440, SlotTypes.Medium)]
+    [InlineData(90444, SlotTypes.Medium)]
+    [InlineData(80120, 0)]
+    public void A_wall_lamp_with_its_own_Move_button_goes_anywhere_like_other_lights(int id, int pieceType) =>
+        Assert.Equal(SurfaceSet.Any, MoveRules.FreeSurfaces(id, pieceType, false, null));
+
+    [Fact]
+    public void A_hanging_piece_may_use_wall_spots_and_keeps_the_ones_the_game_gives_it()
+    {
+        const string wall = "HomeBuildingPos06";
+
+        Assert.True(MoveRules.MayPlace(false, wall, SlotTypes.Wall, 80068, SlotTypes.Medium, isRoomAllowed: true, isAnySpot: false));
+        Assert.False(MoveRules.MayPlace(false, wall, SlotTypes.Wall, 80068, SlotTypes.Medium, isRoomAllowed: false, isAnySpot: false));
+        Assert.False(MoveRules.MayPlace(false, wall, SlotTypes.Large, 80068, SlotTypes.Medium, isRoomAllowed: true, isAnySpot: false));
+        Assert.True(MoveRules.MayPlace(true, wall, SlotTypes.Medium, 80068, SlotTypes.Medium, isRoomAllowed: true, isAnySpot: false));
+
+        // Any other medium piece still needs AnySpot for a wall spot.
+        Assert.False(MoveRules.MayPlace(false, wall, SlotTypes.Wall, 9059, SlotTypes.Medium, isRoomAllowed: true, isAnySpot: false));
+    }
+
+    [Fact]
+    public void A_mod_cannot_change_where_the_games_own_cabinets_go() =>
+        Assert.Equal(SurfaceSet.Wall, MoveRules.FreeSurfaces(80068, SlotTypes.Medium, false, SurfaceSet.Any));
+
     [Fact]
     public void A_mark_decides_for_its_piece_but_never_for_doors()
     {

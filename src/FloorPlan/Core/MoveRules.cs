@@ -25,6 +25,19 @@ public static class MoveRules
         71005, 71006, 90704,
     };
 
+    /// <summary>
+    /// Hanging pieces that Config_Furniture lists as medium floor furniture or with no spot type, and where they may go
+    /// freely.
+    /// </summary>
+    private static readonly Dictionary<int, SurfaceSet> Hanging = new()
+    {
+        // The four cabinets in the neighbor girl's kitchen.
+        [80068] = SurfaceSet.Wall, [80081] = SurfaceSet.Wall, [80083] = SurfaceSet.Wall, [80084] = SurfaceSet.Wall,
+
+        // LED and fluorescent wall lamps, and the light tube of a sign. They go anywhere, like every other light.
+        [64000] = SurfaceSet.Any, [80162] = SurfaceSet.Any, [90435] = SurfaceSet.Any, [90440] = SurfaceSet.Any, [90444] = SurfaceSet.Any, [80120] = SurfaceSet.Any,
+    };
+
     /// <summary>Whether furniture made for this spot type can be moved at all. Many fixtures have type 0: no spot is made for them.</summary>
     public static bool IsMovableType(int pieceType) => pieceType is not (SlotTypes.Door or SlotTypes.Window or SlotTypes.Defense);
 
@@ -43,7 +56,8 @@ public static class MoveRules
 
     /// <summary>
     /// Whether a piece may go on a spot. A place that is no spot has type 0, and the game would call that a match for a
-    /// piece of type 0, so two pieces could swap onto a place that can't hold furniture. That is always refused.
+    /// piece of type 0, so two pieces could swap onto a place that can't hold furniture. That is always refused. A piece
+    /// the game hangs on walls may use wall spots too, and keeps the spots the game gives it.
     /// </summary>
     public static bool MayPlace(bool gameSays, string spot, int spotType, int configId, int pieceType, bool isRoomAllowed, bool isAnySpot)
     {
@@ -51,7 +65,7 @@ public static class MoveRules
         if (gameSays) return true;
         if (!IsOpenSpot(spot, spotType) || !IsMovable(configId, pieceType)) return false;
 
-        return isAnySpot || (pieceType == 0 && isRoomAllowed);
+        return isAnySpot || (isRoomAllowed && (pieceType == 0 || (spotType == SlotTypes.Wall && Hanging.ContainsKey(configId))));
     }
 
     /// <summary>
@@ -72,13 +86,14 @@ public static class MoveRules
         IsMovable(configId, pieceType) && ((isLight && isMovingLights) || isMovingFixtures);
 
     /// <summary>
-    /// The surfaces a piece may be placed on freely, on a spot of its own. A mod's mark decides for its pieces. Lights go
-    /// anywhere and pieces made for wall spots go on walls. Everything else, cooking gear and working equipment included,
+    /// The surfaces a piece may be placed on freely, on a spot of its own. The list of the game's hanging pieces comes
+    /// first, then a mod's mark for its pieces. Lights go anywhere and pieces made for wall spots go on walls. Everything else, cooking gear and working equipment included,
     /// keeps to the normal spots.
     /// </summary>
     public static SurfaceSet FreeSurfaces(int configId, int pieceType, bool isLight, SurfaceSet? marked)
     {
         if (!IsMovable(configId, pieceType)) return SurfaceSet.None;
+        if (Hanging.TryGetValue(configId, out var hanging)) return hanging;
         if (marked is { } mark) return mark;
         if (isLight) return SurfaceSet.Any;
 
