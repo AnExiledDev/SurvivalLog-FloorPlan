@@ -55,6 +55,22 @@ public class LiveChangesTests
     }
 
     [Fact]
+    public void One_resized_new_spot_writes_its_own_row_again()
+    {
+        var layout = Layout();
+        var before = Plan(layout);
+
+        layout.Put(layout.Find("FloorPlan_wage-slave_01")! with { Type = SlotTypes.Small });
+
+        var diff = LiveChanges.Rows(before, Plan(layout));
+
+        Assert.Equal(new[] { new SlotRow(9_001_001, "FloorPlan_wage-slave_01", SlotTypes.Small, Floors.Ground, 2) }, diff.Write);
+        Assert.Empty(diff.Restore);
+        Assert.Empty(diff.Remove);
+        Assert.Empty(diff.Add);
+    }
+
+    [Fact]
     public void A_spot_moved_on_its_floor_touches_no_row_and_one_spot()
     {
         var layout = Layout();
