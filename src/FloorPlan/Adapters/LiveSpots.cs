@@ -30,6 +30,9 @@ internal sealed class LiveSpots
     private readonly Action<string> _log;
     private readonly HashSet<string> _reported = new();
 
+    /// <summary>Starts the entries in _reported for spots that couldn't be moved. They are logged once per home.</summary>
+    private const string NotMoved = "move ";
+
     // The table: the original type, floor and room of every row the game made, and the rows changed or added.
     private IntPtr _table;
     private int _tableVersion = -1;
@@ -130,7 +133,7 @@ internal sealed class LiveSpots
 
         Apply();
 
-        return true;
+        return IsHomeReady;
     }
 
     /// <summary>Puts the layouts in, or with false only the default spots (UninstallPrep).</summary>
@@ -339,16 +342,17 @@ internal sealed class LiveSpots
     private FloorLayout? LoadedLayout() =>
         _isUsingLayouts && Homes.Find(_playerSelectId()) is { } home && _layouts.TryGetValue(home.Key, out var layout) ? layout : null;
 
-    private bool IsRootStale(IntPtr map) => HomeMarkers.IsStale(_root != null ? _root.GetInstanceID() : 0, GameHome.SpotRootInUse(), _markersMap == map);
+    /// <summary>Asked every frame while a home loads, so the game's holder is only looked up when there is one to compare it with.</summary>
+    private bool IsRootStale(IntPtr map) => _root == null || HomeMarkers.IsStale(_root.GetInstanceID(), GameHome.SpotRootInUse(), _markersMap == map);
 
-    /// <summary>Whether the layout changes a spot whose marker isn't there, or is gone.</summary>
+    /// <summary>Whether the home has a box, not read yet, for a spot the layout changes. It can come later than the rest of the home.</summary>
     private bool IsMissingMarker()
     {
-        if (LoadedLayout() is not { } layout) return false;
+        if (_root == null || LoadedLayout() is not { } layout) return false;
 
         foreach (var spot in layout.Spots)
         {
-            if (!spot.IsNew && !HasMarker(spot.Name)) return true;
+            if (HomeMarkers.IsUnread(spot, HasMarker, name => _root.Find(name) != null)) return true;
         }
 
         return false;
@@ -364,7 +368,7 @@ internal sealed class LiveSpots
         {
             if (HomeMarkers.WhyNotMoved(HasMarker(spot.Name), OriginalRow(spot.Name)) is { } reason)
             {
-                if (_reported.Add("move " + spot.Name)) _log($"spot {spot.Name} stays where the game put it: {reason}");
+                if (_reported.Add(NotMoved + spot.Name)) _log($"spot {spot.Name} stays where the game put it: {reason}");
 
                 return;
             }
@@ -564,6 +568,7 @@ internal sealed class LiveSpots
 
         _rootWait = FirstRootWait;
         _markersMap = map;
+        _reported.RemoveWhere(what => what.StartsWith(NotMoved, StringComparison.Ordinal));
 
         ReadMarkers();
         _log($"spot markers found: {_markers.Count}");
@@ -597,10 +602,18 @@ internal sealed class LiveSpots
 
     private void RestoreMarkers()
     {
+        // On its own, so the boxes still go back to where they were when the Layout screen's list can't be changed.
         try
         {
             _boxes.LeaveAll();
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("taking spots off the Layout screen", ex);
+        }
 
+        try
+        {
             foreach (var clone in _clones)
             {
                 if (clone == null) continue;

@@ -13,11 +13,13 @@ public class LayoutBoxesTests
         public HashSet<string> Alive { get; } = new() { "Veterans2FPos01" };
         public bool IsOpen { get; set; } = true;
         public List<int> Filtered { get; } = new();
+        public string? FailsOn { get; set; }
 
         public void Leave(string name) => Listed.Remove(name);
 
         public void Join(string name)
         {
+            if (name == FailsOn) throw new InvalidOperationException(name);
             if (IsOpen) Listed.Add(name);
         }
 
@@ -106,6 +108,21 @@ public class LayoutBoxesTests
 
         Assert.Equal(new[] { 1 }, screen.Filtered);
     }
+
+    [Fact]
+    public void Every_new_box_leaves_the_list_even_when_adding_one_failed()
+    {
+        var screen = new Screen { FailsOn = "FloorPlan_veteran_01" };
+        var boxes = new LayoutBoxes(screen);
+
+        Assert.Throws<InvalidOperationException>(() => Edit(boxes, screen, "FloorPlan_veteran_01", "FloorPlan_veteran_02"));
+
+        // The game lists every box in the home when the screen opens.
+        screen.Listed.UnionWith(screen.Alive);
+        Edit(boxes, screen);
+
+        Assert.Equal(new[] { "Veterans2FPos01" }, screen.Listed);
+    }
 }
 
 /// <summary>Which spot boxes count when the game has more than one home in memory.</summary>
@@ -134,6 +151,28 @@ public class HomeMarkersTests
     public void Boxes_are_kept_when_the_game_does_not_say_which_home_is_on_screen()
     {
         Assert.False(HomeMarkers.IsStale(found: 10, inUse: 0, isSameMap: true));
+    }
+
+    private static readonly EditedSpot Moved = new("Veterans2FPos01", false, SlotTypes.Small, Floors.Upstairs, 3, new Pose(1, 2, 3, 0, 0, 0));
+
+    [Fact]
+    public void A_box_that_came_after_the_rest_of_the_home_is_read()
+    {
+        Assert.True(HomeMarkers.IsUnread(Moved, isRead: _ => false, isInHome: _ => true));
+        Assert.False(HomeMarkers.IsUnread(Moved, isRead: _ => true, isInHome: _ => true));
+    }
+
+    [Fact]
+    public void A_spot_the_home_has_no_box_for_does_not_ask_for_the_boxes_again()
+    {
+        Assert.False(HomeMarkers.IsUnread(Moved, isRead: _ => false, isInHome: _ => false));
+    }
+
+    [Fact]
+    public void New_spots_and_spots_that_cannot_be_changed_do_not_ask_for_the_boxes_again()
+    {
+        Assert.False(HomeMarkers.IsUnread(Moved with { IsNew = true }, isRead: _ => false, isInHome: _ => true));
+        Assert.False(HomeMarkers.IsUnread(Moved with { Type = SlotTypes.Door }, isRead: _ => false, isInHome: _ => true));
     }
 
     [Fact]

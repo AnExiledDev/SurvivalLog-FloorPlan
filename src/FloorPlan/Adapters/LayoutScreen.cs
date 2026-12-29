@@ -33,6 +33,7 @@ internal sealed class LayoutScreen : IShownBoxes
     public void Join(string name)
     {
         if (Search() is not { } search || OpenRoot(search) is not { } root || search._buildingPosShowStates is not { } states) return;
+        if (!UnlockPatches.IsBuilt(name)) return;
         if (root.Find(name) is not { } box || box.Find(CubeName) is not { } cube || cube.GetComponent<ShowState>() is not { } state) return;
 
         box.gameObject.SetActive(true);

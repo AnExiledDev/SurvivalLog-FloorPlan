@@ -42,13 +42,12 @@ public sealed class LayoutBoxes
     /// Call once the boxes are made and every spot is in place, also when no box was made: a spot the player moved to
     /// another floor has to show there. The filters run after the last box, so they see them all.
     /// </summary>
-    public void JoinAll(IEnumerable<string> names)
+    public void JoinAll(IReadOnlyCollection<string> names)
     {
-        foreach (var name in names)
-        {
-            _made.Add(name);
-            _shown.Join(name);
-        }
+        // All of them first: if joining fails partway, the rest still have to leave the list before they are destroyed.
+        _made.UnionWith(names);
+
+        foreach (var name in names) _shown.Join(name);
 
         _shown.Filter();
     }

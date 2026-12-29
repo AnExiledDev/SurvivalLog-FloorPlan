@@ -185,6 +185,13 @@ internal static class UnlockPatches
         && IsFloorOpen(config, name)
         && AreaUnlockConstants.IsSlotUnlocked(name);
 
+    /// <summary>Whether the game shows this new spot's box when the Layout screen opens: its floor and its part of the home are built.</summary>
+    public static bool IsBuilt(string name) =>
+        GameSingleton.Existing<ConfigManager>() is { } config
+        && config.IsMapSlotOpenByName(name)
+        && IsFloorOpen(config, name)
+        && AreaUnlockConstants.IsSlotUnlocked(name);
+
     private static bool IsFurnitureSpot(ConfigManager config, string name) =>
         !name.Contains('/') && LiveRows.IsGameSpot(name) && config._mapSlotByName is { } slots && slots.TryGetValue(name, out var slot) && slot != null && SlotTypes.IsEditable(slot.Type);
 

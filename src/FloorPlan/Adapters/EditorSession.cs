@@ -392,7 +392,8 @@ internal sealed class EditorSession
         // package. Again after, because the fix can clear the spot a crate first stood on.
         if (_isUninstalling) _fixer.SendFixturesBack();
 
-        _fixer.Fix(true);
+        // While the player edits spots nothing is sent away: Done does that.
+        _fixer.Fix(_isUninstalling || _editor == null);
 
         if (_isUninstalling) _fixer.SendFixturesBack();
     }
