@@ -714,9 +714,9 @@
       "text": "모두 초기화"
     },
     "FloorPlan.Texts.ResetAllAsk": {
-      "en": "Reset every spot in this home, on all floors? Spots you added are deleted. Undo takes it back.",
-      "zh": "要重置这个家所有楼层的家具槽位吗？你添加的家具槽位会被删除。点「撤销」可以恢复。",
-      "text": "이 집 모든 층의 자리를 초기화할까요? 추가한 자리는 삭제됩니다. 실행 취소로 되돌릴 수 있습니다."
+      "en": "Reset every spot in this home, on all floors? Spots you added are deleted, and furniture on them is packed up when you click Done. Undo takes it back.",
+      "zh": "要重置这个家所有楼层的家具槽位吗？你添加的家具槽位会被删除，上面的家具会在你点「完成」时打包收走。点「撤销」可以恢复。",
+      "text": "이 집 모든 층의 자리를 초기화할까요? 추가한 자리는 삭제되고, 그 위의 가구는 완료를 누르면 포장됩니다. 실행 취소로 되돌릴 수 있습니다."
     },
     "FloorPlan.Texts.Undo": {
       "en": "Undo",

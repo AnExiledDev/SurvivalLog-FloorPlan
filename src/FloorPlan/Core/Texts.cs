@@ -212,7 +212,7 @@ public static class Texts
     public static readonly Phrase Delete = new("Delete", "删除");
     public static readonly Phrase ResetSpot = new("Reset", "重置");
     public static readonly Phrase ResetAll = new("Reset all", "全部重置");
-    public static readonly Phrase ResetAllAsk = new("Reset every spot in this home, on all floors? Spots you added are deleted. Undo takes it back.", "要重置这个家所有楼层的家具槽位吗？你添加的家具槽位会被删除。点「撤销」可以恢复。");
+    public static readonly Phrase ResetAllAsk = new("Reset every spot in this home, on all floors? Spots you added are deleted, and furniture on them is packed up when you click Done. Undo takes it back.", "要重置这个家所有楼层的家具槽位吗？你添加的家具槽位会被删除，上面的家具会在你点「完成」时打包收走。点「撤销」可以恢复。");
     public static readonly Phrase Undo = new("Undo", "撤销");
     public static readonly Phrase Deselect = new("Deselect", "取消选中");
     public static readonly Phrase Redo = new("Redo", "重做");
