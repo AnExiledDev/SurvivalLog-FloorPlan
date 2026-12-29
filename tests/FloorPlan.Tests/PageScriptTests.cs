@@ -277,4 +277,70 @@ public class PageScriptTests
         Assert.Contains("Spot selected.", page.Text("panel().textContent"));
         Assert.True(page.Is("panel().scrollTop === 120"));
     }
+
+    [Fact]
+    public void Redo_lights_up_after_an_undo_and_sends_redo()
+    {
+        var editor = NewEditor();
+
+        editor.ClickSpot(SmallSpot.Name);
+        editor.Nudge(NudgeDirection.Left, 0, 1);
+
+        Assert.True(OnLayout(ViewOf(editor)).Is("panelButton('redo').disabled"));
+
+        editor.Undo();
+
+        var page = OnLayout(ViewOf(editor));
+
+        Assert.False(page.Is("panelButton('redo').disabled"));
+
+        page.Click("panelButton('redo')");
+
+        Assert.IsType<PageCommand.Redo>(Assert.Single(page.Sent));
+    }
+
+    [Fact]
+    public void Put_back_shows_only_for_furniture_with_a_first_place_and_says_how_high_the_spot_is()
+    {
+        var editor = NewEditor();
+
+        editor.ClickSpot(WallSpot.Name);
+
+        var without = OnLayout(ViewOf(editor));
+        var with = OnLayout(EditorView.Json(new EditorScreen(Homes.Student, editor, Texts.Keys.Selected, "x", false, CanPutBack: true)));
+
+        Assert.False(without.Is("panelButton('putback')"));
+        Assert.Equal("Put back", with.Text("panelButton('putback').textContent"));
+        Assert.Contains("Height 1.50 m, on a wall", with.Text("panel().textContent"));
+
+        with.Click("panelButton('putback')");
+
+        Assert.IsType<PageCommand.PutBack>(Assert.Single(with.Sent));
+    }
+
+    [Fact]
+    public void A_view_sent_in_parts_draws_the_same_as_the_whole_view()
+    {
+        var editor = NewEditor();
+        var delta = new PanelDelta();
+        var before = ViewOf(editor);
+        var page = OnLayout(delta.Next(before)!.Value.Json!);
+
+        editor.ClickSpot(SmallSpot.Name);
+
+        var after = ViewOf(editor, Texts.Keys.Selected);
+        var part = delta.Next(after)!.Value;
+
+        Assert.False(part.IsWhole);
+
+        page.Run($"window.__slfloorplan.update({part.Json})");
+
+        // The panel carries how many views it has drawn, so the whole view is sent second too.
+        var whole = OnLayout(before);
+
+        whole.Show(after);
+
+        Assert.Equal(whole.Text("drawingOf(panel())"), page.Text("drawingOf(panel())"));
+        Assert.Contains("Spot selected.", page.Text("panel().textContent"));
+    }
 }

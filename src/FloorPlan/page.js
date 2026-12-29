@@ -279,6 +279,7 @@
     panel.appendChild(body);
     panel.appendChild(row('fp-foot',
       button(w.undo, 'undo', !!view.canUndo, '', 'undo'),
+      button(w.redo, 'redo', !!view.canRedo, ''),
       button(w.check, 'check', true, '', 'check'),
       button(view.snapLabel, 'snap', true, view.snap ? 'fp-on' : '')));
   }
@@ -327,7 +328,8 @@
       row('fp-names',
         el('div', 'fp-sect', w.selection),
         row('fp-row', el('div', 'fp-name', sel.type), el('div', 'fp-pill', sel.state)),
-        el('div', 'fp-small', sel.where)),
+        el('div', 'fp-small', sel.where),
+        sel.placed ? el('div', 'fp-small', sel.placed) : null),
       button(w.deselect, 'deselect', true, 'fp-icon', 'close')));
 
     if (sel.lock) {
@@ -338,6 +340,8 @@
     card.appendChild(row('fp-pair',
       button(sel.moving ? w.cancel : w.moveTo, sel.moving ? 'cancel' : 'move', true, sel.moving ? 'fp-on' : '', 'move'),
       button(sel.del, 'delete', !!sel.canDel, 'fp-danger')));
+
+    if (sel.putBack) card.appendChild(button(w.putBack, 'putback', true, ''));
 
     if (sel.sizes && sel.sizes.length) {
       var sizes = row('fp-row');
@@ -414,7 +418,21 @@
     show(view);
   }
 
-  window.__slfloorplan = { show: show, stopTyping: stopTyping };
+  // Only the parts of the view that changed come over; a part sent as null is gone.
+  function update(delta) {
+    var next = {};
+
+    if (!view) return;
+
+    Object.keys(view).forEach(function (key) { next[key] = view[key]; });
+    Object.keys(delta).forEach(function (key) {
+      if (delta[key] === null) delete next[key];
+      else next[key] = delta[key];
+    });
+    show(next);
+  }
+
+  window.__slfloorplan = { show: show, update: update, stopTyping: stopTyping };
 
   // The game can run this script before the Toolkit's: the panel waits for it, and a view sent meanwhile is kept.
   (window.ExiledToolkitReady = window.ExiledToolkitReady || []).push(function (toolkit) {

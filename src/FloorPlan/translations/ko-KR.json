@@ -5,6 +5,121 @@
   "author": "Exiled",
   "machine": true,
   "entries": {
+    "FloorPlan.Texts.Notes.dragging": {
+      "en": "Drag it where it goes and let go. Esc puts it back.",
+      "zh": "拖到目标位置后松开。按 Esc 放回原处。",
+      "text": "놓을 곳까지 끌어다 놓으세요. Esc를 누르면 원래대로 돌아갑니다."
+    },
+    "FloorPlan.Texts.Notes.addedOverlapping": {
+      "en": "Spot added. It overlaps another spot, so their furniture may overlap too.",
+      "zh": "已添加家具槽位。它与另一个家具槽位重叠，上面的家具也可能重叠。",
+      "text": "자리를 추가했습니다. 다른 자리와 겹치므로 가구도 겹칠 수 있습니다."
+    },
+    "FloorPlan.Texts.Notes.movedOverlapping": {
+      "en": "Spot moved. It overlaps another spot, so their furniture may overlap too.",
+      "zh": "已移动家具槽位。它与另一个家具槽位重叠，上面的家具也可能重叠。",
+      "text": "자리를 옮겼습니다. 다른 자리와 겹치므로 가구도 겹칠 수 있습니다."
+    },
+    "FloorPlan.Texts.Notes.nothingToRedo": {
+      "en": "Nothing to redo.",
+      "zh": "没有可重做的操作。",
+      "text": "다시 실행할 것이 없습니다."
+    },
+    "FloorPlan.Texts.Notes.redone": {
+      "en": "Redone.",
+      "zh": "已重做。",
+      "text": "다시 실행했습니다."
+    },
+    "FloorPlan.Texts.Notes.handMoved": {
+      "en": "The spot in your hand moved. Click to put it down.",
+      "zh": "手中的家具槽位已移动。点击即可放下。",
+      "text": "손에 든 자리를 옮겼습니다. 클릭하면 내려놓습니다."
+    },
+    "FloorPlan.Texts.Notes.handTurned": {
+      "en": "The spot in your hand turned. Click to put it down.",
+      "zh": "手中的家具槽位已旋转。点击即可放下。",
+      "text": "손에 든 자리를 돌렸습니다. 클릭하면 내려놓습니다."
+    },
+    "FloorPlan.Texts.Notes.putBack": {
+      "en": "Moved back to where it first stood.",
+      "zh": "已移回最初的位置。",
+      "text": "처음 있던 곳으로 되돌렸습니다."
+    },
+    "FloorPlan.Texts.Notes.putBackTaken": {
+      "en": "Something else stands where this first stood.",
+      "zh": "原来的位置已经放了别的东西。",
+      "text": "처음 있던 곳에 다른 물건이 있습니다."
+    },
+    "FloorPlan.Texts.Notes.putBackBusy": {
+      "en": "Someone is using it. Try again when they're done.",
+      "zh": "有人正在使用它，等用完再试。",
+      "text": "누군가 사용 중입니다. 다 쓴 뒤에 다시 해 보세요."
+    },
+    "FloorPlan.Texts.Notes.putBackNoFirst": {
+      "en": "This home has no first place for it.",
+      "zh": "这个家里没有它原来的位置。",
+      "text": "이 집에는 이것이 처음 있던 곳이 없습니다."
+    },
+    "FloorPlan.Texts.Notes.putBackFailed": {
+      "en": "It could not be moved back.",
+      "zh": "无法把它移回原处。",
+      "text": "되돌리지 못했습니다."
+    },
+    "FloorPlan.Texts.Notes.cantPlace": {
+      "en": "You can't place it there.",
+      "zh": "不能放在那里。",
+      "text": "거기에는 놓을 수 없습니다."
+    },
+    "FloorPlan.Texts.Redo": {
+      "en": "Redo",
+      "zh": "重做",
+      "text": "다시 실행"
+    },
+    "FloorPlan.Texts.PutBackButton": {
+      "en": "Put back",
+      "zh": "放回原处",
+      "text": "원래 자리로"
+    },
+    "FloorPlan.Texts.HeightOnFloor": {
+      "en": "Height {0} m, on the floor",
+      "zh": "高度 {0} 米，在地面上",
+      "text": "높이 {0} m, 바닥 위"
+    },
+    "FloorPlan.Texts.HeightOnWall": {
+      "en": "Height {0} m, on a wall",
+      "zh": "高度 {0} 米，在墙上",
+      "text": "높이 {0} m, 벽 위"
+    },
+    "FloorPlan.Texts.HeightOnFurniture": {
+      "en": "Height {0} m, on other furniture",
+      "zh": "高度 {0} 米，在其他家具上",
+      "text": "높이 {0} m, 다른 가구 위"
+    },
+    "FloorPlan.config.Moving.MoveLights": {
+      "en": "Gives lamps and wall lights a Move button and lets you place them on any wall, floor or ceiling.",
+      "zh": "为灯具和壁灯加上「移动」按钮，可以把它们放到任意墙面、地面或天花板上。",
+      "text": "램프와 벽등에 이동 버튼을 주고, 어떤 벽, 바닥, 천장에도 놓을 수 있게 합니다."
+    },
+    "FloorPlan.config.Editor.DragToMove": {
+      "en": "In the spot editor, press on a spot and drag it to move it. It follows the mouse and goes down where you let go. A click without moving still selects it. Set to false to move spots only with the Move button and a click.",
+      "zh": "在家具槽位编辑器中，按住家具槽位拖动即可移动，它会跟着鼠标走，松开时放下。不移动鼠标的单击仍然是选中。设为 false 则只能用「移动」按钮再点击来移动。",
+      "text": "자리 편집기에서 자리를 누른 채 끌면 옮길 수 있습니다. 마우스를 따라오고 손을 뗀 곳에 놓입니다. 움직이지 않고 클릭하면 전처럼 선택합니다. false로 하면 이동 버튼과 클릭으로만 옮깁니다."
+    },
+    "FloorPlan.config.Editor.SnapCatch": {
+      "en": "While you drag a spot, it lines up with a wall or another spot's edge once it comes this close, in meters.",
+      "zh": "拖动家具槽位时，离墙壁或其他家具槽位的边缘不到这个距离（米）就会自动对齐。",
+      "text": "자리를 끄는 동안 벽이나 다른 자리의 가장자리에 이 거리(미터)만큼 가까워지면 맞춰집니다."
+    },
+    "FloorPlan.config.Editor.SnapHold": {
+      "en": "While you drag a spot that lined up, it stays lined up until the mouse goes this far past the edge, in meters. Set it a bit higher than SnapCatch.",
+      "zh": "拖动已对齐的家具槽位时，鼠标离开边缘超过这个距离（米）才会脱离对齐。建议比 SnapCatch 稍大。",
+      "text": "맞춰진 자리를 끄는 동안 마우스가 가장자리에서 이 거리(미터)를 넘어갈 때까지 맞춘 상태를 유지합니다. SnapCatch보다 조금 크게 두세요."
+    },
+    "FloorPlan.config.Keys.Redo": {
+      "en": "Redoes the last change you undid in the spot editor. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "重做家具槽位编辑器中刚撤销的更改。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "자리 편집기에서 마지막으로 되돌린 변경을 다시 실행합니다. 배치 화면에서 자리 편집기를 열었을 때만 작동합니다. 기본값은 지정 안 함: 패널에 버튼이 있습니다. 글자를 입력하는 동안에는 무시됩니다."
+    },
     "FloorPlan.FixTexts.Relocated": {
       "en": "{0} piece(s) of furniture moved with their spots.",
       "zh": "{0} 件家具已随家具槽位移动。",
@@ -817,9 +932,9 @@
       "text": "집의 어느 자리에나 가구를 놓을 수 있습니다. 다른 크기나 방을 위한 자리도 됩니다. 가구를 놓거나 옮기는 동안 모든 자리가 표시됩니다. 작은 자리에 큰 가구를 놓으면 벽을 뚫거나 길을 막을 수 있습니다. 문, 창문, 방어 시설은 여전히 전용 자리가 필요하고, 다른 가구 위의 자리도 마찬가지입니다. 꺼도 가구는 놓은 곳에 남지만, 자리 편집기에서 바꾼 자리는 예외입니다. 그 자리에 맞지 않는 가구는 포장됩니다."
     },
     "FloorPlan.config.Moving.MoveFixtures": {
-      "en": "Gives a Move button on the Layout screen to things in your home that don't have one, like junk piles, oil barrels, crates and lamps. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it.",
-      "zh": "为家中没有「移动」按钮的物件在「布局」界面加上该按钮，例如杂物堆、油桶、板条箱和灯具。它们大多没有对应的槽位类型，因此可以放到任意类型的槽位上。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。关闭后按钮消失，已移动的物件留在原处。",
-      "text": "집에서 이동 버튼이 없는 물건에 배치 화면의 이동 버튼을 줍니다. 예: 잡동사니 더미, 기름통, 상자, 램프. 대부분은 정해진 자리 종류가 없어서 어떤 종류의 자리에도 놓을 수 있습니다. 문, 창문, 대문, 계단, 사다리, 지하실 입구, 미사일 트럭, 장갑 캠핑카는 그대로 있습니다. 끄면 버튼이 사라집니다. 이미 옮긴 물건은 놓은 곳에 남습니다."
+      "en": "Also gives every other fixture a Move button. Lamps have their own setting. Fixtures are things like junk piles, oil barrels and crates. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it.",
+      "zh": "同时为其他所有固定物件加上「移动」按钮，灯具有单独的设置。固定物件包括杂物堆、油桶和板条箱等。它们大多没有对应的槽位类型，因此可以放到任意类型的槽位上。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。关闭后按钮消失，已移动的物件留在原处。",
+      "text": "다른 모든 고정 물건에도 이동 버튼을 줍니다. 램프는 따로 설정이 있습니다. 고정 물건은 잡동사니 더미, 기름통, 상자 같은 것입니다. 대부분은 정해진 자리 종류가 없어서 어떤 종류의 자리에도 놓을 수 있습니다. 문, 창문, 대문, 계단, 사다리, 지하실 입구, 미사일 트럭, 장갑 캠핑카는 그대로 있습니다. 끄면 버튼이 사라집니다. 이미 옮긴 물건은 놓은 곳에 남습니다."
     },
     "FloorPlan.config.Uninstall.UninstallPrep": {
       "en": "Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with MoveFixtures go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot. The spot editor is hidden and AnySpot is off while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved.",

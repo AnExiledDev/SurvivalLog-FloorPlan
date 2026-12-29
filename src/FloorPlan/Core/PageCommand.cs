@@ -57,6 +57,11 @@ public abstract record PageCommand
 
     public sealed record Undo : PageCommand;
 
+    public sealed record Redo : PageCommand;
+
+    /// <summary>Send the furniture on the selected spot back to where the game first put it.</summary>
+    public sealed record PutBack : PageCommand;
+
     public sealed record Deselect : PageCommand;
 
     /// <summary>Learn the talent that opens the selected locked spot.</summary>
@@ -112,6 +117,8 @@ public abstract record PageCommand
             ("next", 1) => new Next(),
             ("snap", 1) => new Snap(),
             ("undo", 1) => new Undo(),
+            ("redo", 1) => new Redo(),
+            ("putback", 1) => new PutBack(),
             ("deselect", 1) => new Deselect(),
             ("buy", 1) => new Buy(),
             ("presetpick", 2) => new PresetPick(Uri.UnescapeDataString(parts[1])),

@@ -57,6 +57,19 @@ public static class Texts
         public const string PresetPickFirst = "presetPickFirst";
         public const string PresetUnreadable = "presetUnreadable";
         public const string PresetNotSaved = "presetNotSaved";
+        public const string Dragging = "dragging";
+        public const string AddedOverlapping = "addedOverlapping";
+        public const string MovedOverlapping = "movedOverlapping";
+        public const string NothingToRedo = "nothingToRedo";
+        public const string Redone = "redone";
+        public const string HandMoved = "handMoved";
+        public const string HandTurned = "handTurned";
+        public const string PutBack = "putBack";
+        public const string PutBackTaken = "putBackTaken";
+        public const string PutBackBusy = "putBackBusy";
+        public const string PutBackNoFirst = "putBackNoFirst";
+        public const string PutBackFailed = "putBackFailed";
+        public const string CantPlace = "cantPlace";
     }
 
     public static readonly IReadOnlyDictionary<string, Phrase> Notes = new Dictionary<string, Phrase>
@@ -108,6 +121,19 @@ public static class Texts
         [Keys.PresetPickFirst] = new("Pick a preset first.", "请先选择一个预设。"),
         [Keys.PresetUnreadable] = new("Could not read that preset. See BepInEx/floor-plan.log.", "无法读取这个预设，详见 BepInEx/floor-plan.log。"),
         [Keys.PresetNotSaved] = new("Could not save the preset. See BepInEx/floor-plan.log.", "无法保存预设，详见 BepInEx/floor-plan.log。"),
+        [Keys.Dragging] = new("Drag it where it goes and let go. Esc puts it back.", "拖到目标位置后松开。按 Esc 放回原处。"),
+        [Keys.AddedOverlapping] = new("Spot added. It overlaps another spot, so their furniture may overlap too.", "已添加家具槽位。它与另一个家具槽位重叠，上面的家具也可能重叠。"),
+        [Keys.MovedOverlapping] = new("Spot moved. It overlaps another spot, so their furniture may overlap too.", "已移动家具槽位。它与另一个家具槽位重叠，上面的家具也可能重叠。"),
+        [Keys.NothingToRedo] = new("Nothing to redo.", "没有可重做的操作。"),
+        [Keys.Redone] = new("Redone.", "已重做。"),
+        [Keys.HandMoved] = new("The spot in your hand moved. Click to put it down.", "手中的家具槽位已移动。点击即可放下。"),
+        [Keys.HandTurned] = new("The spot in your hand turned. Click to put it down.", "手中的家具槽位已旋转。点击即可放下。"),
+        [Keys.PutBack] = new("Moved back to where it first stood.", "已移回最初的位置。"),
+        [Keys.PutBackTaken] = new("Something else stands where this first stood.", "原来的位置已经放了别的东西。"),
+        [Keys.PutBackBusy] = new("Someone is using it. Try again when they're done.", "有人正在使用它，等用完再试。"),
+        [Keys.PutBackNoFirst] = new("This home has no first place for it.", "这个家里没有它原来的位置。"),
+        [Keys.PutBackFailed] = new("It could not be moved back.", "无法把它移回原处。"),
+        [Keys.CantPlace] = new("You can't place it there.", "不能放在那里。"),
     };
 
     /// <summary>What each kind of problem Check floor finds says about its spot.</summary>
@@ -164,6 +190,11 @@ public static class Texts
     public static readonly Phrase ResetSpot = new("Reset", "重置");
     public static readonly Phrase Undo = new("Undo", "撤销");
     public static readonly Phrase Deselect = new("Deselect", "取消选中");
+    public static readonly Phrase Redo = new("Redo", "重做");
+    public static readonly Phrase PutBackButton = new("Put back", "放回原处");
+    public static readonly Phrase HeightOnFloor = new("Height {0} m, on the floor", "高度 {0} 米，在地面上");
+    public static readonly Phrase HeightOnWall = new("Height {0} m, on a wall", "高度 {0} 米，在墙上");
+    public static readonly Phrase HeightOnFurniture = new("Height {0} m, on other furniture", "高度 {0} 米，在其他家具上");
     public static readonly Phrase Summary = new("{0} new, {1} changed. Saved to {2}", "新增 {0} 个，更改 {1} 个。已保存到 {2}");
     public static readonly Phrase NotLive = new("Changes work in the game right away, and furniture moves with its spot. Furniture that no longer fits its spot is taken out when you click Done or leave Layout.", "更改会立即在游戏中生效，家具会随家具槽位移动。不再适合所在家具槽位的家具会在点「完成」或离开「布局」界面时取出。");
 

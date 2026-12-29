@@ -274,6 +274,8 @@ public class PageCommandTests
     [InlineData("cancel")]
     [InlineData("delete")]
     [InlineData("undo")]
+    [InlineData("redo")]
+    [InlineData("putback")]
     [InlineData("deselect")]
     public void Plain_verbs_parse(string verb)
     {

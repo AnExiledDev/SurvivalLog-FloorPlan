@@ -5,6 +5,121 @@
   "author": "Exiled",
   "machine": true,
   "entries": {
+    "FloorPlan.Texts.Notes.dragging": {
+      "en": "Drag it where it goes and let go. Esc puts it back.",
+      "zh": "拖到目标位置后松开。按 Esc 放回原处。",
+      "text": "Перетащите его на нужное место и отпустите. Esc вернёт его обратно."
+    },
+    "FloorPlan.Texts.Notes.addedOverlapping": {
+      "en": "Spot added. It overlaps another spot, so their furniture may overlap too.",
+      "zh": "已添加家具槽位。它与另一个家具槽位重叠，上面的家具也可能重叠。",
+      "text": "Место добавлено. Оно перекрывает другое место, поэтому мебель на них тоже может перекрываться."
+    },
+    "FloorPlan.Texts.Notes.movedOverlapping": {
+      "en": "Spot moved. It overlaps another spot, so their furniture may overlap too.",
+      "zh": "已移动家具槽位。它与另一个家具槽位重叠，上面的家具也可能重叠。",
+      "text": "Место перемещено. Оно перекрывает другое место, поэтому мебель на них тоже может перекрываться."
+    },
+    "FloorPlan.Texts.Notes.nothingToRedo": {
+      "en": "Nothing to redo.",
+      "zh": "没有可重做的操作。",
+      "text": "Нечего повторять."
+    },
+    "FloorPlan.Texts.Notes.redone": {
+      "en": "Redone.",
+      "zh": "已重做。",
+      "text": "Повторено."
+    },
+    "FloorPlan.Texts.Notes.handMoved": {
+      "en": "The spot in your hand moved. Click to put it down.",
+      "zh": "手中的家具槽位已移动。点击即可放下。",
+      "text": "Место в руке сдвинуто. Щёлкните, чтобы поставить его."
+    },
+    "FloorPlan.Texts.Notes.handTurned": {
+      "en": "The spot in your hand turned. Click to put it down.",
+      "zh": "手中的家具槽位已旋转。点击即可放下。",
+      "text": "Место в руке повёрнуто. Щёлкните, чтобы поставить его."
+    },
+    "FloorPlan.Texts.Notes.putBack": {
+      "en": "Moved back to where it first stood.",
+      "zh": "已移回最初的位置。",
+      "text": "Возвращено туда, где стояло сначала."
+    },
+    "FloorPlan.Texts.Notes.putBackTaken": {
+      "en": "Something else stands where this first stood.",
+      "zh": "原来的位置已经放了别的东西。",
+      "text": "Там, где это стояло сначала, уже стоит что-то другое."
+    },
+    "FloorPlan.Texts.Notes.putBackBusy": {
+      "en": "Someone is using it. Try again when they're done.",
+      "zh": "有人正在使用它，等用完再试。",
+      "text": "Этим кто-то пользуется. Попробуйте снова, когда закончат."
+    },
+    "FloorPlan.Texts.Notes.putBackNoFirst": {
+      "en": "This home has no first place for it.",
+      "zh": "这个家里没有它原来的位置。",
+      "text": "В этом доме нет места, где это стояло сначала."
+    },
+    "FloorPlan.Texts.Notes.putBackFailed": {
+      "en": "It could not be moved back.",
+      "zh": "无法把它移回原处。",
+      "text": "Не удалось вернуть на место."
+    },
+    "FloorPlan.Texts.Notes.cantPlace": {
+      "en": "You can't place it there.",
+      "zh": "不能放在那里。",
+      "text": "Сюда это поставить нельзя."
+    },
+    "FloorPlan.Texts.Redo": {
+      "en": "Redo",
+      "zh": "重做",
+      "text": "Повторить"
+    },
+    "FloorPlan.Texts.PutBackButton": {
+      "en": "Put back",
+      "zh": "放回原处",
+      "text": "Вернуть на место"
+    },
+    "FloorPlan.Texts.HeightOnFloor": {
+      "en": "Height {0} m, on the floor",
+      "zh": "高度 {0} 米，在地面上",
+      "text": "Высота {0} м, на полу"
+    },
+    "FloorPlan.Texts.HeightOnWall": {
+      "en": "Height {0} m, on a wall",
+      "zh": "高度 {0} 米，在墙上",
+      "text": "Высота {0} м, на стене"
+    },
+    "FloorPlan.Texts.HeightOnFurniture": {
+      "en": "Height {0} m, on other furniture",
+      "zh": "高度 {0} 米，在其他家具上",
+      "text": "Высота {0} м, на другой мебели"
+    },
+    "FloorPlan.config.Moving.MoveLights": {
+      "en": "Gives lamps and wall lights a Move button and lets you place them on any wall, floor or ceiling.",
+      "zh": "为灯具和壁灯加上「移动」按钮，可以把它们放到任意墙面、地面或天花板上。",
+      "text": "Даёт лампам и настенным светильникам кнопку «Переместить» и позволяет ставить их на любую стену, пол или потолок."
+    },
+    "FloorPlan.config.Editor.DragToMove": {
+      "en": "In the spot editor, press on a spot and drag it to move it. It follows the mouse and goes down where you let go. A click without moving still selects it. Set to false to move spots only with the Move button and a click.",
+      "zh": "在家具槽位编辑器中，按住家具槽位拖动即可移动，它会跟着鼠标走，松开时放下。不移动鼠标的单击仍然是选中。设为 false 则只能用「移动」按钮再点击来移动。",
+      "text": "В редакторе мест нажмите на место и тащите его, чтобы переместить. Оно идёт за мышью и встаёт там, где вы отпустите кнопку. Щелчок без движения по-прежнему выбирает его. Поставьте false, чтобы двигать места только кнопкой «Переместить» и щелчком."
+    },
+    "FloorPlan.config.Editor.SnapCatch": {
+      "en": "While you drag a spot, it lines up with a wall or another spot's edge once it comes this close, in meters.",
+      "zh": "拖动家具槽位时，离墙壁或其他家具槽位的边缘不到这个距离（米）就会自动对齐。",
+      "text": "Пока вы тащите место, оно выравнивается по стене или краю другого места, когда подходит к нему на это расстояние, в метрах."
+    },
+    "FloorPlan.config.Editor.SnapHold": {
+      "en": "While you drag a spot that lined up, it stays lined up until the mouse goes this far past the edge, in meters. Set it a bit higher than SnapCatch.",
+      "zh": "拖动已对齐的家具槽位时，鼠标离开边缘超过这个距离（米）才会脱离对齐。建议比 SnapCatch 稍大。",
+      "text": "Пока вы тащите выровненное место, оно остаётся выровненным, пока мышь не уйдёт за край на это расстояние, в метрах. Ставьте чуть больше, чем SnapCatch."
+    },
+    "FloorPlan.config.Keys.Redo": {
+      "en": "Redoes the last change you undid in the spot editor. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "重做家具槽位编辑器中刚撤销的更改。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Повторяет последнее изменение, которое вы отменили в редакторе мест. Работает, пока редактор мест открыт на экране планировки. По умолчанию не назначена: на панели есть кнопка. Не действует во время ввода текста."
+    },
     "FloorPlan.FixTexts.Relocated": {
       "en": "{0} piece(s) of furniture moved with their spots.",
       "zh": "{0} 件家具已随家具槽位移动。",
@@ -823,9 +938,9 @@
       "text": "Позволяет ставить мебель на любое место в доме, даже предназначенное для другого размера или комнаты. Пока вы ставите или двигаете мебель, видны все места. Крупная мебель на малом месте может заходить в стены или мешать пройти. Дверям, окнам и защите по-прежнему нужны свои места, как и местам поверх другой мебели. Если выключить, мебель останется там, где стоит, кроме мест, которые вы изменили в редакторе: что к ним не подходит, будет упаковано."
     },
     "FloorPlan.config.Moving.MoveFixtures": {
-      "en": "Gives a Move button on the Layout screen to things in your home that don't have one, like junk piles, oil barrels, crates and lamps. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it.",
-      "zh": "为家中没有「移动」按钮的物件在「布局」界面加上该按钮，例如杂物堆、油桶、板条箱和灯具。它们大多没有对应的槽位类型，因此可以放到任意类型的槽位上。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。关闭后按钮消失，已移动的物件留在原处。",
-      "text": "Даёт кнопку перемещения на экране «Планировка» тем вещам в доме, у которых её нет: кучам хлама, бочкам с нефтью, ящикам, лампам и другим. Большинство из них не привязано к типу места, поэтому их можно ставить на любой. Двери, окна, ворота, лестницы, входы в подвал, ракетный грузовик и бронированные автодома остаются на месте. Если выключить, кнопка исчезнет. То, что вы передвинули, останется там, где стоит."
+      "en": "Also gives every other fixture a Move button. Lamps have their own setting. Fixtures are things like junk piles, oil barrels and crates. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it.",
+      "zh": "同时为其他所有固定物件加上「移动」按钮，灯具有单独的设置。固定物件包括杂物堆、油桶和板条箱等。它们大多没有对应的槽位类型，因此可以放到任意类型的槽位上。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。关闭后按钮消失，已移动的物件留在原处。",
+      "text": "Также даёт кнопку «Переместить» всем остальным встроенным вещам. У ламп своя настройка. Встроенные вещи это кучи хлама, бочки с нефтью, ящики и тому подобное. Большинство из них не привязано к типу места, поэтому их можно ставить на любой. Двери, окна, ворота, лестницы, входы в подвал, ракетный грузовик и бронированные автодома остаются на месте. Если выключить, кнопка исчезнет. То, что вы передвинули, останется там, где стоит."
     },
     "FloorPlan.config.Uninstall.UninstallPrep": {
       "en": "Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with MoveFixtures go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot. The spot editor is hidden and AnySpot is off while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved.",

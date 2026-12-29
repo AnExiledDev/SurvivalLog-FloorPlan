@@ -32,6 +32,25 @@ public enum BesideSide
 /// <summary>Where a click on the floor would put a spot while placing, and the lines that show what it lined up with.</summary>
 public sealed record Placement(int Type, int Map, Pose Pose, IReadOnlyList<GuideLine> Guides);
 
+/// <summary>
+/// The spot in the hand while it is placed or dragged: the one being moved (by name) or a new one of its type. It
+/// follows the mouse and changes nothing in the layout until it is dropped.
+/// </summary>
+/// <param name="Name">The spot being moved, or null for a new one.</param>
+/// <param name="GrabX">How far the spot's point is from where the mouse took hold of it, along x.</param>
+/// <param name="GrabZ">The same along z.</param>
+/// <param name="Turn">How far the turn keys turned it while in the hand, in degrees.</param>
+/// <param name="Lift">How far the up and down keys raised it while in the hand. A spot on the floor ignores it.</param>
+/// <param name="IsDrag">Whether the mouse is holding it down, so snapping keeps what it caught.</param>
+public sealed record Held(string? Name, int Type, double GrabX, double GrabZ, double Turn, double Lift, bool IsDrag)
+{
+    /// <summary>Where it would land now, from the last time it was aimed, or null before that.</summary>
+    public Placement? Aimed { get; init; }
+
+    /// <summary>What snapping caught on the last aim of a drag, passed into the next one.</summary>
+    public FloorHold Hold { get; init; }
+}
+
 /// <summary>What an editor action did: whether the layout changed (so it is saved and redrawn) and the line the bar shows.</summary>
 public readonly record struct Outcome(bool IsChanged, string Note)
 {
@@ -88,9 +107,27 @@ public sealed class Editor
 
     public string? Selected { get; private set; }
 
-    public ClickMode Mode { get; private set; } = new ClickMode.Picking();
+    /// <summary>What a click does. Only placing has a spot in the hand, so leaving it lets go of the spot.</summary>
+    public ClickMode Mode
+    {
+        get => _mode;
+        private set
+        {
+            _mode = value;
+
+            if (value is not ClickMode.Placing) Hand = null;
+        }
+    }
+
+    private ClickMode _mode = new ClickMode.Picking();
 
     public int Step { get; private set; } = Core.Nudge.DefaultStep;
+
+    /// <summary>The spot in the hand while placing or dragging, or null.</summary>
+    public Held? Hand { get; private set; }
+
+    /// <summary>How near snapping catches and how far it holds while a spot is dragged.</summary>
+    public SnapSettings Snapping { get; set; } = SnapSettings.Default;
 
     public IEnumerable<GameSpot> GameSpots => _gameSpots.Values;
 
@@ -124,24 +161,45 @@ public sealed class Editor
         if (!SlotTypes.IsEditable(type)) return Outcome.Unchanged(Texts.Keys.CannotEdit);
 
         Mode = new ClickMode.Placing(type);
+        Hand = new Held(null, type, 0, 0, 0, 0, false);
 
         return Outcome.Unchanged(Texts.Keys.ClickToPlace);
     }
 
     public Outcome Move()
     {
-        if (Current == null) return Outcome.Unchanged(Texts.Keys.SelectFirst);
+        if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
 
         Mode = new ClickMode.Placing(null);
+        Hand = new Held(spot.Name, spot.Type, 0, 0, 0, 0, false);
 
         return Outcome.Unchanged(Texts.Keys.ClickToMove);
     }
 
+    /// <summary>Lets go of whatever is in the hand. The layout stays as it was, so nothing is saved.</summary>
     public Outcome Cancel()
     {
         Mode = new ClickMode.Picking();
+        Hand = null;
 
         return Outcome.Unchanged(Texts.Keys.ClickToSelect);
+    }
+
+    /// <summary>
+    /// Takes a spot in the hand to drag it, from the floor point (x, z) where the mouse pressed on it. The spot keeps
+    /// that distance from the mouse while it is dragged, so it does not jump to put its middle under the mouse.
+    /// </summary>
+    public Outcome Grab(string name, double x, double z)
+    {
+        if (Mode is not ClickMode.Picking) return Outcome.Unchanged(Texts.Keys.ClickTheFloor);
+        if (SpotNamed(name) is not { } spot) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
+        if (!SlotTypes.IsEditable(spot.Type)) return Outcome.Unchanged(Texts.Keys.CannotEdit);
+
+        Selected = name;
+        Mode = new ClickMode.Placing(null);
+        Hand = new Held(name, spot.Type, spot.Pose.X - x, spot.Pose.Z - z, 0, 0, true);
+
+        return Outcome.Unchanged(Texts.Keys.Dragging);
     }
 
     public void ChangeStep(int step) => Step = Core.Nudge.ClampStep(step);
@@ -161,82 +219,162 @@ public sealed class Editor
 
     /// <summary>
     /// A click on the floor of a floor (map). In placing mode it puts the spot there, snapped when asked (see
-    /// <see cref="Preview"/>), and goes back to picking.
+    /// <see cref="Aim"/>), and goes back to picking. When the spot can't go there it stays in the hand.
     /// </summary>
     public Outcome ClickFloor(double x, double y, double z, int map, bool snap = false)
     {
         if (Mode is ClickMode.Aligning) return Outcome.Unchanged(Texts.Keys.AlignClickSpot);
-        if (Mode is not ClickMode.Placing placing) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
+        if (Mode is not ClickMode.Placing) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
         if (!Floors.IsKnown(map)) return Outcome.Unchanged(Texts.Keys.NotAFloor);
 
-        if (Preview(x, y, z, map, snap) is not { } place)
+        if (Aim(x, y, z, map, snap) == null)
         {
-            Mode = new ClickMode.Picking();
+            Cancel();
 
             return Outcome.Unchanged(Texts.Keys.SelectFirst);
         }
 
-        Mode = new ClickMode.Picking();
+        return Drop();
+    }
 
-        var room = NearestRoom(place.Pose, map);
+    /// <summary>Where the spot in the hand would go with the mouse on that floor point. See <see cref="Aim"/>.</summary>
+    public Placement? Preview(double x, double y, double z, int map, bool snap) => Aim(x, y, z, map, snap);
 
-        if (placing.NewType is { } type)
+    /// <summary>
+    /// Points the spot in the hand at a floor point, and gives where it would go, or null when nothing is being placed.
+    /// Dropping puts it exactly there, so the outline shown is where it lands. Snapped, a spot near a wall turns its
+    /// back to it and goes flush (a tabletop spot never does), and lines up with the edges of the spots and walls near
+    /// it. A drag keeps what snapping caught until the mouse goes past the hold distance.
+    /// </summary>
+    public Placement? Aim(double x, double y, double z, int map, bool snap)
+    {
+        if (Mode is not ClickMode.Placing || !Floors.IsKnown(map) || Hand is not { } hand) return null;
+        if (RawPose(hand, x + hand.GrabX, y, z + hand.GrabZ, map) is not { } pose) return null;
+
+        var placement = new Placement(hand.Type, map, pose, Array.Empty<GuideLine>());
+        var hold = FloorHold.None;
+
+        if (snap && hand.IsDrag)
         {
-            if (IsIntoLocked(null, new EditedSpot("", true, type, map, room, place.Pose))) return Outcome.Unchanged(Texts.Keys.OnLocked);
+            var snapped = Align.Snap(pose, Around.FootprintOf(hand.Type), hand.Type != SlotTypes.Tabletop, BlocksFor(hand.Name, hand.Type, map, pose.Y), Snapping, hand.Hold);
 
-            if (Layout.Add(type, map, room, place.Pose) is not { } added) return Outcome.Unchanged(Texts.Keys.HomeFull);
+            placement = placement with { Pose = snapped.Pose, Guides = GuidesOf(snapped) };
+            hold = snapped.Hold;
+        }
+        else if (snap)
+        {
+            var snapped = Align.Snap(pose, Around.FootprintOf(hand.Type), hand.Type != SlotTypes.Tabletop, BlocksFor(hand.Name, hand.Type, map, pose.Y));
 
-            Selected = added;
-
-            return Outcome.Changed(Texts.Keys.Added);
+            placement = placement with { Pose = snapped.Pose, Guides = snapped.Guides };
         }
 
-        var spot = Current!;
-        var moved = spot with { Map = map, Room = room, Pose = place.Pose };
+        Hand = hand with { Aimed = placement, Hold = hold };
 
-        if (IsIntoLocked(spot, moved)) return Outcome.Unchanged(Texts.Keys.OnLocked);
-
-        Layout.Put(moved);
-
-        return Outcome.Changed(Texts.Keys.Moved);
+        return placement;
     }
 
     /// <summary>
-    /// Where a click on the floor at that point would put the spot being placed, or null when nothing is being placed.
-    /// Snapped, a spot near a wall turns its back to it and goes flush (a tabletop spot never does), and lines up with
-    /// the edges of the spots and walls near it.
+    /// Puts the spot in the hand where it was last aimed, as one undo step, and goes back to picking. When it can't go
+    /// there it stays in the hand and the note says why. A spot dropped over another one is placed, with a warning.
     /// </summary>
-    public Placement? Preview(double x, double y, double z, int map, bool snap)
+    public Outcome Drop()
     {
-        if (Mode is not ClickMode.Placing placing || !Floors.IsKnown(map)) return null;
+        if (Mode is not ClickMode.Placing || Hand is not { Aimed: { } place } hand) return Outcome.Unchanged(Texts.Keys.ClickTheFloor);
 
-        int type;
-        Pose pose;
-        string? moving = null;
+        var room = NearestRoom(place.Pose, place.Map);
 
-        if (placing.NewType is { } newType)
+        if (hand.Name == null)
         {
-            type = newType;
-            pose = NewPose(newType, x, y, z, map);
+            var made = new EditedSpot("", true, hand.Type, place.Map, room, place.Pose);
+
+            if (IsIntoLocked(null, made)) return Outcome.Unchanged(Texts.Keys.OnLocked);
+            if (Layout.Add(hand.Type, place.Map, room, place.Pose) is not { } added) return Outcome.Unchanged(Texts.Keys.HomeFull);
+
+            Selected = added;
+            Cancel();
+
+            return Outcome.Changed(Overlaps(made with { Name = added }) ? Texts.Keys.AddedOverlapping : Texts.Keys.Added);
         }
-        else if (Current is { } spot)
+
+        if (SpotNamed(hand.Name) is not { } before)
+        {
+            Cancel();
+
+            return Outcome.Unchanged(Texts.Keys.SelectFirst);
+        }
+
+        var moved = before with { Map = place.Map, Room = room, Pose = place.Pose };
+
+        if (IsIntoLocked(before, moved)) return Outcome.Unchanged(Texts.Keys.OnLocked);
+
+        Layout.Put(moved);
+        Selected = hand.Name;
+        Cancel();
+
+        return Outcome.Changed(Overlaps(moved) ? Texts.Keys.MovedOverlapping : Texts.Keys.Moved);
+    }
+
+    /// <summary>Puts back the last edit Undo took back.</summary>
+    public Outcome Redo()
+    {
+        if (!Layout.Redo()) return Outcome.Unchanged(Texts.Keys.NothingToRedo);
+
+        if (Selected != null && SpotNamed(Selected) == null) DropSelection();
+
+        DropGoneProblems();
+
+        return Outcome.Changed(Texts.Keys.Redone);
+    }
+
+    /// <summary>
+    /// Where the spot in the hand stands with its point at (x, z) before snapping: a new spot faces like its nearest
+    /// neighbor of its type, a moved one keeps its turn. A spot that does not stand on the floor keeps its height on its
+    /// own floor, and on another floor starts at that floor's usual height. Then the turn and lift from the keys.
+    /// </summary>
+    private Pose? RawPose(Held hand, double x, double y, double z, int map)
+    {
+        Pose pose;
+
+        if (hand.Name == null)
+        {
+            pose = NewPose(hand.Type, x, y, z, map);
+        }
+        else if (SpotNamed(hand.Name) is { } spot)
         {
             var height = SlotTypes.StandsOnFloor(spot.Type) ? y : spot.Map == map ? spot.Pose.Y : StartHeight(spot.Type, x, y, z, map);
 
-            type = spot.Type;
             pose = spot.Pose.At(x, height, z);
-            moving = spot.Name;
         }
         else
         {
             return null;
         }
 
-        if (!snap) return new Placement(type, map, pose, Array.Empty<GuideLine>());
+        pose = pose.Turned(hand.Turn);
 
-        var snapped = Align.Snap(pose, Around.FootprintOf(type), type != SlotTypes.Tabletop, BlocksFor(moving, type, map, pose.Y));
+        return SlotTypes.StandsOnFloor(hand.Type) ? pose : pose.Moved(0, hand.Lift, 0);
+    }
 
-        return new Placement(type, map, snapped.Pose, snapped.Guides);
+    private static IReadOnlyList<GuideLine> GuidesOf(FloorSnap snapped)
+    {
+        var guides = new List<GuideLine>();
+
+        if (snapped.WallGuide is { } wall) guides.Add(wall);
+        if (snapped.GuideX is { } alongX) guides.Add(alongX);
+        if (snapped.GuideZ is { } alongZ) guides.Add(alongZ);
+
+        return guides;
+    }
+
+    /// <summary>Whether a spot's box reaches into another spot on its level. That is allowed, but the player is told.</summary>
+    private bool Overlaps(EditedSpot spot)
+    {
+        foreach (var other in AllSpots)
+        {
+            if (other.Name != spot.Name && SlotTypes.IsEditable(other.Type) && IsInto(spot, other)) return true;
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -406,21 +544,57 @@ public sealed class Editor
         return blocks;
     }
 
+    /// <summary>
+    /// Moves the spot in the hand one step, or the selected spot when the hand is empty. A spot in the hand still follows
+    /// the mouse: a step along the floor moves it away from the mouse, a step up or down raises or lowers it.
+    /// </summary>
     public Outcome Nudge(NudgeDirection direction, double cameraForwardX, double cameraForwardZ)
     {
-        if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
-
         var (dx, dy, dz) = Core.Nudge.Delta(direction, Step, cameraForwardX, cameraForwardZ);
+
+        if (Hand is { } hand)
+        {
+            Hand = Reaimed(hand with { GrabX = hand.GrabX + dx, GrabZ = hand.GrabZ + dz, Lift = hand.Lift + dy }, dx, dy, dz, 0);
+
+            return Outcome.Unchanged(Texts.Keys.HandMoved);
+        }
+
+        if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
 
         return Put(spot, spot with { Pose = spot.Pose.Moved(dx, dy, dz) }, Texts.Keys.Moved);
     }
 
-    /// <summary>Turns the selected spot by the step's angle: clockwise seen from above for a positive direction.</summary>
+    /// <summary>
+    /// Turns the spot in the hand by the step's angle, or the selected spot when the hand is empty: clockwise seen from
+    /// above for a positive direction. Turning the spot in the hand leaves the selected spot where it is.
+    /// </summary>
     public Outcome Turn(int direction)
     {
+        var degrees = Math.Sign(direction) * Core.Nudge.Turns[Step];
+
+        if (Hand is { } hand)
+        {
+            Hand = Reaimed(hand with { Turn = Pose.Angle(hand.Turn + degrees) }, 0, 0, 0, degrees);
+
+            return Outcome.Unchanged(Texts.Keys.HandTurned);
+        }
+
         if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
 
-        return Put(spot, spot with { Pose = spot.Pose.Turned(Math.Sign(direction) * Core.Nudge.Turns[Step]) }, Texts.Keys.Turned);
+        return Put(spot, spot with { Pose = spot.Pose.Turned(degrees) }, Texts.Keys.Turned);
+    }
+
+    /// <summary>
+    /// The hand with its last aim moved and turned along with the keys, so a drop before the mouse moves again puts it
+    /// where the keys sent it. The next aim works it out again from the mouse.
+    /// </summary>
+    private static Held Reaimed(Held hand, double dx, double dy, double dz, double degrees)
+    {
+        if (hand.Aimed is not { } aimed) return hand;
+
+        var lift = SlotTypes.StandsOnFloor(hand.Type) ? 0 : dy;
+
+        return hand with { Aimed = aimed with { Pose = aimed.Pose.Moved(dx, lift, dz).Turned(degrees) } };
     }
 
     public Outcome Resize(int type)
@@ -561,6 +735,19 @@ public sealed class Editor
         if (model != null) return model.Pose.Y;
 
         return y + (type == SlotTypes.Wall ? WallHeight : TabletopHeight);
+    }
+
+    /// <summary>How high a spot stands above its floor, taking the floor as the lowest game spot on it that stands on the floor.</summary>
+    public double HeightAboveFloor(EditedSpot spot)
+    {
+        var floor = double.MaxValue;
+
+        foreach (var game in _gameSpots.Values)
+        {
+            if (game.Map == spot.Map && SlotTypes.StandsOnFloor(game.Type)) floor = Math.Min(floor, game.Pose.Y);
+        }
+
+        return floor == double.MaxValue ? 0 : Math.Max(0, spot.Pose.Y - floor);
     }
 
     /// <summary>The room of the nearest game spot on that floor, or 0 when the floor has none.</summary>

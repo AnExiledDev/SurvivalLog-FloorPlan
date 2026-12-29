@@ -13,8 +13,9 @@ namespace FloorPlan.Core;
 /// home is one the mod does not know; Editor is null while the editor is closed. NarrowGaps is how many red gaps the
 /// floor in view shows, each narrower than MinGap meters. Snap is whether spots placed with a click line up. Lock is
 /// where the selected spot stands on being unlocked. Presets are the home's saved presets, null while there are none to show.
+/// CanPutBack is whether the furniture on the selected spot has a first place the Put back button can send it to.
 /// </summary>
-public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true, LockState? Lock = null, PresetList? Presets = null);
+public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true, LockState? Lock = null, PresetList? Presets = null, bool CanPutBack = false);
 
 /// <summary>A home's presets by name, the one picked for Load and Update (null when none is), and the folder they are saved in.</summary>
 public sealed record PresetList(IReadOnlyList<string> Names, string? Picked, string Folder);
@@ -77,7 +78,7 @@ public static class EditorView
         }
 
         json.WriteEndArray();
-        Selection(json, editor, screen.Lock, zh);
+        Selection(json, editor, screen, zh);
         json.WriteStartArray("steps");
 
         for (var i = 0; i < Texts.StepLabels.Length; i++)
@@ -94,6 +95,7 @@ public static class EditorView
         if (screen.NarrowGaps > 0) json.WriteString("gapHint", Texts.GapHint.SayAmount(zh, screen.MinGap / FloorGrid.Cell, 0));
 
         json.WriteBoolean("canUndo", editor.Layout.CanUndo);
+        json.WriteBoolean("canRedo", editor.Layout.CanRedo);
         json.WriteString("summary", Texts.Summary.Say(zh, editor.Layout.NewCount, editor.Layout.ChangedCount, screen.FilePath));
         json.WriteString("notLive", Texts.NotLive.Pick(zh));
         PresetSection(json, screen.Presets ?? new PresetList(Array.Empty<string>(), null, ""), zh);
@@ -115,7 +117,7 @@ public static class EditorView
         json.WriteEndObject();
     }
 
-    private static void Selection(Utf8JsonWriter json, Editor editor, LockState? lockState, bool zh)
+    private static void Selection(Utf8JsonWriter json, Editor editor, EditorScreen screen, bool zh)
     {
         if (editor.Current is not { } spot)
         {
@@ -134,6 +136,8 @@ public static class EditorView
         json.WriteString("where", Texts.Where.Say(zh, Floors.Label(spot.Map), spot.Room));
         json.WriteString("pos", Texts.Position.Say(zh, Number(spot.Pose.X, 2), Number(spot.Pose.Y, 2), Number(spot.Pose.Z, 2)));
         json.WriteString("turn", Texts.Turn.SayAmount(zh, spot.Pose.Ry, 0));
+        json.WriteString("placed", PlacedOn(spot.Type).Say(zh, Number(editor.HeightAboveFloor(spot), 2)));
+        json.WriteBoolean("putBack", screen.CanPutBack);
         json.WriteBoolean("moving", isMoving);
         json.WriteString("del", (spot.IsNew ? Texts.Delete : Texts.ResetSpot).Pick(zh));
         json.WriteBoolean("canDel", editor.Layout.Find(spot.Name) != null);
@@ -152,9 +156,16 @@ public static class EditorView
         }
 
         json.WriteEndArray();
-        Lock(json, lockState, zh);
+        Lock(json, screen.Lock, zh);
         json.WriteEndObject();
     }
+
+    private static Phrase PlacedOn(int type) => type switch
+    {
+        SlotTypes.Wall => Texts.HeightOnWall,
+        SlotTypes.Tabletop => Texts.HeightOnFurniture,
+        _ => Texts.HeightOnFloor,
+    };
 
     /// <summary>A locked spot gets a line saying how it opens, and a buy button when buying in the editor is on.</summary>
     private static void Lock(Utf8JsonWriter json, LockState? state, bool zh)
@@ -219,6 +230,8 @@ public static class EditorView
         Word(json, "cancel", Texts.Cancel, zh);
         Word(json, "size", Texts.Size, zh);
         Word(json, "undo", Texts.Undo, zh);
+        Word(json, "redo", Texts.Redo, zh);
+        Word(json, "putBack", Texts.PutBackButton, zh);
         Word(json, "deselect", Texts.Deselect, zh);
         Word(json, "slide", Texts.SlideTo, zh);
         Word(json, "beside", Texts.AddBeside, zh);
