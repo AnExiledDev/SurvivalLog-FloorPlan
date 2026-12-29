@@ -21,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.7.2";
+    private const string Version = "0.8.0";
 
     public override void Load()
     {
@@ -65,8 +65,25 @@ public sealed class Plugin : BasePlugin
             "Lets you put furniture on any spot in your home, even one made for another size or room. While you place or move a piece, every spot is shown. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots, and so do the spots on top of other furniture. Turn it off and furniture stays where you put it, except on spots you changed in the spot editor: what doesn't fit those is packed up.\n" +
             "家具可以放到家中任意家具槽位上，包括为其他尺寸或房间准备的槽位。放置或移动家具时会显示所有槽位。大型家具放在小型槽位上可能会穿墙或挡路。门、窗和防御设施仍需放在各自的槽位上，其他家具上面的槽位也仍有限制。关闭后家具留在原处，但在家具槽位编辑器中改动过的槽位除外：放不下的家具会被打包拿走。");
         var moveFixtures = Config.Bind("Moving", "MoveFixtures", false,
-            "Gives a Move button on the Layout screen to things in your home that don't have one, like junk piles, oil barrels, crates and lamps. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it.\n" +
-            "为家中没有「移动」按钮的物件在「布局」界面加上该按钮，例如杂物堆、油桶、板条箱和灯具。它们大多没有对应的槽位类型，因此可以放到任意类型的槽位上。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。关闭后按钮消失，已移动的物件留在原处。");
+            "Also gives every other fixture a Move button. Lamps have their own setting. Fixtures are things like junk piles, oil barrels and crates. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it.\n" +
+            "同时为其他所有固定物件加上「移动」按钮，灯具有单独的设置。固定物件包括杂物堆、油桶和板条箱等。它们大多没有对应的槽位类型，因此可以放到任意类型的槽位上。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。关闭后按钮消失，已移动的物件留在原处。");
+        var moveLights = Config.Bind("Moving", "MoveLights", true,
+            "Gives lamps and wall lights a Move button and lets you place them on any wall, floor or ceiling.\n" +
+            "为灯具和壁灯加上「移动」按钮，可以把它们放到任意墙面、地面或天花板上。");
+        var dragToMove = Config.Bind("Editor", "DragToMove", true,
+            "In the spot editor, press on a spot and drag it to move it. It follows the mouse and goes down where you let go. A click without moving still selects it. Set to false to move spots only with the Move button and a click.\n" +
+            "在家具槽位编辑器中，按住家具槽位拖动即可移动，它会跟着鼠标走，松开时放下。不移动鼠标的单击仍然是选中。设为 false 则只能用「移动」按钮再点击来移动。");
+        var snapCatch = Config.Bind("Editor", "SnapCatch", SnapSettings.Default.Catch,
+            new ConfigDescription(
+                "While you drag a spot, it lines up with a wall or another spot's edge once it comes this close, in meters.\n" +
+                "拖动家具槽位时，离墙壁或其他家具槽位的边缘不到这个距离（米）就会自动对齐。",
+                new AcceptableValueRange<double>(0.0, 1.0)));
+        var snapHold = Config.Bind("Editor", "SnapHold", SnapSettings.Default.Hold,
+            new ConfigDescription(
+                "While you drag a spot that lined up, it stays lined up until the mouse goes this far past the edge, in meters. Set it a bit higher than SnapCatch.\n" +
+                "拖动已对齐的家具槽位时，鼠标离开边缘超过这个距离（米）才会脱离对齐。建议比 SnapCatch 稍大。",
+                new AcceptableValueRange<double>(0.0, 1.0)));
+        var redo = Key("Redo", "Redoes the last change you undid in the spot editor.", "重做家具槽位编辑器中刚撤销的更改。");
         var uninstallPrep = Config.Bind("Uninstall", "UninstallPrep", false,
             "Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with MoveFixtures go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot. The spot editor is hidden and AnySpot is off while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved.\n" +
             "移除户型规划模组之前请先打开此项，然后读取存档。家里会恢复成游戏原本的家具槽位。被移动过的家具槽位上的家具会跟着回到原位；放在户型规划新增的家具槽位上、或已放不下的家具，会像删除家具槽位时一样被打包拿走。用 MoveFixtures 移动过的物件会回到最初的位置，没有对应槽位类型的灯具、水槽等也一样。此项打开期间家具槽位编辑器会隐藏，AnySpot 也不起作用。然后存档。每个还要继续玩的存档都要这样做一次，之后退出游戏，再删除 FloorPlan.dll。再关掉此项会恢复你的布局，但家具不会搬回来。移动了哪些家具写在 floor-plan.log 里。");
@@ -80,8 +97,9 @@ public sealed class Plugin : BasePlugin
         foreach (var home in Homes.All) layouts[home.Key] = store.Load(home);
 
         var live = new LiveSpots(layouts, game.PlayerSelectId, log.Write);
+        var fixer = new FurnitureFixer(live, log.Write, log.WriteError, removeSpot: live.RemoveFree);
         var page = new WebPage(typeof(Plugin).Assembly, "FloorPlan.page.js", "window.__slfloorplan", PageCommand.Prefix + "noscript", log.Write);
-        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, new FurnitureFixer(live, log.Write, log.WriteError), new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
+        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, fixer, new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
         ClickCatcher.Apply(hooks);
@@ -90,9 +108,13 @@ public sealed class Plugin : BasePlugin
         UnlockPatches.Apply(hooks);
         UnlockPatches.Shown = session.LayoutShown;
         MovePatches.Apply(hooks);
+        FreeLoadHook.Apply(hooks, live.UseFreeFromSave);
+        PendingPlace.Apply(hooks);
+        FurnitureFixer.Apply(hooks);
+        PieceFinder.Start(log.Write);
 
         // Watched before the session below, so uninstall prep checks the furniture by the game's rules.
-        LiveSettings.Watch(() => MovePatches.Use(anySpot.Value && !uninstallPrep.Value, moveFixtures.Value), anySpot, moveFixtures, uninstallPrep);
+        LiveSettings.Watch(() => MovePatches.Use(anySpot.Value && !uninstallPrep.Value, moveLights.Value, moveFixtures.Value), anySpot, moveLights, moveFixtures, uninstallPrep);
         LiveSettings.Watch(enabled, session.UseEnabled);
         LiveSettings.Watch(buyInEditor, session.UseBuying);
         LiveSettings.Watch(uninstallPrep, session.UseUninstallPrep);
@@ -102,14 +124,17 @@ public sealed class Plugin : BasePlugin
             session.LocksChanged();
         });
         LiveSettings.Watch(
-            () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value, slideLeft.Value, slideRight.Value, slideAway.Value, slideNear.Value, placeFreely.Value)),
-            left, right, away, near, up, down, turnLeft, turnRight, undo, slideLeft, slideRight, slideAway, slideNear, placeFreely);
+            () => session.UseKeys(new EditorKeys(left.Value, right.Value, away.Value, near.Value, up.Value, down.Value, turnLeft.Value, turnRight.Value, undo.Value, slideLeft.Value, slideRight.Value, slideAway.Value, slideNear.Value, placeFreely.Value, redo.Value)),
+            left, right, away, near, up, down, turnLeft, turnRight, undo, slideLeft, slideRight, slideAway, slideNear, placeFreely, redo);
+        LiveSettings.Watch(dragToMove, session.UseDrag);
+        LiveSettings.Watch(() => session.UseSnapping(new SnapSettings(snapCatch.Value, snapHold.Value)), snapCatch, snapHold);
         session.SaveSnap = value => snap.Value = value;
         LiveSettings.Watch(snap, session.UseSnap);
         LiveSettings.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);
 
         FloorDumper.Instance = new FloorDumper(game, Path.Combine(Paths.BepInExRootPath, "floor-plan-dumps"), Version, log.Write);
         Ticker.Session = session;
+        Ticker.Fixer = fixer;
         Ticker.Dumper = FloorDumper.Instance;
         Ticker.Log = log.Write;
         AddComponent<Ticker>();

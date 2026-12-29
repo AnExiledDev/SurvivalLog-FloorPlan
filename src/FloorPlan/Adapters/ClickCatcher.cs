@@ -130,6 +130,14 @@ internal static class ClickCatcher
         return camera == null ? (0, Vector3.zero) : FloorHit(camera.ScreenPointToRay(mouse));
     }
 
+    /// <summary>The spot box under that screen point, the same one a click there would report, or null.</summary>
+    public static string? SpotUnder(Vector3 mouse)
+    {
+        var camera = GameCamera();
+
+        return camera == null ? null : SpotHit(camera.ScreenPointToRay(mouse));
+    }
+
     /// <summary>The ray from the game's camera through that screen point, false when there is no camera.</summary>
     public static bool TryRay(Vector3 mouse, out SurfaceRay ray)
     {

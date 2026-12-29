@@ -28,6 +28,9 @@ internal sealed class PieceCarry
     /// <summary>Whether a model is being carried now.</summary>
     public bool IsCarrying => _model != null;
 
+    /// <summary>The model being carried, for measuring it, or null.</summary>
+    public GameObject? Model => _model == null ? null : _model.gameObject;
+
     /// <summary>
     /// Starts carrying the model of the furniture with that logic id, remembering where it stands. False when it has no
     /// model, or the game is carrying it already. A carry already going is put back first.

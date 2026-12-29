@@ -13,6 +13,7 @@ public sealed class Ticker : MonoBehaviour
     private const int MaxReportedFailures = 20;
 
     internal static EditorSession? Session;
+    internal static FurnitureFixer? Fixer;
     internal static FloorDumper? Dumper;
     internal static Action<string> Log = _ => { };
     private static readonly HashSet<string> ReportedFailures = new();
@@ -34,11 +35,34 @@ public sealed class Ticker : MonoBehaviour
 
         try
         {
+            // Cheap when nothing waits: it only acts after an action ended on a piece it could not move.
+            Fixer?.RetryIfDue();
+        }
+        catch (Exception ex)
+        {
+            ReportFailure(ex);
+        }
+
+        try
+        {
             Dumper?.Update();
         }
         catch (Exception ex)
         {
             ReportFailure(ex);
+        }
+    }
+
+    /// <summary>Writes the layout saves that still wait, so quitting right after an edit keeps it.</summary>
+    private void OnApplicationQuit()
+    {
+        try
+        {
+            Session?.Flush();
+        }
+        catch (Exception ex)
+        {
+            Log("saving the layouts on quit failed: " + ex);
         }
     }
 

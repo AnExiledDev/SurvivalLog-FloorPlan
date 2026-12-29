@@ -11,7 +11,7 @@ namespace FloorPlan.Adapters;
 /// <summary>The editor's keys, each KeyCode.None when unbound.</summary>
 internal sealed record EditorKeys(
     KeyCode Left, KeyCode Right, KeyCode Forward, KeyCode Back, KeyCode Up, KeyCode Down, KeyCode TurnLeft, KeyCode TurnRight, KeyCode Undo,
-    KeyCode SlideLeft = KeyCode.None, KeyCode SlideRight = KeyCode.None, KeyCode SlideAway = KeyCode.None, KeyCode SlideNear = KeyCode.None, KeyCode PlaceFreely = KeyCode.None)
+    KeyCode SlideLeft = KeyCode.None, KeyCode SlideRight = KeyCode.None, KeyCode SlideAway = KeyCode.None, KeyCode SlideNear = KeyCode.None, KeyCode PlaceFreely = KeyCode.None, KeyCode Redo = KeyCode.None)
 {
     public static readonly EditorKeys None = new(KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None);
 }
@@ -39,6 +39,11 @@ internal sealed class EditorSession
     private readonly HashSet<int> _seenViewFloors = new();
 
     private readonly WebKeyboard _keyboard = new();
+    private readonly PieceCarry _carry;
+    private readonly PreviewWatch _previewWatch = new();
+    private readonly PanelDelta _panel = new();
+    private readonly PieceBounds _bounds;
+    private PieceSize? _carrySize;
 
     private bool _isEnabled = true;
     private bool _isUninstalling;
@@ -56,11 +61,13 @@ internal sealed class EditorSession
     private bool _snap = true;
     private bool _hasPreview;
     private bool _isPreviewDirty;
-    private Vector3 _lastMouse;
-    private bool _wasFree;
     private bool _isBuyingOn;
     private List<string> _presetNames = new();
     private string? _pickedPreset;
+    private DragControl? _drag;
+    private HomeWalls? _walls;
+    private bool _isDragOn = true;
+    private SnapSettings _snapping = SnapSettings.Default;
 
     public EditorSession(GameHome game, WebPage page, PageMailbox inbox, LayoutStore store, PresetStore presets, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, SpotLocks locks, Action<string> log)
     {
@@ -75,6 +82,8 @@ internal sealed class EditorSession
         _presets = presets;
         _ghosts = ghosts;
         _log = log;
+        _carry = new PieceCarry(log);
+        _bounds = new PieceBounds(log);
     }
 
     /// <summary>Called on the main thread at start and after each change of the Enabled setting.</summary>
@@ -135,11 +144,33 @@ internal sealed class EditorSession
         _areBoxesDirty = true;
     }
 
+    /// <summary>Called on the main thread at start and after each change of the Drag to move setting.</summary>
+    public void UseDrag(bool isOn)
+    {
+        _isDragOn = isOn;
+
+        if (_drag != null) _drag.IsEnabled = isOn;
+    }
+
+    /// <summary>Called on the main thread at start and after each change of the snap distances.</summary>
+    public void UseSnapping(SnapSettings snapping)
+    {
+        _snapping = snapping;
+
+        if (_editor != null) _editor.Snapping = snapping;
+
+        _previewWatch.Invalidate();
+    }
+
+    /// <summary>Writes every layout save that waits. For quitting the game.</summary>
+    public void Flush() => _store.Flush();
+
     public void Update()
     {
         while (_inbox.TryTake(out var message)) Handle(PageCommand.Parse(message));
 
         KeepLive();
+        Tick();
 
         var isInLayout = _isEnabled && !_isUninstalling && _game.IsInLayout();
 
@@ -153,6 +184,8 @@ internal sealed class EditorSession
 
             WatchViewFloor();
 
+            if (_editor is { } editor && _drag is { } drag) Pointer(editor, drag);
+
             while (ClickCatcher.TryTake(out var click)) Click(click);
 
             if (_editor != null) Keys();
@@ -163,6 +196,69 @@ internal sealed class EditorSession
         }
 
         _page.KeepInstalled(Time.unscaledTime);
+    }
+
+    /// <summary>Per frame work that only runs while something waits for it: a layout file to write.</summary>
+    private void Tick()
+    {
+        if (_store.IsWaiting) _store.Tick(Time.unscaledTimeAsDouble);
+    }
+
+    /// <summary>
+    /// The mouse on the world while the editor is open: a press on a spot and a move past the game's click distance
+    /// drags it, and letting go drops it. A press that hardly moved is left to the game, which reports it as a click.
+    /// The camera keeps still from the press to the release.
+    /// </summary>
+    private void Pointer(Editor editor, DragControl drag)
+    {
+        var state = ClickCatcher.Poll();
+
+        if (state != PointerState.None)
+        {
+            var mouse = Input.mousePosition;
+            var (floor, point) = ClickCatcher.Hover(mouse);
+
+            if (state == PointerState.Pressed) drag.Press(floor == 0 ? null : ClickCatcher.SpotUnder(mouse), mouse.x, mouse.y, point.x, point.z);
+
+            if (state == PointerState.Held && drag.Move(mouse.x, mouse.y, point.x, point.y, point.z, floor, IsSnapping()) is { } started)
+            {
+                Apply(started);
+                StartCarry(editor);
+            }
+
+            if (state == PointerState.Released && drag.Release() is { } dropped)
+            {
+                Apply(dropped);
+
+                // A short drag can still reach the game as a click on the spot; it is not one.
+                ClickCatcher.Clear();
+            }
+        }
+
+        ClickCatcher.IsHoldingCamera = drag.IsHoldingCamera;
+    }
+
+    /// <summary>
+    /// The real model of the furniture on the dragged spot follows the mouse, if there is furniture on it, with an outline
+    /// as big as the piece itself. It is measured where it stands, before it moves.
+    /// </summary>
+    private void StartCarry(Editor editor)
+    {
+        _carrySize = null;
+
+        if (editor.Hand is not { IsDrag: true, Name: { } name, Type: var type }) return;
+        if (SpotPieces.On(name, _log) is not { } piece || !_carry.Begin(piece.Id)) return;
+
+        _carrySize = _bounds.Measure(piece.ConfigId, type, _carry.Model);
+    }
+
+    /// <summary>The carry is over: the outline goes with it.</summary>
+    private void StopOutline()
+    {
+        if (_carrySize == null) return;
+
+        _carrySize = null;
+        _ghosts.HideOutline();
     }
 
     private void EnterLayout()
@@ -187,6 +283,7 @@ internal sealed class EditorSession
     {
         if (command is PageCommand.NoScript)
         {
+            _panel.Forget();
             _page.Install();
 
             return;
@@ -203,6 +300,7 @@ internal sealed class EditorSession
         if (command is PageCommand.Ready)
         {
             _keyboard.Release();
+            _panel.Forget();
             _isViewDirty = true;
 
             return;
@@ -248,6 +346,8 @@ internal sealed class EditorSession
             PageCommand.Next => editor.NextProblem(),
             PageCommand.Snap => ToggleSnap(!_snap),
             PageCommand.Undo => editor.Undo(),
+            PageCommand.Redo => editor.Redo(),
+            PageCommand.PutBack => PutBack(editor),
             PageCommand.Buy => Buy(editor),
             PageCommand.Deselect => editor.Deselect(),
             PageCommand.PresetPick pick => PickPreset(pick.Name),
@@ -268,6 +368,29 @@ internal sealed class EditorSession
         UnlockPatches.Refresh();
 
         return Outcome.Unchanged(note);
+    }
+
+    /// <summary>The Put back button: the furniture on the selected spot goes back to where the game first put it.</summary>
+    private Outcome PutBack(Editor editor)
+    {
+        if (editor.Selected is not { } name || SpotPieces.On(name, _log) is not { } piece) return Outcome.Unchanged(Texts.Keys.PutBackNoFirst);
+
+        return Outcome.Unchanged(_fixer.PutBack(piece.Id) switch
+        {
+            PutBackResult.Allowed or PutBackResult.AlreadyThere => Texts.Keys.PutBack,
+            PutBackResult.Taken => Texts.Keys.PutBackTaken,
+            PutBackResult.Busy => Texts.Keys.PutBackBusy,
+            PutBackResult.Failed => Texts.Keys.PutBackFailed,
+            _ => Texts.Keys.PutBackNoFirst,
+        });
+    }
+
+    /// <summary>Whether the furniture on the selected spot can be sent back to a first place it is not on now.</summary>
+    private bool CanPutBack()
+    {
+        if (_editor?.Selected is not { } name || SpotPieces.On(name, _log) is not { } piece) return false;
+
+        return _fixer.CanPutBack(piece.Id) is not (PutBackResult.NoFirstPlace or PutBackResult.AlreadyThere);
     }
 
     private Outcome PickPreset(string name)
@@ -342,7 +465,9 @@ internal sealed class EditorSession
 
         var walls = new HomeWalls(spots, _log);
 
-        _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf), _locks.IsLocked);
+        _walls = walls;
+        _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf), _locks.IsLocked) { Snapping = _snapping };
+        _drag = new DragControl(_editor) { IsEnabled = _isDragOn };
         _presetNames = _presets.Names(home);
         _pickedPreset = Presets.Find(_presetNames, _pickedPreset);
         _note = Texts.Keys.ClickToSelect;
@@ -357,6 +482,11 @@ internal sealed class EditorSession
         if (_editor == null) return;
 
         _editor = null;
+        _drag = null;
+        _walls = null;
+        _carry.PutBack();
+        StopOutline();
+        ClickCatcher.IsHoldingCamera = false;
         ClickCatcher.IsCatching = false;
         ClickCatcher.Clear();
         _ghosts.Clear();
@@ -365,6 +495,8 @@ internal sealed class EditorSession
         // Done: the spots are as saved, so what no longer fits its spot is sent away now.
         _live.Apply();
         _fixer.Fix(true);
+
+        if (!_store.Flush()) _log("a layout file could not be saved on Done; it is tried again later");
     }
 
     /// <summary>Called when the Layout screen opens. The furniture is checked on the next frame, once the screen is up.</summary>
@@ -424,6 +556,9 @@ internal sealed class EditorSession
     {
         var keys = _keys;
 
+        // Escape lets go of what is in the hand and puts it back. Nothing is saved.
+        if (_editor is { Hand: not null } && _drag is { } drag && Pressed(KeyCode.Escape)) Apply(drag.Escape());
+
         if (Pressed(keys.Left)) Handle(new PageCommand.Nudge(NudgeDirection.Left));
         if (Pressed(keys.Right)) Handle(new PageCommand.Nudge(NudgeDirection.Right));
         if (Pressed(keys.Forward)) Handle(new PageCommand.Nudge(NudgeDirection.Forward));
@@ -433,6 +568,7 @@ internal sealed class EditorSession
         if (Pressed(keys.TurnLeft)) Handle(new PageCommand.Turn(-1));
         if (Pressed(keys.TurnRight)) Handle(new PageCommand.Turn(1));
         if (Pressed(keys.Undo)) Handle(new PageCommand.Undo());
+        if (Pressed(keys.Redo)) Handle(new PageCommand.Redo());
         if (Pressed(keys.SlideLeft)) Handle(new PageCommand.Slide(NudgeDirection.Left));
         if (Pressed(keys.SlideRight)) Handle(new PageCommand.Slide(NudgeDirection.Right));
         if (Pressed(keys.SlideAway)) Handle(new PageCommand.Slide(NudgeDirection.Forward));
@@ -448,8 +584,9 @@ internal sealed class EditorSession
     }
 
     /// <summary>
-    /// While a spot is being placed, shows where a click would put it, drawn again only when the mouse moves, the Place
-    /// freely key changes or the boxes were drawn again.
+    /// While a spot is being placed, shows where a click or a drop would put it. Drawn again only when the ray from the
+    /// camera through the mouse changes (the mouse or the camera moved), the Place freely key changes or the boxes were
+    /// drawn again. A carried piece's model follows the outline.
     /// </summary>
     private void Preview()
     {
@@ -458,23 +595,30 @@ internal sealed class EditorSession
             if (_hasPreview) _ghosts.ShowPreview(null);
 
             _hasPreview = false;
+            _previewWatch.Invalidate();
 
             return;
         }
 
         var mouse = Input.mousePosition;
         var isFree = !IsSnapping();
+        var isDue = _previewWatch.IsDue(new PreviewInput(ClickCatcher.TryRay(mouse, out var ray) ? ray : default, isFree));
 
-        if (_hasPreview && !_isPreviewDirty && mouse == _lastMouse && isFree == _wasFree) return;
+        if (_hasPreview && !_isPreviewDirty && !isDue) return;
 
-        _lastMouse = mouse;
-        _wasFree = isFree;
         _isPreviewDirty = false;
         _hasPreview = true;
 
         var (floor, point) = ClickCatcher.Hover(mouse);
+        var place = floor == 0 ? editor.Hand?.Aimed : editor.Preview(point.x, point.y, point.z, floor, !isFree);
 
-        _ghosts.ShowPreview(floor == 0 ? null : editor.Preview(point.x, point.y, point.z, floor, !isFree));
+        _ghosts.ShowPreview(place);
+
+        if (!_carry.IsCarrying || place == null) return;
+
+        _carry.MoveTo(place.Pose);
+
+        if (_carrySize is { } size) _ghosts.ShowOutline(place.Pose, size, true);
     }
 
     private static bool Pressed(KeyCode key) => Hotkey.Fires(key != KeyCode.None, () => Input.GetKeyDown(key), IsTyping);
@@ -485,13 +629,30 @@ internal sealed class EditorSession
         _isViewDirty = true;
         _areBoxesDirty = true;
 
+        EndCarry(outcome);
+
         if (!outcome.IsChanged || _editor == null) return;
 
-        if (!_store.Save(_editor.Layout)) _note = Texts.Keys.NotSaved;
+        // Saved a moment later, so a run of edits writes the file once. Done, leaving and quitting write it at once.
+        _store.SaveSoon(_editor.Layout, Time.unscaledTimeAsDouble);
 
         // The game takes the change at once; furniture moves with its spot, and is only sent away on Done.
         _live.Apply();
         _fixer.Fix(false);
+    }
+
+    /// <summary>
+    /// Once the hand is empty, a carried model stays where it was dropped when the layout changed, and goes back to where
+    /// it stood when the drag was cancelled.
+    /// </summary>
+    private void EndCarry(Outcome outcome)
+    {
+        if (!_carry.IsCarrying || _editor?.Hand != null) return;
+
+        if (outcome.IsChanged) _carry.Drop();
+        else _carry.PutBack();
+
+        StopOutline();
     }
 
     /// <summary>The floor in view decides which boxes show. Its values are logged once each, so a floor the mod reads wrong shows in the log.</summary>
@@ -504,6 +665,7 @@ internal sealed class EditorSession
         _viewFloor = floor;
         ClickCatcher.ViewFloor = floor;
         _areBoxesDirty = true;
+        _walls?.Forget();
 
         if (_seenViewFloors.Add(floor)) _log($"Layout shows floor {floor} ({Floors.Label(floor)})");
     }
@@ -522,7 +684,7 @@ internal sealed class EditorSession
         var path = LayoutStore.ShownPath(home);
         var presets = new PresetList(_presetNames, _pickedPreset, PresetStore.ShownFolder(home));
 
-        Show(EditorView.Json(new EditorScreen(home, _editor, _note, path, GameLanguage.IsChinese(), _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets)));
+        Show(EditorView.Json(new EditorScreen(home, _editor, _note, path, GameLanguage.IsChinese(), _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets, CanPutBack())));
     }
 
     /// <summary>Where the selected spot stands on being unlocked, or null when nothing of the game's is selected.</summary>
@@ -533,8 +695,16 @@ internal sealed class EditorSession
         return _locks.StateOf(name, _isBuyingOn);
     }
 
-    /// <summary>The view the panel on the Layout screen draws from, or null to take the panel away.</summary>
-    private void Show(string? viewJson) => _page.Call("show(" + (viewJson ?? "null") + ")");
+    /// <summary>
+    /// The view the panel on the Layout screen draws from, or null to take the panel away. The page is sent only the
+    /// parts that changed since the last one; a whole view the first time and after the page loads again.
+    /// </summary>
+    private void Show(string? viewJson)
+    {
+        if (_panel.Next(viewJson) is not { } sent) return;
+
+        _page.Call((sent.IsWhole ? "show(" : "update(") + (sent.Json ?? "null") + ")");
+    }
 
     private void DrawBoxes()
     {
