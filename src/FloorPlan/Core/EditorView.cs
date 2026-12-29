@@ -94,6 +94,7 @@ public static class EditorView
         if (screen.NarrowGaps > 0) json.WriteString("gapHint", Texts.GapHint.SayAmount(zh, screen.MinGap / FloorGrid.Cell, 0));
 
         json.WriteBoolean("canUndo", editor.Layout.CanUndo);
+        json.WriteBoolean("canResetAll", editor.Layout.Spots.Count > 0);
         json.WriteString("summary", Texts.Summary.Say(zh, editor.Layout.NewCount, editor.Layout.ChangedCount, screen.FilePath));
         json.WriteString("notLive", Texts.NotLive.Pick(zh));
         PresetSection(json, screen.Presets ?? new PresetList(Array.Empty<string>(), null, ""), zh);
@@ -219,6 +220,8 @@ public static class EditorView
         Word(json, "cancel", Texts.Cancel, zh);
         Word(json, "size", Texts.Size, zh);
         Word(json, "undo", Texts.Undo, zh);
+        Word(json, "resetAll", Texts.ResetAll, zh);
+        Word(json, "resetAllAsk", Texts.ResetAllAsk, zh);
         Word(json, "deselect", Texts.Deselect, zh);
         Word(json, "slide", Texts.SlideTo, zh);
         Word(json, "beside", Texts.AddBeside, zh);

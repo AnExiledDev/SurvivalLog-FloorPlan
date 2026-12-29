@@ -74,5 +74,8 @@ public static class LiveRows
     public const string PackageBankPrefix = "PackageBank_Fixture_";
 
     /// <summary>Whether a spot is one the game made, the kind the editor shows and a layout may change.</summary>
-    public static bool IsGameSpot(string name) => !IsOurs(name) && !name.StartsWith(PackageBankPrefix, StringComparison.Ordinal);
+    public static bool IsGameSpot(string name) => !IsOurs(name) && !IsPackageBanks(name);
+
+    /// <summary>Whether Package Bank made the spot.</summary>
+    public static bool IsPackageBanks(string name) => name.StartsWith(PackageBankPrefix, StringComparison.Ordinal);
 }

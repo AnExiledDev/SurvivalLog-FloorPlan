@@ -20,6 +20,7 @@
   var fineOpen = false;
   var addOpen = false;
   var presetsOpen = false;
+  var isAskingReset = false;
   var presetText = '';
   var isTyping = false;
 
@@ -116,6 +117,7 @@
   function show(data) {
     view = data || null;
     if (!view) typing(false);
+    if (!view || !view.open || !view.canResetAll) isAskingReset = false;
     version++;
 
     // A preset just saved under the typed name comes back picked, so the box is cleared for the next one.
@@ -274,6 +276,9 @@
 
     if (presetsOpen) drawPresets(body, view.presets || {}, w, el, button, row);
     if (view.summary) body.appendChild(el('div', 'fp-small', view.summary));
+
+    drawResetAll(body, w, el, button, row);
+
     if (view.notLive) body.appendChild(el('div', 'fp-small', view.notLive));
 
     panel.appendChild(body);
@@ -281,6 +286,20 @@
       button(w.undo, 'undo', !!view.canUndo, '', 'undo'),
       button(w.check, 'check', true, '', 'check'),
       button(view.snapLabel, 'snap', true, view.snap ? 'fp-on' : '')));
+  }
+
+  // Reset all asks once, in the panel. Any other button takes the question away.
+  function drawResetAll(body, w, el, button, row) {
+    if (!isAskingReset) {
+      body.appendChild(button(w.resetAll, 'local|askreset', !!view.canResetAll, 'fp-danger'));
+
+      return;
+    }
+
+    body.appendChild(el('div', 'fp-note fp-warn', w.resetAllAsk));
+    body.appendChild(row('fp-row',
+      button(w.resetAll, 'resetall', true, 'fp-danger fp-on'),
+      button(w.cancel, 'local|keep', true, '', 'close')));
   }
 
   function fold(text, which, isOpen, button) {
@@ -393,6 +412,9 @@
     if (!node || !node.getAttribute || node.disabled) return;
 
     var act = node.getAttribute('data-act');
+    var wasAsking = isAskingReset;
+
+    isAskingReset = act === 'local|askreset';
 
     if (act.indexOf('local|') === 0) {
       toggleFold(act.substring(6));
@@ -403,6 +425,7 @@
     if (act === 'presetnew') act += '|' + encodeURIComponent(presetText);
 
     send(act);
+    if (wasAsking) show(view);
   }
 
   // Folding a part of the panel open or shut changes nothing in the game, so the page redraws itself.

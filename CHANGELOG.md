@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.3
+
+- **Reset all**: a new button in the editor that puts every spot in the home back to default, on every floor, and deletes the spots you added. It asks first, and **Undo** takes it back.
+- When you click a spot that Floor Plan can't change, like one that Package Bank added, the editor says so. `floor-plan.log` gets the spot's name.
+
 ## 0.7.2
 
 - Changing floors or placing furniture on the Layout screen no longer causes an error after you edit a new spot. The error left spots from the wrong floor on the screen.

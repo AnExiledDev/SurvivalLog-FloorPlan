@@ -155,6 +155,26 @@
       "zh": "这个家具槽位没有更改。",
       "text": "Cet emplacement n'a aucune modification."
     },
+    "FloorPlan.Texts.Notes.packageBankSpot": {
+      "en": "Package Bank added this spot, so Floor Plan can't change it.",
+      "zh": "这个家具槽位是 Package Bank 添加的，Floor Plan 无法更改。",
+      "text": "Cet emplacement a été ajouté par Package Bank. Floor Plan ne peut pas le modifier."
+    },
+    "FloorPlan.Texts.Notes.unknownSpot": {
+      "en": "Floor Plan can't change this spot.",
+      "zh": "Floor Plan 无法更改这个家具槽位。",
+      "text": "Floor Plan ne peut pas modifier cet emplacement."
+    },
+    "FloorPlan.Texts.Notes.resetEverything": {
+      "en": "All spots in this home are back to default. Undo takes it back.",
+      "zh": "这个家的所有家具槽位已重置为默认。点「撤销」可以恢复。",
+      "text": "Tous les emplacements de ce logement sont revenus par défaut. Défaire permet de revenir en arrière."
+    },
+    "FloorPlan.Texts.Notes.nothingToResetAll": {
+      "en": "No spot in this home has changes.",
+      "zh": "这个家的家具槽位都没有更改。",
+      "text": "Aucun emplacement de ce logement n'a été modifié."
+    },
     "FloorPlan.Texts.Notes.undone": {
       "en": "Undone.",
       "zh": "已撤销。",
@@ -533,6 +553,16 @@
       "en": "Reset",
       "zh": "重置",
       "text": "Réinitialiser"
+    },
+    "FloorPlan.Texts.ResetAll": {
+      "en": "Reset all",
+      "zh": "全部重置",
+      "text": "Tout réinitialiser"
+    },
+    "FloorPlan.Texts.ResetAllAsk": {
+      "en": "Reset every spot in this home, on all floors? Spots you added are deleted. Undo takes it back.",
+      "zh": "要重置这个家所有楼层的家具槽位吗？你添加的家具槽位会被删除。点「撤销」可以恢复。",
+      "text": "Réinitialiser tous les emplacements de ce logement, à tous les étages ? Ceux que vous avez ajoutés seront supprimés. Défaire permet de revenir en arrière."
     },
     "FloorPlan.Texts.Undo": {
       "en": "Undo",
