@@ -155,6 +155,42 @@ public class PathCheckTests
         Assert.Empty(Check(Floor(Shelf(new Point3(3.5, 0, 3.5))), Block(3.0, 3.0, 4.0, 4.0)).Unusable);
     }
 
+    [Theory]
+    [InlineData(0.35, true)]
+    [InlineData(0.65, false)]
+    public void A_piece_is_used_from_up_to_70_cm_away_and_no_further(double step, bool isUsable)
+    {
+        // A low step all around the piece keeps characters off it. They can see over it, so only the distance decides:
+        // they stand 0.2 m further out than the step is wide.
+        var piece = Piece("P", 2, 2, 0.3, 0.3);
+        var low = TurnedBox.Of(new FloorRect(1.7 - step, 1.7 - step, 2.3 + step, 2.3 + step), 0, 0.1);
+
+        Assert.Equal(isUsable, Check(Floor(piece), low).Unusable.Count == 0);
+    }
+
+    [Fact]
+    public void The_obstacle_of_a_piece_never_stands_in_the_way_of_using_that_piece()
+    {
+        // The game gives some furniture an obstacle wider than the piece. The same box from anything else blocks it.
+        var piece = Piece("P", 2, 2, 0.3, 0.3);
+        var wide = Block(1.5, 1.5, 2.5, 2.5);
+
+        Assert.Empty(CheckWith(piece, new PathBlocker("P", wide)).Unusable);
+        Assert.Equal(new[] { "P" }, CheckWith(piece, new PathBlocker("Q", wide)).Unusable);
+    }
+
+    [Fact]
+    public void Floor_no_door_reaches_in_the_home_either_is_never_drawn_as_cut_off()
+    {
+        // The wall already closes off the north half in the home, and no door or stairs is on that side.
+        var report = Check(Floor(Piece("P", 1, 1, 0.3, 0.3)), Block(0, 1.8, 4, 2.2));
+
+        Assert.True(report.Available);
+        Assert.Empty(report.CutOff);
+        Assert.NotEmpty(report.Joined);
+        Assert.All(report.Joined, point => Assert.True(point.Z < 1.8));
+    }
+
     [Fact]
     public void A_floor_with_no_door_on_the_walkable_floor_gives_no_answer()
     {
@@ -214,6 +250,14 @@ public class PathCheckTests
         var behind = Piece("P", 2, 3.6, 0.3, 0.2);
 
         return Check(Floor(new[] { a, b, behind }, Door), 0.02, MiddleWall());
+    }
+
+    /// <summary>The check with one obstacle standing around the piece.</summary>
+    private static PathReport CheckWith(PathPiece piece, PathBlocker blocker)
+    {
+        var world = new PathWorld(Room, 0, 0.05, new[] { blocker.Box });
+
+        return new PathCheck(Floor(piece), world, world, new[] { blocker }).RunAll();
     }
 
     private static TurnedBox[] MiddleWall() => new[] { Block(0, 1.8, 1.5, 2.2), Block(2.5, 1.8, 4, 2.2) };
