@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ExiledToolkit;
 using ExiledToolkit.Game;
 using FloorPlan.Core;
@@ -15,66 +16,222 @@ namespace FloorPlan.Adapters;
 /// with the game's relocation (the one the Layout screen's install plan uses), and a piece that no longer fits its
 /// spot is sent away (see <see cref="Displacement"/>) and taken down the way the game returns furniture to a package,
 /// with what it held dropped where it stood. Only spots a layout touches are looked at, and only at home.
+///
+/// A piece someone is using is never moved: it waits, and the fix runs again once an action ends (ActionManager's
+/// RemoveAction), never on a timer. What one edit did is told in one message when the edit closes.
+///
+/// A spot made for one piece goes away once its piece leaves it: the game's relocation, its move (DoRelocate, which may
+/// swap two pieces, so the spots are settled only when it is done) and its take down (AE_DisableFurniture's
+/// DemolishFurniture) all report the spot a piece left. A spot an install or a move is on its way to stays. None of the
+/// four hooked methods has a relative jump or call in its first 14 bytes.
 /// </summary>
 internal sealed class FurnitureFixer
 {
     private const string Reason = "FloorPlan";
 
+    private static PatchKit? _hooks;
+    private static bool _isInsideMove;
+
     private readonly LiveSpots _live;
     private readonly Action<string> _log;
     private readonly Action<string> _error;
+    private readonly Func<string, bool>? _removeSpot;
     private readonly HashSet<string> _reported = new();
+    private readonly LeftSpots _left = new();
+    private readonly HashSet<long> _waiting = new();
+    private FixTally _unreported = new();
+    private bool _isRetryDue;
+    private bool _mayDisplaceOnRetry;
 
-    public FurnitureFixer(LiveSpots live, Action<string> log, Action<string> error)
+    /// <param name="removeSpot">Takes a spot made for one piece out (LiveSpots). Without it those spots are never removed.</param>
+    public FurnitureFixer(LiveSpots live, Action<string> log, Action<string> error, Func<string, bool>? removeSpot = null)
     {
         _live = live;
         _log = log;
         _error = error;
+        _removeSpot = removeSpot;
+        Active = this;
     }
 
-    /// <summary>Moves furniture with its spots, and sends away what no longer fits when <paramref name="mayDisplace"/>.</summary>
+    /// <summary>The fixer the hooks report to.</summary>
+    public static FurnitureFixer? Active { get; private set; }
+
+    /// <summary>Whether a piece waits to be fixed, or a spot to be removed, and an action has ended since.</summary>
+    public bool IsRetryDue => _isRetryDue;
+
+    public static void Apply(PatchKit hooks)
+    {
+        _hooks = hooks;
+        hooks.Patch(typeof(FurnitureFixer), typeof(ActionManager), nameof(ActionManager.RemoveAction), postfix: nameof(AfterActionEnded),
+            consequence: "furniture that was in use when its spot changed stays where it is until the next change");
+        hooks.Patch(typeof(FurnitureFixer), typeof(InstallPlanManager), nameof(InstallPlanManager.RelocateFurniture), prefix: nameof(BeforeRelocate), postfix: nameof(AfterRelocate),
+            consequence: "a spot made for one piece stays after its piece is moved away");
+        hooks.Patch(typeof(FurnitureFixer), typeof(InstallPlanManager), nameof(InstallPlanManager.DoRelocate), prefix: nameof(BeforeMove), finalizer: nameof(AfterMove),
+            consequence: "a spot made for one piece stays after its piece is moved away");
+        hooks.Patch(typeof(FurnitureFixer), typeof(AE_DisableFurniture), nameof(AE_DisableFurniture.DemolishFurniture), prefix: nameof(BeforeTakeDown), postfix: nameof(AfterTakeDown),
+            consequence: "a spot made for one piece stays after its piece is packed up");
+    }
+
+    /// <summary>
+    /// Moves furniture with its spots, and sends away what no longer fits when <paramref name="mayDisplace"/>. A pass
+    /// with <paramref name="mayDisplace"/> also shows the message for everything done since the last one, so an edit
+    /// shows one message however many changes it had.
+    /// </summary>
     public void Fix(bool mayDisplace)
     {
         try
         {
-            if (LoadedHome() is not { } game) return;
+            if (LoadedHome() is { } game) Run(game, mayDisplace);
 
-            var placed = Read(game);
-            var fixes = FurnitureFixes.Plan(placed.Values, mayDisplace);
-
-            if (fixes.Count == 0) return;
-
-            var tally = new FixTally();
-
-            foreach (var fix in fixes)
-            {
-                if (game.Agents.GetAgent(fix.Id)?.TryCast<Furniture>() is not { } furniture) continue;
-
-                try
-                {
-                    if (fix.Kind == FixKind.Relocate)
-                    {
-                        if (Relocate(game, furniture, fix.Slot)) tally.Relocate();
-                    }
-                    else
-                    {
-                        tally.Sent(Displace(game, furniture, fix.Slot));
-                    }
-                }
-                catch (Exception ex)
-                {
-                    ReportOnce("fixing furniture", ex);
-                }
-            }
-
-            if (tally.IsEmpty) return;
-
-            _log(FixReport.Text(tally, false).Replace("\n", " "));
-            Toast(FixReport.Text(tally, GameLanguage.IsChinese()), tally.Count(Destination.Kept) > 0 ? ToastKind.Warning : ToastKind.Info);
+            SettleSpots();
         }
         catch (Exception ex)
         {
             ReportOnce("checking the furniture on changed spots", ex);
+        }
+
+        if (mayDisplace) ShowReport();
+    }
+
+    /// <summary>
+    /// Tries the waiting pieces and spots again after an action ended. Cheap when nothing is due, so the plugin's
+    /// per frame update may call it.
+    /// </summary>
+    public void RetryIfDue()
+    {
+        if (!_isRetryDue) return;
+
+        _isRetryDue = false;
+
+        if (_waiting.Count > 0)
+        {
+            Fix(_mayDisplaceOnRetry);
+
+            return;
+        }
+
+        SettleSpots();
+    }
+
+    /// <summary>Forgets every waiting piece, spot and message. Called at every start of play.</summary>
+    public void Forget()
+    {
+        _left.Clear();
+        _waiting.Clear();
+        _unreported = new FixTally();
+        _isRetryDue = false;
+    }
+
+    private void Run(Game game, bool mayDisplace)
+    {
+        var placed = Read(game);
+        var fixes = FurnitureFixes.Plan(placed.Values, mayDisplace);
+
+        _waiting.Clear();
+
+        foreach (var fix in fixes)
+        {
+            if (fix.Kind == FixKind.Wait)
+            {
+                _waiting.Add(fix.Id);
+                _log($"furniture on {fix.Slot} is in use, so it waits");
+
+                continue;
+            }
+
+            if (game.Agents.GetAgent(fix.Id)?.TryCast<Furniture>() is not { } furniture) continue;
+
+            try
+            {
+                if (fix.Kind == FixKind.Relocate)
+                {
+                    if (Relocate(game, furniture, fix.Slot)) _unreported.Relocate();
+                }
+                else
+                {
+                    _unreported.Sent(Displace(game, furniture, fix.Slot));
+                }
+            }
+            catch (Exception ex)
+            {
+                ReportOnce("fixing furniture", ex);
+            }
+        }
+
+        _mayDisplaceOnRetry = mayDisplace;
+    }
+
+    /// <summary>Shows what was done since the last message, once.</summary>
+    public void ShowReport()
+    {
+        var tally = _unreported;
+
+        _unreported = new FixTally();
+
+        if (tally.IsEmpty) return;
+
+        _log(FixReport.Text(tally, false).Replace("\n", " "));
+        Toast(FixReport.Text(tally, GameLanguage.IsChinese()), tally.Count(Destination.Kept) > 0 ? ToastKind.Warning : ToastKind.Info);
+    }
+
+    /// <summary>A spot was made for an install that has not happened yet. It goes away if the install never comes.</summary>
+    public void Made(string name) => _left.Made(name);
+
+    /// <summary>Removes the spots made for one piece that nobody stands on and nothing is on its way to.</summary>
+    public void SettleSpots()
+    {
+        if (_left.Count == 0 || _isInsideMove || _removeSpot is not { } remove) return;
+
+        try
+        {
+            if (GameSingleton.Existing<BattleLogicWorld>()?._InstallPlanManager is not { } plans) return;
+
+            foreach (var name in _left.Settle((name, leaver) => plans.FindCellOccupant(name, leaver) != null, PendingPlace.IsAimedAt, remove))
+                _log($"spot {name} has no piece left, so it was removed");
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("removing an empty spot", ex);
+        }
+    }
+
+    private static void AfterActionEnded()
+    {
+        if (Active is not { } fixer || (fixer._waiting.Count == 0 && fixer._left.Count == 0)) return;
+
+        fixer._isRetryDue = true;
+    }
+
+    private static void BeforeRelocate(Furniture __0, string __1) => NoteLeaving(__0, __1);
+
+    private static void AfterRelocate() => Active?.SettleSpots();
+
+    private static void BeforeMove() => _isInsideMove = true;
+
+    private static void AfterMove()
+    {
+        _isInsideMove = false;
+        Active?.SettleSpots();
+    }
+
+    private static void BeforeTakeDown(Furniture __0) => NoteLeaving(__0, null);
+
+    private static void AfterTakeDown() => Active?.SettleSpots();
+
+    /// <summary>Notes the spot made for one piece that a piece is leaving for <paramref name="goingTo"/> (null when it is packed up).</summary>
+    private static void NoteLeaving(Furniture? furniture, string? goingTo)
+    {
+        try
+        {
+            if (Active is not { } fixer || furniture == null) return;
+
+            var name = AgentTools.GetAgentComponent<SlotComponent>(furniture)?._SlotName_k__BackingField;
+
+            if (name != null && name != goingTo) fixer._left.Left(name, furniture.InstanceId);
+        }
+        catch (Exception ex)
+        {
+            _hooks?.Fail("noting the spot a piece left", ex);
         }
     }
 
@@ -109,10 +266,24 @@ internal sealed class FurnitureFixer
             var fits = exists && MoveRules.MayPlace(isMadeForSpot, name, spotType, configId, type, isRoomAllowed, MovePatches.IsAnySpot);
             var spot = exists && _live.IsMoved(name) ? SpotPose(game.Map, name) : null;
 
-            placed[furniture.InstanceId] = new PlacedFurniture(furniture.InstanceId, name, type, exists, fits, PoseOf(furniture), spot);
+            placed[furniture.InstanceId] = new PlacedFurniture(furniture.InstanceId, name, type, exists, fits, PoseOf(furniture), spot, IsInUse(game, furniture));
         }
 
         return placed;
+    }
+
+    /// <summary>Whether someone is using the piece or something on it right now.</summary>
+    private static bool IsInUse(Game game, Furniture furniture)
+    {
+        if (game.World._ActionManager is not { } actions) return false;
+        if (actions.IsFurnitureInAction(furniture.InstanceId)) return true;
+
+        foreach (var child in OnTopOf(game, furniture))
+        {
+            if (actions.IsFurnitureInAction(child.InstanceId)) return true;
+        }
+
+        return false;
     }
 
     private static bool Relocate(Game game, Furniture furniture, string slot)
@@ -308,8 +479,10 @@ internal sealed class FurnitureFixer
     }
 
     /// <summary>
-    /// Sends the furniture the game can't move by itself back to where the game first put it. Without Floor Plan nobody
-    /// could move it off the spot it stands on. A piece whose first place is taken stays.
+    /// Sends the furniture the game can't move by itself back to where the game first put it, and gets every piece off
+    /// the spots made for one piece: back to its first place, or packed up when that is taken. Without Floor Plan nobody
+    /// could move a fixture off the spot it stands on, and the game would load a piece on a spot it no longer has. A
+    /// fixture whose first place is taken stays.
     /// </summary>
     public void SendFixturesBack()
     {
@@ -331,6 +504,8 @@ internal sealed class FurnitureFixer
             {
                 if (ReturnToFirstPlace(game, furniture)) _log($"furniture {furniture.AgentConfigId} went back to where it first stood");
             }
+
+            LeaveFreeSpots(game);
         }
         catch (Exception ex)
         {
@@ -338,16 +513,108 @@ internal sealed class FurnitureFixer
         }
     }
 
+    /// <summary>Whether one piece may go back to where the game first put it, for the Put back button.</summary>
+    public PutBackResult CanPutBack(long furnitureId)
+    {
+        try
+        {
+            if (LoadedHome() is not { } game || game.Agents.GetAgent(furnitureId)?.TryCast<Furniture>() is not { } furniture) return PutBackResult.NoFirstPlace;
+
+            return CanPutBack(game, furniture);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("checking where a piece first stood", ex);
+
+            return PutBackResult.NoFirstPlace;
+        }
+    }
+
+    /// <summary>Puts one piece back where the game first put it, or says why it can't, like its first place being taken.</summary>
+    public PutBackResult PutBack(long furnitureId)
+    {
+        try
+        {
+            if (LoadedHome() is not { } game || game.Agents.GetAgent(furnitureId)?.TryCast<Furniture>() is not { } furniture) return PutBackResult.NoFirstPlace;
+
+            var allowed = CanPutBack(game, furniture);
+
+            if (allowed != PutBackResult.Allowed) return allowed;
+            if (!ReturnToFirstPlace(game, furniture)) return PutBackResult.Failed;
+
+            _log($"furniture {furniture.AgentConfigId} was put back where it first stood");
+            SettleSpots();
+
+            return PutBackResult.Allowed;
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("putting a piece back", ex);
+
+            return PutBackResult.Failed;
+        }
+    }
+
+    private PutBackResult CanPutBack(Game game, Furniture furniture)
+    {
+        var places = FirstPlacesOf(game);
+        var self = places.Pieces.Find(piece => piece.Id == furniture.InstanceId);
+
+        if (self == null) return PutBackResult.NoFirstPlace;
+
+        var row = places.Matched.TryGetValue(self.Id, out var found) ? found : null;
+
+        return FirstPlaces.MayPutBack(self, row, places.Pieces, IsInUse(game, furniture));
+    }
+
+    /// <summary>Gets every piece off the spots made for one piece, before Floor Plan is removed.</summary>
+    private void LeaveFreeSpots(Game game)
+    {
+        var onFreeSpots = new Dictionary<long, Furniture>();
+        var pieces = new List<StandingPiece>();
+
+        foreach (var piece in Standing(game))
+        {
+            if (!FreeSpotName.IsFree(piece.Slot) || game.Agents.GetAgent(piece.Id)?.TryCast<Furniture>() is not { } furniture) continue;
+
+            onFreeSpots[piece.Id] = furniture;
+            pieces.Add(piece);
+        }
+
+        if (pieces.Count == 0) return;
+
+        var stuck = UninstallExits.Run(pieces, piece => ReturnToFirstPlace(game, onFreeSpots[piece.Id]), piece => PackUp(game, onFreeSpots[piece.Id], piece.Slot));
+
+        foreach (var piece in stuck) _error($"furniture {piece.FurnitureId} on {piece.Slot} could not be moved or packed up, so it will be lost without Floor Plan");
+
+        SettleSpots();
+        ShowReport();
+    }
+
+    private bool PackUp(Game game, Furniture furniture, string slot)
+    {
+        var where = Displace(game, furniture, slot);
+
+        _unreported.Sent(where);
+
+        return where != Destination.Kept;
+    }
+
     /// <summary>
-    /// Moves a piece to its place in Config_GuidanceFurniture, the table the game furnishes a new home from. False when it
-    /// has none, stands there already, or its spot is taken or gone.
+    /// Moves a piece to its own place in Config_GuidanceFurniture, the table the game furnishes a new home from. False
+    /// when it has none, stands there already, or another piece stands there.
     /// </summary>
     private static bool ReturnToFirstPlace(Game game, Furniture furniture)
     {
         if (game.World._InstallPlanManager is not { } plans || AgentTools.GetAgentComponent<SlotComponent>(furniture) is not { } slot) return false;
-        if (FirstPlace(game, furniture.AgentConfigId) is not { } first || first._PosPoint_k__BackingField is not { Length: > 0 } point) return false;
-        if (point == slot._SlotName_k__BackingField) return false;
 
+        var places = FirstPlacesOf(game);
+
+        if (places.Pieces.Find(piece => piece.Id == furniture.InstanceId) is not { } self) return false;
+        if (!places.Matched.TryGetValue(self.Id, out var match) || FirstPlaces.MayPutBack(self, match, places.Pieces, false) != PutBackResult.Allowed) return false;
+        if (!places.Rows.TryGetValue(match.RowId, out var first)) return false;
+
+        var point = match.Point;
         var isSpot = first._PosType_k__BackingField == (int)PosType.Building;
         Vector3 position;
         Quaternion rotation;
@@ -375,21 +642,60 @@ internal sealed class FurnitureFixer
         return true;
     }
 
-    /// <summary>The home's row for a piece, for this survivor or for all of them.</summary>
-    private static Config_GuidanceFurniture? FirstPlace(Game game, int configId)
+    /// <summary>
+    /// The home's first places and which piece each belongs to. Worked out again on every call from where the pieces
+    /// stand, so nothing is saved (see <see cref="FirstPlaces"/>).
+    /// </summary>
+    private static HomeFirstPlaces FirstPlacesOf(Game game)
     {
-        if (game.Config._Config_GuidanceFurniture_Dict is not { } rows) return null;
+        var rows = HomeRows(game);
+        var pieces = Standing(game);
+        var distinct = FirstPlaces.Distinct(rows.Values.Select(row => row.Place));
+
+        return new HomeFirstPlaces(pieces, FirstPlaces.Match(pieces, distinct), rows.ToDictionary(entry => entry.Key, entry => entry.Value.Row));
+    }
+
+    /// <summary>The home's rows, for this survivor or for all of them, by row id.</summary>
+    private static Dictionary<int, (FirstPlaceRow Place, Config_GuidanceFurniture Row)> HomeRows(Game game)
+    {
+        var found = new Dictionary<int, (FirstPlaceRow, Config_GuidanceFurniture)>();
+
+        if (game.Config._Config_GuidanceFurniture_Dict is not { } rows) return found;
 
         var survivor = ConfigManager.GetCurrentPlayerSelectId();
 
         foreach (var entry in rows)
         {
-            if (entry.Value is not { } row || row._FurnitureId_k__BackingField != configId) continue;
+            if (entry.Value is not { } row || row._PosPoint_k__BackingField is not { Length: > 0 } point) continue;
             if (row._PlayerSelectId_k__BackingField != 0 && row._PlayerSelectId_k__BackingField != survivor) continue;
-            if (game.Agents.IsHomeMap(row._MapPointID_k__BackingField)) return row;
+            if (!game.Agents.IsHomeMap(row._MapPointID_k__BackingField)) continue;
+
+            var isSpot = row._PosType_k__BackingField == (int)PosType.Building;
+            var hasPose = isSpot ? game.Config.TryGetSlotPose(point, out var position, out var rotation) : game.Config.TryGetMapNodePose(point, out position, out rotation);
+            var at = hasPose ? ToPose(position, rotation) : (Pose?)null;
+
+            found[entry.Key] = (new FirstPlaceRow(entry.Key, row._FurnitureId_k__BackingField, point, at), row);
         }
 
-        return null;
+        return found;
+    }
+
+    /// <summary>Every piece shown in the home, with the spot or point it is on.</summary>
+    private static List<StandingPiece> Standing(Game game)
+    {
+        var pieces = new List<StandingPiece>();
+
+        if (game.Agents.GetAllFurnitures() is not { } all) return pieces;
+
+        foreach (var furniture in all)
+        {
+            if (furniture == null || !furniture._IsShow_k__BackingField) continue;
+            if (AgentTools.GetAgentComponent<SlotComponent>(furniture)?._SlotName_k__BackingField is not { Length: > 0 } slot) continue;
+
+            pieces.Add(new StandingPiece(furniture.InstanceId, furniture.AgentConfigId, slot, PoseOf(furniture)));
+        }
+
+        return pieces;
     }
 
     private static Pose? SpotPose(Config_Map map, string name)
@@ -450,6 +756,9 @@ internal sealed class FurnitureFixer
     }
 
     private sealed record Game(BattleLogicWorld World, ConfigManager Config, AgentManager Agents, LeadingRole Role, Config_Map Map);
+
+    /// <summary>The pieces standing in the home, the first place each one has, and the table rows by id.</summary>
+    private sealed record HomeFirstPlaces(List<StandingPiece> Pieces, Dictionary<long, FirstPlaceRow> Matched, Dictionary<int, Config_GuidanceFurniture> Rows);
 
     /// <summary>The game's side of each place displaced furniture can go. Each answers false when it failed.</summary>
     private sealed class Targets : IDisplaceTargets

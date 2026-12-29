@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace FloorPlan.Core;
@@ -52,4 +53,54 @@ public static class MoveRules
 
         return isAnySpot || (pieceType == 0 && isRoomAllowed);
     }
+
+    /// <summary>
+    /// A light: a piece with no spot type that uses power and has Lamp or Light, capitalized, in its model name. A
+    /// nightstand is no light. Normal furniture that is a lamp already has a Move button and a spot type.
+    /// </summary>
+    public static bool IsLight(int pieceType, bool isElectrical, string? resName) =>
+        pieceType == 0
+        && isElectrical
+        && resName != null
+        && (resName.Contains("Lamp", StringComparison.Ordinal) || resName.Contains("Light", StringComparison.Ordinal));
+
+    /// <summary>
+    /// Whether a piece with no Move button of its own gets one: lights while the lights setting is on, and every movable
+    /// piece while the wider setting is on.
+    /// </summary>
+    public static bool GetsMoveButton(int configId, int pieceType, bool isLight, bool isMovingLights, bool isMovingFixtures) =>
+        IsMovable(configId, pieceType) && ((isLight && isMovingLights) || isMovingFixtures);
+
+    /// <summary>
+    /// The surfaces a piece may be placed on freely, on a spot of its own. A mod's mark decides for its pieces. Lights go
+    /// anywhere and pieces made for wall spots go on walls. Everything else, cooking gear and working equipment included,
+    /// keeps to the normal spots.
+    /// </summary>
+    public static SurfaceSet FreeSurfaces(int configId, int pieceType, bool isLight, SurfaceSet? marked)
+    {
+        if (!IsMovable(configId, pieceType)) return SurfaceSet.None;
+        if (marked is { } mark) return mark;
+        if (isLight) return SurfaceSet.Any;
+
+        return pieceType == SlotTypes.Wall ? SurfaceSet.Wall : SurfaceSet.None;
+    }
+
+    /// <summary>
+    /// The type of the spot made for one piece on a surface. Hanging pieces and pieces with no spot type get a wall
+    /// spot, which does not count as standing on the floor. A floor piece gets its own type. Null when no spot can be
+    /// made for it.
+    /// </summary>
+    public static int? FreeSpotType(int pieceType, Surface surface)
+    {
+        if (surface != Surface.Floor || pieceType == 0) return SlotTypes.Wall;
+
+        return SlotTypes.IsEditable(pieceType) ? pieceType : null;
+    }
+
+    /// <summary>
+    /// Whether a piece may go on a spot made for one piece. The game would let any piece of the spot's type on it, a
+    /// stove on a floor spot made for a cabinet, so this is asked instead of the game.
+    /// </summary>
+    public static bool MayPlaceFree(FreeSpot spot, int pieceType, SurfaceSet surfaces) =>
+        surfaces.Has(spot.Surface) && FreeSpotType(pieceType, spot.Surface) == spot.Type;
 }

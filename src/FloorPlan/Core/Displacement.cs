@@ -82,12 +82,16 @@ public static class Displacement
 /// <param name="Fits">Whether it may be on that spot now (see <see cref="MoveRules.MayPlace"/>).</param>
 /// <param name="At">Where it stands, or null when that could not be read.</param>
 /// <param name="Spot">Where its spot is now, or null when that could not be read.</param>
-public sealed record PlacedFurniture(long Id, string Slot, int SlotType, bool SpotExists, bool Fits, Pose? At, Pose? Spot);
+/// <param name="IsBusy">Whether someone is using it, or something on it, right now.</param>
+public sealed record PlacedFurniture(long Id, string Slot, int SlotType, bool SpotExists, bool Fits, Pose? At, Pose? Spot, bool IsBusy = false);
 
 public enum FixKind
 {
     Relocate,
     Displace,
+
+    /// <summary>It needs a fix but is in use, so it waits until it is free.</summary>
+    Wait,
 }
 
 public sealed record FurnitureFix(long Id, string Slot, FixKind Kind);
@@ -116,16 +120,19 @@ public static class FurnitureFixes
 
             if (!piece.SpotExists || !piece.Fits)
             {
-                if (mayDisplace) fixes.Add(new FurnitureFix(piece.Id, piece.Slot, FixKind.Displace));
+                if (mayDisplace) fixes.Add(new FurnitureFix(piece.Id, piece.Slot, WaitWhileBusy(piece, FixKind.Displace)));
 
                 continue;
             }
 
-            if (piece.At is { } at && piece.Spot is { } spot && !SpotMath.IsSame(at, spot, Meters, Degrees)) fixes.Add(new FurnitureFix(piece.Id, piece.Slot, FixKind.Relocate));
+            if (piece.At is { } at && piece.Spot is { } spot && !SpotMath.IsSame(at, spot, Meters, Degrees)) fixes.Add(new FurnitureFix(piece.Id, piece.Slot, WaitWhileBusy(piece, FixKind.Relocate)));
         }
 
         return fixes;
     }
+
+    /// <summary>A piece in use is never moved out from under the one using it.</summary>
+    private static FixKind WaitWhileBusy(PlacedFurniture piece, FixKind kind) => piece.IsBusy ? FixKind.Wait : kind;
 
     /// <summary>A spot on top of another piece of furniture is named after it with a separator.</summary>
     public static bool IsSubSpot(string slot) => slot.IndexOf('/') >= 0 || slot.IndexOf(':') >= 0;

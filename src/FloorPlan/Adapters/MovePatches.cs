@@ -10,12 +10,14 @@ using RowButtons = Il2CppSystem.Collections.Generic.List<int>;
 namespace FloorPlan.Adapters;
 
 /// <summary>
-/// The AnySpot and MoveFixtures settings, at home only. InstallPlanManager asks two methods whether a piece matches a
+/// The AnySpot, lights and MoveFixtures settings, at home only. InstallPlanManager asks two methods whether a piece matches a
 /// spot, one for moves and one for packages, and ConfigManager whether its room is right; their answers are loosened
 /// here. Furniture with a Move button but no spot type is let onto any spot without a setting, since the game has none
 /// it could go on. A piece without a Move button gets one while the game builds its menu and while it handles the
-/// click: both read the button from the furniture's config row, so the row has it only during those two calls. Static
-/// because Harmony patches have nowhere else to look. Fails soft, reported once.
+/// click: both read the button from the furniture's config row, so the row has it only during those two calls. Lights
+/// get it by default, every other fixture only with MoveFixtures. A spot made for one piece takes only the pieces that may
+/// go on its surface (see <see cref="MoveRules.MayPlaceFree"/>), whatever the game says. Static because Harmony patches
+/// have nowhere else to look. Fails soft, reported once.
 /// </summary>
 internal static class MovePatches
 {
@@ -24,6 +26,8 @@ internal static class MovePatches
     public static bool IsAnySpot { get; private set; }
 
     public static bool IsMovingFixtures { get; private set; }
+
+    public static bool IsMovingLights { get; private set; } = true;
 
     public static void Apply(PatchKit hooks)
     {
@@ -49,6 +53,13 @@ internal static class MovePatches
         IsMovingFixtures = isMovingFixtures;
     }
 
+    /// <summary>Like the other Use, with the lights setting too. Called on the main thread at start and after each change of any of them.</summary>
+    public static void Use(bool isAnySpot, bool isMovingLights, bool isMovingFixtures)
+    {
+        Use(isAnySpot, isMovingFixtures);
+        IsMovingLights = isMovingLights;
+    }
+
     private static void AfterMatchedForMove(string __0, Furniture __1, ref bool __result)
     {
         try
@@ -65,7 +76,7 @@ internal static class MovePatches
     {
         try
         {
-            if (!__result && PendingFurniture(__instance) is > 0 and var configId) __result = MayPlace(false, __0, configId);
+            if ((!__result || FreeSpotName.IsFree(__0)) && PendingFurniture(__instance) is > 0 and var configId) __result = MayPlace(__result, __0, configId);
         }
         catch (Exception ex)
         {
@@ -73,15 +84,16 @@ internal static class MovePatches
         }
     }
 
+    /// <summary>A spot made for one piece belongs to no room, so its room never decides.</summary>
     private static void AfterRoomAllowed(ConfigManager __instance, int __0, string __1, ref bool __result)
     {
-        if (__result || !IsAnySpot) return;
+        if (__result || (!IsAnySpot && !FreeSpotName.IsFree(__1))) return;
 
         try
         {
             if (Row(__instance, __0) is not { } row || !MoveRules.IsMovable(__0, row._SlotType_k__BackingField)) return;
 
-            __result = MoveRules.IsOpenSpot(__1, __instance.GetMapSlotTypeByName(__1)) && HomeCheck.IsHome();
+            __result = (MoveRules.IsOpenSpot(__1, __instance.GetMapSlotTypeByName(__1)) || FreeSpotName.IsFree(__1)) && HomeCheck.IsHome();
         }
         catch (Exception ex)
         {
@@ -115,6 +127,7 @@ internal static class MovePatches
     private static bool MayPlace(bool gameSays, string spot, int configId)
     {
         if (GameSingleton.Existing<ConfigManager>() is not { } config || !HomeCheck.IsHome()) return gameSays;
+        if (FreeSpotName.Read(spot) is { } free) return Row(config, configId) is { } row && MoveRules.MayPlaceFree(free, row._SlotType_k__BackingField, FreeSurfaces(row));
 
         return MoveRules.MayPlace(gameSays, spot, config.GetMapSlotTypeByName(spot), configId, Row(config, configId)?._SlotType_k__BackingField ?? SlotTypes.Door, config.IsFurnitureRoomAllowed(configId, spot), IsAnySpot);
     }
@@ -122,12 +135,13 @@ internal static class MovePatches
     /// <summary>Puts the Move button in the row of a fixture that has none, and returns what was there before, or null when nothing was changed.</summary>
     private static LentRow? Lend(Func<int> configId)
     {
-        if (!IsMovingFixtures) return null;
+        if (!IsMovingFixtures && !IsMovingLights) return null;
 
         try
         {
             if (GameSingleton.Existing<ConfigManager>() is not { } config || Row(config, configId()) is not { } row) return null;
-            if (HasMoveButton(row) || !MoveRules.IsMovable(row._ID_k__BackingField, row._SlotType_k__BackingField) || !HomeCheck.IsHome()) return null;
+            if (HasMoveButton(row) || !MoveRules.GetsMoveButton(row._ID_k__BackingField, row._SlotType_k__BackingField, IsLight(row), IsMovingLights, IsMovingFixtures)) return null;
+            if (!HomeCheck.IsHome()) return null;
 
             var lent = new LentRow(row, row._MoveFunc_k__BackingField);
             var button = new RowButtons();
@@ -160,6 +174,16 @@ internal static class MovePatches
     }
 
     public static bool HasMoveButton(Config_Furniture row) => row._MoveFunc_k__BackingField is { Count: > 0 };
+
+    public static bool IsLight(Config_Furniture row) =>
+        MoveRules.IsLight(row._SlotType_k__BackingField, row._IsElectrical_k__BackingField, row._ResName_k__BackingField);
+
+    /// <summary>The surfaces a piece may be placed on freely, with the marks other mods gave their pieces.</summary>
+    public static SurfaceSet FreeSurfaces(ConfigManager config, int configId) =>
+        Row(config, configId) is { } row ? FreeSurfaces(row) : SurfaceSet.None;
+
+    public static SurfaceSet FreeSurfaces(Config_Furniture row) =>
+        MoveRules.FreeSurfaces(row._ID_k__BackingField, row._SlotType_k__BackingField, IsLight(row), PieceFinder.Marks.Of(row._ID_k__BackingField));
 
     public static Config_Furniture? Row(ConfigManager config, int configId) =>
         config._Config_Furniture_Dict is { } rows && rows.TryGetValue(configId, out var row) ? row : null;
