@@ -55,6 +55,10 @@ public class LightsAndMarksTests
     public void A_light_needs_power_no_spot_type_and_the_capitalized_word()
     {
         Assert.False(MoveRules.IsLight(0, false, "P_Kerosenelamp_001"));
+
+        // The Christmas tree in the game has Lights in its model name but uses no power.
+        Assert.False(MoveRules.IsLight(0, false, "P_XmasM3D_TreeLightsDeco01_Broken"));
+
         Assert.False(MoveRules.IsLight(0, true, "P_Advertisinglight_001"));
         Assert.False(MoveRules.IsLight(SlotTypes.Large, true, "P_FloorLamp_004_S1_M01"));
         Assert.False(MoveRules.IsLight(0, true, null));
