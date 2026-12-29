@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.2
+
+- Changing floors or placing furniture on the Layout screen no longer causes an error after you edit a new spot. The error left spots from the wrong floor on the screen.
+- A new spot shows on the Layout screen right away. Before, you had to close the screen and open it again.
+- Fixed a case where moving a default spot did nothing in the game, and the old spot stayed where it was.
+- `floor-plan.log` now says why a default spot can't be moved.
+
 ## 0.7.1
 
 - You can type a preset's name again.

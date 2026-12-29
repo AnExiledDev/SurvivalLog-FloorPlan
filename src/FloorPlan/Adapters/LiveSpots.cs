@@ -48,6 +48,7 @@ internal sealed class LiveSpots
     private readonly Dictionary<string, Transform> _markers = new();
     private readonly Dictionary<string, Pose> _originalMarkers = new();
     private readonly List<GameObject> _clones = new();
+    private readonly LayoutBoxes _boxes = new(new LayoutScreen());
     private float _rootWait = FirstRootWait;
     private float _nextRootSearch;
 
@@ -87,7 +88,7 @@ internal sealed class LiveSpots
     public bool IsMoved(string name) => _moved.Contains(name) || LiveRows.IsOurs(name) || _laidOutWhileOff.Contains(name);
 
     /// <summary>Whether the loaded home's markers are found and its spots are in place, so its furniture can be checked.</summary>
-    public bool IsHomeReady => _map != IntPtr.Zero && _markersMap == _map && _root != null;
+    public bool IsHomeReady => _map != IntPtr.Zero && !IsRootStale(_map);
 
     /// <summary>
     /// Called every frame: after start-up and each start of play, applies again when the game made a new table or map,
@@ -106,7 +107,7 @@ internal sealed class LiveSpots
         if (!_window.IsOpen(now, StartHook.IsWatching, _isSettled)) return;
 
         if (IsTableNew() || IsMapNew()) Apply();
-        else if (_root == null && _map != IntPtr.Zero && now >= _nextRootSearch) ApplyLoadedHomeSafely();
+        else if (_map != IntPtr.Zero && now >= _nextRootSearch && IsRootStale(_map)) ApplyLoadedHomeSafely();
     }
 
     /// <summary>Called when a game was loaded: look for the markers straight away.</summary>
@@ -117,6 +118,19 @@ internal sealed class LiveSpots
         _root = null;
         _window.Open(Time.unscaledTime);
         Apply();
+    }
+
+    /// <summary>
+    /// Called when the Layout screen opens. The checks after a load are over by then, so a home or a part of it that came
+    /// later gets its spots here. True when the spots were put in again, so the furniture on them needs a look too.
+    /// </summary>
+    public bool LayoutShown()
+    {
+        if (_map == IntPtr.Zero || !IsRootStale(_map) && !IsMissingMarker()) return false;
+
+        Apply();
+
+        return true;
     }
 
     /// <summary>Puts the layouts in, or with false only the default spots (UninstallPrep).</summary>
@@ -136,7 +150,7 @@ internal sealed class LiveSpots
         Apply();
     }
 
-    private bool IsSettled() => _table != IntPtr.Zero && !IsTableNew() && !IsMapNew() && (_map == IntPtr.Zero || _root != null);
+    private bool IsSettled() => _table != IntPtr.Zero && !IsTableNew() && !IsMapNew() && (_map == IntPtr.Zero || !IsRootStale(_map));
 
     private void ApplyLoadedHomeSafely()
     {
@@ -297,7 +311,14 @@ internal sealed class LiveSpots
 
         // The markers are read even without a layout: the editor reads the game's spots through them.
         if (map == null || !FindMarkers(map.Pointer)) return;
-        if (!_isUsingLayouts || Homes.Find(_playerSelectId()) is not { } home || !_layouts.TryGetValue(home.Key, out var layout)) return;
+        if (LoadedLayout() is not { } layout)
+        {
+            _boxes.JoinAll(Array.Empty<string>());
+
+            return;
+        }
+
+        if (IsMissingMarker()) ReadMarkers();
 
         foreach (var spot in layout.Spots)
         {
@@ -310,7 +331,30 @@ internal sealed class LiveSpots
                 ReportOnce("placing a spot in the home", ex);
             }
         }
+
+        _boxes.JoinAll(_clones.ConvertAll(clone => clone.name));
     }
+
+    /// <summary>The layout of the home that is loaded, or null when it has none or the layouts are off.</summary>
+    private FloorLayout? LoadedLayout() =>
+        _isUsingLayouts && Homes.Find(_playerSelectId()) is { } home && _layouts.TryGetValue(home.Key, out var layout) ? layout : null;
+
+    private bool IsRootStale(IntPtr map) => HomeMarkers.IsStale(_root != null ? _root.GetInstanceID() : 0, GameHome.SpotRootInUse(), _markersMap == map);
+
+    /// <summary>Whether the layout changes a spot whose marker isn't there, or is gone.</summary>
+    private bool IsMissingMarker()
+    {
+        if (LoadedLayout() is not { } layout) return false;
+
+        foreach (var spot in layout.Spots)
+        {
+            if (!spot.IsNew && !HasMarker(spot.Name)) return true;
+        }
+
+        return false;
+    }
+
+    private bool HasMarker(string name) => _markers.TryGetValue(name, out var marker) && marker != null;
 
     private void ApplySpot(Config_Map map, EditedSpot spot)
     {
@@ -318,8 +362,17 @@ internal sealed class LiveSpots
 
         if (!spot.IsNew)
         {
-            if (OriginalMarker(spot.Name) is not { } from || !_markers.TryGetValue(spot.Name, out var marker) || marker == null) return;
-            if (OriginalRow(spot.Name) is not { } row || !SlotTypes.IsEditable(row.Type)) return;
+            if (HomeMarkers.WhyNotMoved(HasMarker(spot.Name), OriginalRow(spot.Name)) is { } reason)
+            {
+                if (_reported.Add("move " + spot.Name)) _log($"spot {spot.Name} stays where the game put it: {reason}");
+
+                return;
+            }
+
+            if (OriginalMarker(spot.Name) is not { } from) return;
+
+            var marker = _markers[spot.Name];
+
             if (SpotMath.IsSame(from, spot.Pose, 1e-4, 1e-3)) return;
 
             _moved.Add(spot.Name);
@@ -490,7 +543,7 @@ internal sealed class LiveSpots
     /// </summary>
     private bool FindMarkers(IntPtr map)
     {
-        if (_root != null && _markersMap == map) return true;
+        if (!IsRootStale(map)) return true;
 
         var now = Time.unscaledTime;
 
@@ -512,6 +565,17 @@ internal sealed class LiveSpots
         _rootWait = FirstRootWait;
         _markersMap = map;
 
+        ReadMarkers();
+        _log($"spot markers found: {_markers.Count}");
+
+        return true;
+    }
+
+    /// <summary>Reads the home's markers, and keeps the ones already known. Only ever called with every marker put back.</summary>
+    private void ReadMarkers()
+    {
+        if (_root == null) return;
+
         for (var i = 0; i < _root.childCount; i++)
         {
             var child = _root.GetChild(i);
@@ -527,18 +591,16 @@ internal sealed class LiveSpots
                 continue;
             }
 
-            if (LiveRows.IsGameSpot(name)) _markers.TryAdd(name, child);
+            if (LiveRows.IsGameSpot(name) && !HasMarker(name)) _markers[name] = child;
         }
-
-        _log($"spot markers found: {_markers.Count}");
-
-        return true;
     }
 
     private void RestoreMarkers()
     {
         try
         {
+            _boxes.LeaveAll();
+
             foreach (var clone in _clones)
             {
                 if (clone == null) continue;

@@ -21,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.7.1";
+    private const string Version = "0.7.2";
 
     public override void Load()
     {
@@ -88,6 +88,7 @@ public sealed class Plugin : BasePlugin
         LoadHook.Apply(hooks);
         StartHook.Apply(hooks);
         UnlockPatches.Apply(hooks);
+        UnlockPatches.Shown = session.LayoutShown;
         MovePatches.Apply(hooks);
 
         // Watched before the session below, so uninstall prep checks the furniture by the game's rules.

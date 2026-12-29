@@ -367,6 +367,9 @@ internal sealed class EditorSession
         _fixer.Fix(true);
     }
 
+    /// <summary>Called when the Layout screen opens. The furniture is checked on the next frame, once the screen is up.</summary>
+    public void LayoutShown() => _isFixPending |= _live.LayoutShown();
+
     /// <summary>
     /// Keeps the spots in the game, and after a game is loaded puts its furniture right once the home's spots are in
     /// place: a home saved with spots that have changed since loads its furniture where the spots were.

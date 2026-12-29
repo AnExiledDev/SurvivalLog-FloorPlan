@@ -24,13 +24,15 @@ namespace FloorPlan.Adapters;
 internal static class UnlockPatches
 {
     private const string CubeName = "BuildingPos_Cube";
-    private const string BaseState = "State01";
 
     private static readonly HashSet<string> Revealed = new();
     private static PatchKit? _hooks;
     private static MapNodeSearch? _search;
 
     public static bool IsAllFree { get; private set; }
+
+    /// <summary>Called when the Layout screen has just opened, or was drawn again.</summary>
+    public static Action? Shown { get; set; }
 
     public static void Apply(PatchKit hooks)
     {
@@ -125,6 +127,7 @@ internal static class UnlockPatches
             Revealed.Clear();
             _search = __instance;
             Sync(__instance);
+            Shown?.Invoke();
         }
         catch (Exception ex)
         {
@@ -147,18 +150,12 @@ internal static class UnlockPatches
             if (child.Find(CubeName) is not { } cube || cube.GetComponent<ShowState>() is not { } state) continue;
 
             child.gameObject.SetActive(true);
-            MapNodeSearch.ApplyWallSlotCubePose(name, cube);
-            states[name] = state;
-            search.SetSlotState(name, state, BaseState, "FloorPlan");
+            LayoutScreen.Show(search, states, name, cube, state);
             Revealed.Add(name);
             isChanged = true;
         }
 
-        if (!isChanged) return;
-
-        // The game's filters decide which of the shown boxes the floor in view and a waiting package keep.
-        if (search._pendingFilterSlotType > 0) search.FilterBuildingPosSlots(search._pendingFilterSlotType);
-        else if (search._pendingFilterFloorId > 0) search.OnSwitchFloor(search._pendingFilterFloorId);
+        if (isChanged) LayoutScreen.Filter(search);
     }
 
     /// <summary>Switches off the boxes Floor Plan switched on whose spots are locked again.</summary>

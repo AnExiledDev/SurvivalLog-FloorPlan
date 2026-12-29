@@ -85,10 +85,19 @@ internal sealed class GameHome
     }
 
     /// <summary>
+    /// The holder of the spot boxes in the home on screen. The game keeps the homes it left for later use, so a search over
+    /// the scenes can find an old one: the map the game shows is asked first, and searched for only when there is none yet.
+    /// </summary>
+    public static Transform? SpotRoot() => LayoutScreen.Search()?.MapRootTransform is { } map ? map.Find(SpotRootName) : SearchScenes();
+
+    /// <summary>The object id of the holder in the map on screen, or zero before the game has one or when the map has no spots.</summary>
+    public static int SpotRootInUse() => LayoutScreen.Search()?.MapRootTransform is { } map && map.Find(SpotRootName) is { } root ? root.GetInstanceID() : 0;
+
+    /// <summary>
     /// The map root is a scene's root object or sits one level down; BuildingPos is its child. Transform.Find also finds
     /// switched-off children.
     /// </summary>
-    public static Transform? SpotRoot()
+    private static Transform? SearchScenes()
     {
         for (var s = 0; s < SceneManager.sceneCount; s++)
         {
