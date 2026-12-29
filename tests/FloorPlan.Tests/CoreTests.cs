@@ -69,6 +69,42 @@ public class LayoutTests
     }
 
     [Fact]
+    public void Redo_puts_back_what_undo_took_away()
+    {
+        var layout = new FloorLayout(Homes.Student);
+
+        layout.Add(SlotTypes.Small, Floors.Ground, 1, new Pose(1, 0, 2, 0, 0, 0));
+        layout.Put(layout.Find("FloorPlan_student_01")! with { Pose = new Pose(3, 0, 2, 0, 90, 0) });
+
+        Assert.False(layout.CanRedo);
+        Assert.True(layout.Undo());
+        Assert.True(layout.CanRedo);
+        Assert.Equal(new Pose(1, 0, 2, 0, 0, 0), layout.Find("FloorPlan_student_01")!.Pose);
+        Assert.True(layout.Undo());
+        Assert.Empty(layout.Spots);
+
+        Assert.True(layout.Redo());
+        Assert.True(layout.Redo());
+        Assert.Equal(new Pose(3, 0, 2, 0, 90, 0), layout.Find("FloorPlan_student_01")!.Pose);
+        Assert.False(layout.Redo());
+        Assert.True(layout.CanUndo);
+    }
+
+    [Fact]
+    public void A_new_change_after_an_undo_clears_redo()
+    {
+        var layout = new FloorLayout(Homes.Student);
+
+        layout.Add(SlotTypes.Small, Floors.Ground, 1, default);
+        layout.Undo();
+        layout.Add(SlotTypes.Medium, Floors.Ground, 1, default);
+
+        Assert.False(layout.CanRedo);
+        Assert.False(layout.Redo());
+        Assert.Equal(SlotTypes.Medium, Assert.Single(layout.Spots).Type);
+    }
+
+    [Fact]
     public void The_highest_number_survives_the_file()
     {
         var layout = new FloorLayout(Homes.Student);
@@ -186,6 +222,28 @@ public class LayoutTests
 
         Assert.StartsWith(error, read.Error);
         Assert.Empty(read.Spots);
+    }
+
+    [Theory]
+    [InlineData("{\"format\": 2, \"spots\": []}", 2)]
+    [InlineData("{\"format\": 0, \"spots\": []}", 0)]
+    [InlineData("{\"spots\": []}", null)]
+    public void A_file_in_a_format_this_version_does_not_know_is_reported_as_such_and_not_as_an_empty_layout(string text, int? format)
+    {
+        var read = LayoutFile.Read(text);
+
+        Assert.True(read.IsUnknownFormat);
+        Assert.Equal(format, read.FileFormat);
+        Assert.NotNull(read.Error);
+    }
+
+    [Theory]
+    [InlineData("{")]
+    [InlineData("[]")]
+    [InlineData("{\"format\": 1, \"spots\": []}")]
+    public void A_broken_file_or_one_this_version_wrote_is_not_an_unknown_format(string text)
+    {
+        Assert.False(LayoutFile.Read(text).IsUnknownFormat);
     }
 
     [Fact]

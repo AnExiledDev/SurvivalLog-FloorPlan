@@ -16,6 +16,19 @@ public sealed record Snapped(Pose Pose, IReadOnlyList<GuideLine> Guides);
 public readonly record struct AxisWay(int Axis, int Sign);
 
 /// <summary>
+/// What a floor snap holds on to during a drag: the way to the wall it went flush with and that wall's face (as
+/// <see cref="Align.Snap(Pose, Footprint, bool, IReadOnlyList{Block}, SnapSettings, FloorHold)"/> measures it), and the
+/// edges it lined up with. Start a drag with <see cref="None"/>.
+/// </summary>
+public readonly record struct FloorHold(AxisWay? Wall, double WallFace, SnapHold Edges)
+{
+    public static readonly FloorHold None = default;
+}
+
+/// <summary>A floor snap's result: the pose, a line for the wall and for each axis it lined up on (null for none), and the hold.</summary>
+public readonly record struct FloorSnap(Pose Pose, GuideLine? WallGuide, GuideLine? GuideX, GuideLine? GuideZ, FloorHold Hold);
+
+/// <summary>
 /// The editor's lining-up tools, on spot boxes and walls as flat rectangles on the floor. A spot's back is its own +z
 /// side: the game's spots stand with that side against a wall and are used from the other side. Next to a wall a
 /// spot goes flush; next to another spot it keeps a tiny gap, so two boxes never share an edge.
@@ -177,13 +190,86 @@ public static class Align
 
     private readonly record struct EdgeHit(double Shift, GuideLine Guide);
 
+    /// <summary>
+    /// Where a spot being placed lands, as <see cref="Snap(Pose, Footprint, bool, IReadOnlyList{Block})"/> does, with
+    /// catch and hold. The wall it went flush with is kept until it is out of reach by more than the hold adds to the
+    /// catch, so a spot near a corner does not flip between two walls. The axes the wall leaves free line up through
+    /// <see cref="SurfaceSnap"/>. Pass the hold it gives back into the next call of the same drag.
+    /// </summary>
+    public static FloorSnap Snap(Pose raw, Footprint footprint, bool canFaceWall, IReadOnlyList<Block> blocks, SnapSettings settings, FloorHold hold)
+    {
+        var pose = raw;
+        WallHit? wall = null;
+        GuideLine? wallGuide = null;
+
+        if (canFaceWall)
+        {
+            var keepReach = WallReach + Math.Max(0, settings.Hold - settings.Catch);
+
+            wall = hold.Wall is { } heldWay ? NearestWall(raw, footprint, blocks, heldWay, hold.WallFace, keepReach) : null;
+            wall ??= NearestWall(raw, footprint, blocks);
+        }
+
+        if (wall is { } found)
+        {
+            pose = Moved(raw with { Ry = BackToward(found.Way) }, found.Way, found.Gap);
+            wallGuide = WallGuide(footprint.Around(pose), found.Way, found.Face);
+        }
+
+        var box = footprint.Around(pose);
+        var rect = new SnapRect(box.MinX, box.MinZ, box.MaxX, box.MaxZ);
+        var lockedAxis = wall?.Way.Axis;
+        var edges = SurfaceSnap.Snap(rect, new BlockTargets(blocks), settings, hold.Edges, false, lockedAxis != 0, lockedAxis != 1);
+
+        pose = pose.Moved(edges.Rect.MinU - rect.MinU, 0, edges.Rect.MinV - rect.MinV);
+
+        return new FloorSnap(
+            pose,
+            wallGuide,
+            edges.U is { } alongX ? EdgeGuide(0, alongX, edges.Rect) : null,
+            edges.V is { } alongZ ? EdgeGuide(1, alongZ, edges.Rect) : null,
+            new FloorHold(wall?.Way, wall?.Face ?? 0, edges.Hold));
+    }
+
+    /// <summary>
+    /// The floor a spot or piece covers at that pose, tilt included. A piece made for a wall and hung from the ceiling
+    /// lies on its back, so its outline is its height, not its depth.
+    /// </summary>
+    public static FloorRect Outline(Pose pose, PieceSize size) => size.Tilted(pose.Rx, pose.Rz).Footprint.Around(pose);
+
+    /// <summary>The line along a spot edge or wall a free axis lined up with, from the piece across to what it met.</summary>
+    private static GuideLine EdgeGuide(int axis, SnapMatch match, SnapRect piece)
+    {
+        var other = match.With.Rect;
+        var from = Math.Min(piece.Lo(1 - axis), other.Lo(1 - axis));
+        var to = Math.Max(piece.Hi(1 - axis), other.Hi(1 - axis));
+
+        // A wall runs on past the piece: the line shows only the stretch beside it, as the wall line does.
+        if (match.With.Kind == SnapKind.Solid)
+        {
+            from = piece.Lo(1 - axis) - GuideOverhang;
+            to = piece.Hi(1 - axis) + GuideOverhang;
+        }
+
+        return axis == 0 ? new GuideLine(match.Line, from, match.Line, to) : new GuideLine(from, match.Line, to, match.Line);
+    }
+
     /// <summary>The nearest wall face within reach of the box turned back to it, on a side of the spot's point.</summary>
-    private static WallHit? NearestWall(Pose raw, Footprint footprint, IReadOnlyList<Block> blocks)
+    private static WallHit? NearestWall(Pose raw, Footprint footprint, IReadOnlyList<Block> blocks) =>
+        NearestWall(raw, footprint, blocks, null, 0, WallReach);
+
+    /// <summary>
+    /// The nearest wall face within that reach, looking only at the one way and face given when there is a way: that is
+    /// the wall a drag is held to.
+    /// </summary>
+    private static WallHit? NearestWall(Pose raw, Footprint footprint, IReadOnlyList<Block> blocks, AxisWay? onlyWay, double onlyFace, double reach)
     {
         WallHit? best = null;
 
-        foreach (var way in new[] { new AxisWay(0, 1), new AxisWay(0, -1), new AxisWay(1, 1), new AxisWay(1, -1) })
+        foreach (var way in Ways)
         {
+            if (onlyWay is { } only && only != way) continue;
+
             var box = footprint.Around(raw with { Ry = BackToward(way) });
             var point = way.Sign * (way.Axis == 0 ? raw.X : raw.Z);
             var across = (Lo(box, 1 - way.Axis), Hi(box, 1 - way.Axis));
@@ -199,13 +285,37 @@ public static class Align
 
                 var gap = face - Front(box, way);
 
-                if (Math.Abs(gap) > WallReach || (best is { } known && Math.Abs(known.Gap) <= Math.Abs(gap))) continue;
+                if (onlyWay != null && Math.Abs(face * way.Sign - onlyFace) > Tolerance) continue;
+                if (Math.Abs(gap) > reach || (best is { } known && Math.Abs(known.Gap) <= Math.Abs(gap))) continue;
 
                 best = new WallHit(way, gap, face * way.Sign);
             }
         }
 
         return best;
+    }
+
+    private static readonly AxisWay[] Ways = { new(0, 1), new(0, -1), new(1, 1), new(1, -1) };
+
+    /// <summary>The blocks as snap targets, made as they are read: walls are solid, spots are pieces.</summary>
+    private readonly struct BlockTargets : ISnapTargets
+    {
+        private readonly IReadOnlyList<Block> _blocks;
+
+        public BlockTargets(IReadOnlyList<Block> blocks) => _blocks = blocks;
+
+        public int Count => _blocks.Count;
+
+        public SnapTarget this[int index]
+        {
+            get
+            {
+                var block = _blocks[index];
+                var area = block.Area;
+
+                return new SnapTarget(new SnapRect(area.MinX, area.MinZ, area.MaxX, area.MaxZ), block.IsWall ? SnapKind.Solid : SnapKind.Piece);
+            }
+        }
     }
 
     /// <summary>The smallest shift along that axis that lines the box up with a wall or a nearby spot, within reach.</summary>

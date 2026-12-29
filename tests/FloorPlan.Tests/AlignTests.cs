@@ -205,6 +205,53 @@ public class AlignTests
         Assert.Equal(raw, snapped.Pose);
         Assert.Empty(snapped.Guides);
     }
+
+    [Fact]
+    public void A_spot_held_to_a_wall_stays_on_it_a_little_past_where_it_was_caught()
+    {
+        var walls = new[] { Wall(-3, 2, 3, 2.2) };
+        var caught = Align.Snap(new Pose(0, 0, 1.1, 0, 45, 0), Small, true, walls, SnapSettings.Default, FloorHold.None);
+        var held = Align.Snap(new Pose(0, 0, 0.95, 0, 45, 0), Small, true, walls, SnapSettings.Default, caught.Hold);
+        var fresh = Align.Snap(new Pose(0, 0, 0.95, 0, 45, 0), Small, true, walls, SnapSettings.Default, FloorHold.None);
+        var letGo = Align.Snap(new Pose(0, 0, 0.9, 0, 45, 0), Small, true, walls, SnapSettings.Default, held.Hold);
+
+        Assert.Equal(1.5, caught.Pose.Z, 9);
+        Assert.Equal(0, caught.Pose.Ry);
+        Assert.NotNull(caught.WallGuide);
+        Assert.Equal(1.5, held.Pose.Z, 9);
+        Assert.Equal(45, fresh.Pose.Ry);
+        Assert.Equal(45, letGo.Pose.Ry);
+        Assert.Null(letGo.WallGuide);
+        Assert.Null(letGo.Hold.Wall);
+    }
+
+    [Fact]
+    public void A_spot_lines_up_beside_another_within_the_catch_and_stays_lined_up_to_the_hold()
+    {
+        var spots = new[] { Spot(2, 0, 3, 1) };
+        var caught = Align.Snap(new Pose(1.4, 0, 0.5, 0, 0, 0), Small, true, spots, SnapSettings.Default, FloorHold.None);
+        var held = Align.Snap(new Pose(1.35, 0, 0.5, 0, 0, 0), Small, true, spots, SnapSettings.Default, caught.Hold);
+        var fresh = Align.Snap(new Pose(1.35, 0, 0.5, 0, 0, 0), Small, true, spots, SnapSettings.Default, FloorHold.None);
+        var letGo = Align.Snap(new Pose(1.29, 0, 0.5, 0, 0, 0), Small, true, spots, SnapSettings.Default, held.Hold);
+
+        Assert.Equal(2 - Align.SpotGap - 0.5, caught.Pose.X, 9);
+        Assert.Equal(2 - Align.SpotGap, caught.GuideX!.Value.X1, 9);
+        Assert.Equal(2 - Align.SpotGap - 0.5, held.Pose.X, 9);
+        Assert.Equal(1.35, fresh.Pose.X, 9);
+        Assert.Equal(1.29, letGo.Pose.X, 9);
+        Assert.Null(letGo.GuideX);
+    }
+
+    [Fact]
+    public void Turning_snap_off_in_the_settings_leaves_a_spot_where_it_was_dropped_beside_another()
+    {
+        var off = new SnapSettings(0, 0);
+        var snapped = Align.Snap(new Pose(1.45, 0, 0.53, 0, 0, 0), Small, false, new[] { Spot(2, 0, 3, 1) }, off, FloorHold.None);
+
+        Assert.Equal(new Pose(1.45, 0, 0.53, 0, 0, 0), snapped.Pose);
+        Assert.Null(snapped.GuideX);
+        Assert.Null(snapped.GuideZ);
+    }
 }
 
 /// <summary>The home's colliders that count as walls: thin, long, standing on the floor and running along the axes.</summary>

@@ -47,6 +47,32 @@ public static class Nudge
         };
     }
 
+    /// <summary>
+    /// The move for one press of a piece on a wall facing the turn ry. Left and right go along the wall, the way they
+    /// look from the camera; forward and up go up the wall, back and down go down it. A piece never leaves its wall.
+    /// </summary>
+    public static (double Dx, double Dy, double Dz) OnWall(NudgeDirection direction, int step, double ry, double cameraForwardX, double cameraForwardZ)
+    {
+        var distance = Distances[ClampStep(step)];
+        var radians = ry * Math.PI / 180.0;
+
+        // The piece's right on the floor is the camera's right while the camera looks at the wall. Seen from behind the
+        // wall, right is the other way.
+        var (alongX, alongZ) = (Math.Cos(radians), -Math.Sin(radians));
+        var (rightX, rightZ) = (cameraForwardZ, -cameraForwardX);
+
+        if (double.IsFinite(rightX) && double.IsFinite(rightZ) && alongX * rightX + alongZ * rightZ < 0) (alongX, alongZ) = (-alongX, -alongZ);
+
+        return direction switch
+        {
+            NudgeDirection.Right => (alongX * distance, 0, alongZ * distance),
+            NudgeDirection.Left => (-alongX * distance, 0, -alongZ * distance),
+            NudgeDirection.Forward or NudgeDirection.Up => (0, distance, 0),
+            NudgeDirection.Back or NudgeDirection.Down => (0, -distance, 0),
+            _ => (0, 0, 0),
+        };
+    }
+
     /// <summary>The world axis closest to the camera's facing; straight down or unknown reads as the world's forward.</summary>
     public static (double X, double Z) SnapToAxis(double x, double z)
     {

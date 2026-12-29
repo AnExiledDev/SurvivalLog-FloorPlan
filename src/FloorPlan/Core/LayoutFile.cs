@@ -49,7 +49,13 @@ public static class LayoutFile
             var root = document.RootElement;
 
             if (root.ValueKind != JsonValueKind.Object) return new LayoutRead(spots, 0, "not a layout file", 0);
-            if (!TryInt(root, "format", out var number) || number != Format) return new LayoutRead(spots, 0, "unknown format", 0);
+            if (!TryInt(root, "format", out var number) || number != Format)
+            {
+                var given = TryInt(root, "format", out _) ? number : (int?)null;
+
+                return new LayoutRead(spots, 0, "unknown format", 0) { IsUnknownFormat = true, FileFormat = given };
+            }
+
             var highest = TryInt(root, "highestNumber", out var kept) && kept > 0 ? kept : 0;
 
             if (!root.TryGetProperty("spots", out var list) || list.ValueKind != JsonValueKind.Array) return new LayoutRead(spots, 0, null, highest);
@@ -153,4 +159,14 @@ public static class LayoutFile
 /// What reading a layout file gave: the spots, how many entries were left out, why the file as a whole could not be read
 /// (null when it could), and the highest number a new spot has had (0 in a file from before it was kept).
 /// </summary>
-public sealed record LayoutRead(IReadOnlyList<EditedSpot> Spots, int Skipped, string? Error, int HighestNumber);
+public sealed record LayoutRead(IReadOnlyList<EditedSpot> Spots, int Skipped, string? Error, int HighestNumber)
+{
+    /// <summary>
+    /// The file is a layout this version cannot read, most likely made by a newer version of the mod. It is not an empty
+    /// layout: saving over it would lose it, so leave the file as it is.
+    /// </summary>
+    public bool IsUnknownFormat { get; init; }
+
+    /// <summary>The format number such a file gives, or null when it gives none.</summary>
+    public int? FileFormat { get; init; }
+}

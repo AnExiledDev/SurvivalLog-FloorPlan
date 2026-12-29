@@ -32,7 +32,7 @@ public static class Walls
     /// <summary>The floor the wall covers, or null when the piece is no wall standing on a floor at that height.</summary>
     public static FloorRect? AsWall(WallPiece piece, double floorY)
     {
-        if (piece.MaxY <= floorY + BandLow || piece.MinY >= floorY + BandHigh) return null;
+        if (!CrossesBand(piece.MinY, piece.MaxY, floorY)) return null;
 
         var ab = Length(piece.A, piece.B);
         var bc = Length(piece.B, piece.C);
@@ -50,6 +50,19 @@ public static class Walls
 
         return new FloorRect(xs.Min(), zs.Min(), xs.Max(), zs.Max());
     }
+
+    /// <summary>
+    /// Whether something reaching from bottom to top stands on the floor at that height: it crosses the band just over
+    /// it. A wall of the floor above or below, whose collider the game leaves on while that floor is hidden, does not.
+    /// </summary>
+    public static bool CrossesBand(double bottom, double top, double floorY) => top > floorY + BandLow && bottom < floorY + BandHigh;
+
+    /// <summary>
+    /// The whole box, height kept and at any angle, for hanging things on, or null when it does not stand on the floor at
+    /// that height. Unlike <see cref="AsWall"/> it keeps short, thick and slanted walls: each of their sides is a face.
+    /// </summary>
+    public static WallBox? AsBox(WallPiece piece, double floorY) =>
+        CrossesBand(piece.MinY, piece.MaxY, floorY) ? WallBox.From(piece) : null;
 
     /// <summary>The height of a floor (map): the middle height of the game's spots standing on it, or null when it has none.</summary>
     public static double? FloorY(IEnumerable<GameSpot> spots, int map)

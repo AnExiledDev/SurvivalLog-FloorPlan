@@ -17,6 +17,7 @@ public sealed class FloorLayout
     public const int MaxNumber = 999;
 
     private readonly List<List<EditedSpot>> _undo = new();
+    private readonly List<List<EditedSpot>> _redo = new();
     private List<EditedSpot> _spots;
 
     public FloorLayout(Home home, IEnumerable<EditedSpot>? spots = null, int highestNumber = 0)
@@ -37,6 +38,8 @@ public sealed class FloorLayout
     public IReadOnlyList<EditedSpot> Spots => _spots;
 
     public bool CanUndo => _undo.Count > 0;
+
+    public bool CanRedo => _redo.Count > 0;
 
     public int NewCount => _spots.FindAll(spot => spot.IsNew).Count;
 
@@ -94,8 +97,21 @@ public sealed class FloorLayout
     {
         if (_undo.Count == 0) return false;
 
+        _redo.Add(_spots);
         _spots = _undo[^1];
         _undo.RemoveAt(_undo.Count - 1);
+
+        return true;
+    }
+
+    /// <summary>Puts back the last edit undone. Any new edit after an undo clears what can be put back.</summary>
+    public bool Redo()
+    {
+        if (_redo.Count == 0) return false;
+
+        _undo.Add(_spots);
+        _spots = _redo[^1];
+        _redo.RemoveAt(_redo.Count - 1);
 
         return true;
     }
@@ -146,6 +162,7 @@ public sealed class FloorLayout
 
     private void Remember()
     {
+        _redo.Clear();
         _undo.Add(new List<EditedSpot>(_spots));
 
         if (_undo.Count > MaxUndo) _undo.RemoveAt(0);

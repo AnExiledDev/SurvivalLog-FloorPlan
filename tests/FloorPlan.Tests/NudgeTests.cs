@@ -42,4 +42,32 @@ public class NudgeTests
         Assert.Equal(0, Nudge.ClampStep(-3));
         Assert.Equal(2, Nudge.ClampStep(9));
     }
+
+    [Fact]
+    public void On_a_wall_left_and_right_go_along_it_as_the_camera_sees_it_and_up_and_down_go_up_it()
+    {
+        // A piece on a wall it backs onto at +z, the camera looking at that wall.
+        Assert.Equal((0.1, 0.0, 0.0), Nudge.OnWall(NudgeDirection.Right, 1, 0, 0, 1));
+        Assert.Equal((-0.1, 0.0, 0.0), Nudge.OnWall(NudgeDirection.Left, 1, 0, 0, 1));
+        Assert.Equal((0.0, 0.1, 0.0), Nudge.OnWall(NudgeDirection.Up, 1, 0, 0, 1));
+        Assert.Equal((0.0, 0.1, 0.0), Nudge.OnWall(NudgeDirection.Forward, 1, 0, 0, 1));
+        Assert.Equal((0.0, -1.0, 0.0), Nudge.OnWall(NudgeDirection.Down, 2, 0, 0, 1));
+        Assert.Equal((0.0, -0.1, 0.0), Nudge.OnWall(NudgeDirection.Back, 1, 0, 0, 1));
+    }
+
+    [Fact]
+    public void On_a_wall_seen_from_behind_right_is_still_the_camera_s_right()
+    {
+        Assert.Equal((-0.1, 0.0, 0.0), Nudge.OnWall(NudgeDirection.Right, 1, 0, 0, -1));
+    }
+
+    [Fact]
+    public void On_a_turned_wall_a_nudge_never_leaves_the_wall()
+    {
+        var (dx, dy, dz) = Nudge.OnWall(NudgeDirection.Right, 1, 90, 1, 0);
+
+        Assert.Equal(0, dx, 9);
+        Assert.Equal(0, dy, 9);
+        Assert.Equal(-0.1, dz, 9);
+    }
 }
