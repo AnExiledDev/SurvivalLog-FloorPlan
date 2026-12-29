@@ -70,6 +70,21 @@
       "zh": "不能放在那里。",
       "text": "거기에는 놓을 수 없습니다."
     },
+    "FloorPlan.Texts.Notes.coversWindow": {
+      "en": "A piece can't cover a window.",
+      "zh": "家具不能挡住窗户。",
+      "text": "창문을 가리는 곳에는 놓을 수 없습니다."
+    },
+    "FloorPlan.Texts.Notes.tooTall": {
+      "en": "It's too tall for this wall.",
+      "zh": "它太高，这面墙放不下。",
+      "text": "이 벽에 걸기에는 너무 높습니다."
+    },
+    "FloorPlan.Texts.Notes.wallFaces": {
+      "en": "A spot on a wall always faces the room, so it can't be turned.",
+      "zh": "墙上的家具槽位始终朝向房间，无法旋转。",
+      "text": "벽에 있는 슬롯은 항상 방 쪽을 향하므로 돌릴 수 없습니다."
+    },
     "FloorPlan.Texts.Redo": {
       "en": "Redo",
       "zh": "重做",

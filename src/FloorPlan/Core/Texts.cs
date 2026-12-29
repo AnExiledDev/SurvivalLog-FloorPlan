@@ -70,6 +70,9 @@ public static class Texts
         public const string PutBackNoFirst = "putBackNoFirst";
         public const string PutBackFailed = "putBackFailed";
         public const string CantPlace = "cantPlace";
+        public const string CoversWindow = "coversWindow";
+        public const string TooTall = "tooTall";
+        public const string WallFaces = "wallFaces";
     }
 
     public static readonly IReadOnlyDictionary<string, Phrase> Notes = new Dictionary<string, Phrase>
@@ -134,6 +137,9 @@ public static class Texts
         [Keys.PutBackNoFirst] = new("This home has no first place for it.", "这个家里没有它原来的位置。"),
         [Keys.PutBackFailed] = new("It could not be moved back.", "无法把它移回原处。"),
         [Keys.CantPlace] = new("You can't place it there.", "不能放在那里。"),
+        [Keys.CoversWindow] = new("A piece can't cover a window.", "家具不能挡住窗户。"),
+        [Keys.TooTall] = new("It's too tall for this wall.", "它太高，这面墙放不下。"),
+        [Keys.WallFaces] = new("A spot on a wall always faces the room, so it can't be turned.", "墙上的家具槽位始终朝向房间，无法旋转。"),
     };
 
     /// <summary>What each kind of problem Check floor finds says about its spot.</summary>

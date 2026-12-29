@@ -30,7 +30,31 @@ public enum BesideSide
 }
 
 /// <summary>Where a click on the floor would put a spot while placing, and the lines that show what it lined up with.</summary>
-public sealed record Placement(int Type, int Map, Pose Pose, IReadOnlyList<GuideLine> Guides);
+public sealed record Placement(int Type, int Map, Pose Pose, IReadOnlyList<GuideLine> Guides)
+{
+    public Surface Surface { get; init; } = Surface.Floor;
+
+    /// <summary>The lines on a wall. Null on the floor, where <see cref="Guides"/> has them.</summary>
+    public IReadOnlyList<SurfaceGuide>? WallGuides { get; init; }
+
+    /// <summary>Why it can't go there, None when it can.</summary>
+    public AimProblem Problem { get; init; }
+
+    /// <summary>Every line to draw, wherever it lies.</summary>
+    public IReadOnlyList<SurfaceGuide> Lines
+    {
+        get
+        {
+            if (WallGuides != null) return WallGuides;
+
+            var lines = new SurfaceGuide[Guides.Count];
+
+            for (var i = 0; i < lines.Length; i++) lines[i] = SurfaceGuide.OnFloor(Guides[i], Pose.Y);
+
+            return lines;
+        }
+    }
+}
 
 /// <summary>
 /// The spot in the hand while it is placed or dragged: the one being moved (by name) or a new one of its type. It
@@ -49,6 +73,12 @@ public sealed record Held(string? Name, int Type, double GrabX, double GrabZ, do
 
     /// <summary>What snapping caught on the last aim of a drag, passed into the next one.</summary>
     public FloorHold Hold { get; init; }
+
+    /// <summary>How far a wall spot's middle is from the mouse along the wall and up it.</summary>
+    public (double U, double V) WallGrab { get; init; }
+
+    /// <summary>What the last aim at a wall caught.</summary>
+    public AimHold WallHold { get; init; }
 }
 
 /// <summary>What an editor action did: whether the layout changed (so it is saved and redrawn) and the line the bar shows.</summary>
@@ -188,8 +218,9 @@ public sealed class Editor
     /// <summary>
     /// Takes a spot in the hand to drag it, from the floor point (x, z) where the mouse pressed on it. The spot keeps
     /// that distance from the mouse while it is dragged, so it does not jump to put its middle under the mouse.
+    /// The point is null when there is no floor behind the spot, and its middle then goes under the mouse on a floor.
     /// </summary>
-    public Outcome Grab(string name, double x, double z)
+    public Outcome Grab(string name, double? x, double? z, SurfaceRay? ray = null)
     {
         if (Mode is not ClickMode.Picking) return Outcome.Unchanged(Texts.Keys.ClickTheFloor);
         if (SpotNamed(name) is not { } spot) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
@@ -197,7 +228,7 @@ public sealed class Editor
 
         Selected = name;
         Mode = new ClickMode.Placing(null);
-        Hand = new Held(name, spot.Type, spot.Pose.X - x, spot.Pose.Z - z, 0, 0, true);
+        Hand = new Held(name, spot.Type, spot.Pose.X - (x ?? spot.Pose.X), spot.Pose.Z - (z ?? spot.Pose.Z), 0, 0, true) { WallGrab = WallGrabOf(spot, ray) };
 
         return Outcome.Unchanged(Texts.Keys.Dragging);
     }
@@ -227,14 +258,84 @@ public sealed class Editor
         if (Mode is not ClickMode.Placing) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
         if (!Floors.IsKnown(map)) return Outcome.Unchanged(Texts.Keys.NotAFloor);
 
-        if (Aim(x, y, z, map, snap) == null)
-        {
-            Cancel();
+        return AimedDrop(Aim(x, y, z, map, snap));
+    }
 
-            return Outcome.Unchanged(Texts.Keys.SelectFirst);
+    /// <summary>A click while placing, with the mouse on that ray. See <see cref="Aim(SurfaceRay, SurfaceHit?, int, bool)"/>.</summary>
+    public Outcome Click(SurfaceRay ray, SurfaceHit? floor, int viewMap, bool snap)
+    {
+        if (Mode is ClickMode.Aligning) return Outcome.Unchanged(Texts.Keys.AlignClickSpot);
+        if (Mode is not ClickMode.Placing) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
+
+        var place = Aim(ray, floor, viewMap, snap);
+
+        return place == null && floor == null ? Outcome.Unchanged(Texts.Keys.NotAFloor) : AimedDrop(place);
+    }
+
+    private Outcome AimedDrop(Placement? place)
+    {
+        if (place != null) return Drop();
+
+        Cancel();
+
+        return Outcome.Unchanged(Texts.Keys.SelectFirst);
+    }
+
+    /// <summary>
+    /// Points the spot in the hand along the mouse ray. A wall spot goes on the wall under the mouse, back to it, and
+    /// lines up with the wall spots and windows there. Away from a wall, and for every other spot, it goes by the floor
+    /// point as before. Null when the ray meets neither.
+    /// </summary>
+    public Placement? Aim(SurfaceRay ray, SurfaceHit? floor, int viewMap, bool snap)
+    {
+        if (Mode is ClickMode.Placing && Hand is { Type: SlotTypes.Wall } hand && WallScene(floor?.Map ?? viewMap, hand.Name) is { } scene)
+        {
+            var grip = new AimGrip(hand.WallGrab.U, hand.WallGrab.V, 0, 0, 0, false);
+
+            if (SurfaceAim.At(ray, floor, WallSpot, scene, grip, snap, Snapping, hand.WallHold) is { } aimed)
+            {
+                var placement = new Placement(hand.Type, aimed.Map, aimed.Pose, Array.Empty<GuideLine>())
+                {
+                    Surface = Surface.Wall,
+                    WallGuides = aimed.Guides,
+                    Problem = aimed.Problem,
+                };
+
+                Hand = hand with { Aimed = placement, WallHold = aimed.Hold };
+
+                return placement;
+            }
+
+            Hand = hand with { WallHold = AimHold.None };
         }
 
-        return Drop();
+        return floor is { } hit ? Aim(hit.Point.X, hit.Point.Y, hit.Point.Z, hit.Map, snap) : null;
+    }
+
+    private static readonly AimPiece WallSpot = new(SlotTypes.Wall, PieceSize.OfType(SlotTypes.Wall), SurfaceSet.Wall);
+
+    private (double U, double V) WallGrabOf(EditedSpot spot, SurfaceRay? ray)
+    {
+        if (spot.Type != SlotTypes.Wall || ray is not { } mouse || Around.WallSetOf?.Invoke(spot.Map) is not { } walls) return (0, 0);
+
+        return walls.Hit(mouse, spot.Map, null, true) is { } hit ? SurfaceAim.GrabOn(hit, spot.Pose, WallSpot.Size) : (0, 0);
+    }
+
+    /// <summary>The walls of a floor and the wall spots, windows and doors a wall spot lines up with there.</summary>
+    private AimScene? WallScene(int map, string? moving)
+    {
+        if (!Floors.IsKnown(map) || Around.WallSetOf?.Invoke(map) is not { } walls) return null;
+
+        var around = new List<PlacedPiece>();
+
+        foreach (var other in AllSpots)
+        {
+            if (other.Name == moving || other.Map != map || other.Type is not (SlotTypes.Wall or SlotTypes.Window or SlotTypes.Door)) continue;
+
+            around.Add(new PlacedPiece(other.Pose, PieceSize.OfType(other.Type), other.Type != SlotTypes.Wall));
+        }
+
+        return new AimScene(map, walls, around, Array.Empty<Block>(), null);
     }
 
     /// <summary>Where the spot in the hand would go with the mouse on that floor point. See <see cref="Aim"/>.</summary>
@@ -280,6 +381,8 @@ public sealed class Editor
     public Outcome Drop()
     {
         if (Mode is not ClickMode.Placing || Hand is not { Aimed: { } place } hand) return Outcome.Unchanged(Texts.Keys.ClickTheFloor);
+        if (place.Problem == AimProblem.CoversWindow) return Outcome.Unchanged(Texts.Keys.CoversWindow);
+        if (place.Problem == AimProblem.TooTall) return Outcome.Unchanged(Texts.Keys.TooTall);
 
         var room = NearestRoom(place.Pose, place.Map);
 
@@ -552,6 +655,20 @@ public sealed class Editor
     {
         var (dx, dy, dz) = Core.Nudge.Delta(direction, Step, cameraForwardX, cameraForwardZ);
 
+        if (Hand is { Aimed: { Surface: Surface.Wall } onWall } held)
+        {
+            var (ax, ay, az) = Core.Nudge.OnWall(direction, Step, onWall.Pose.Ry, cameraForwardX, cameraForwardZ);
+
+            Hand = held with
+            {
+                WallGrab = (held.WallGrab.U + AlongWall(onWall.Pose.Ry, ax, az), held.WallGrab.V + ay),
+                WallHold = held.WallHold with { Wall = SnapHold.None },
+                Aimed = onWall with { Pose = onWall.Pose.Moved(ax, ay, az) },
+            };
+
+            return Outcome.Unchanged(Texts.Keys.HandMoved);
+        }
+
         if (Hand is { } hand)
         {
             Hand = Reaimed(hand with { GrabX = hand.GrabX + dx, GrabZ = hand.GrabZ + dz, Lift = hand.Lift + dy }, dx, dy, dz, 0);
@@ -560,8 +677,17 @@ public sealed class Editor
         }
 
         if (Current is not { } spot) return Outcome.Unchanged(Texts.Keys.SelectFirst);
+        if (spot.Type == SlotTypes.Wall) (dx, dy, dz) = Core.Nudge.OnWall(direction, Step, spot.Pose.Ry, cameraForwardX, cameraForwardZ);
 
         return Put(spot, spot with { Pose = spot.Pose.Moved(dx, dy, dz) }, Texts.Keys.Moved);
+    }
+
+    /// <summary>How much of a move goes along a wall, for a piece hung on it with that turn: right, seen from in front, counts up.</summary>
+    internal static double AlongWall(double ry, double dx, double dz)
+    {
+        var radians = ry * Math.PI / 180.0;
+
+        return dx * Math.Cos(radians) - dz * Math.Sin(radians);
     }
 
     /// <summary>
@@ -571,6 +697,8 @@ public sealed class Editor
     public Outcome Turn(int direction)
     {
         var degrees = Math.Sign(direction) * Core.Nudge.Turns[Step];
+
+        if (Hand is { Aimed.Surface: Surface.Wall }) return Outcome.Unchanged(Texts.Keys.WallFaces);
 
         if (Hand is { } hand)
         {

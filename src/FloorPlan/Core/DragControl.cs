@@ -28,13 +28,13 @@ public sealed class DragControl
     public bool IsHoldingCamera => _press != null || IsDragging;
 
     /// <summary>The mouse pressed at screen point (mouseX, mouseY), on the spot of that name (null for none) at floor point (x, z).</summary>
-    public void Press(string? spot, double mouseX, double mouseY, double x, double z)
+    public void Press(string? spot, double mouseX, double mouseY, double? x, double? z, SurfaceRay? ray = null)
     {
         _press = null;
 
         if (!IsEnabled || spot == null || _editor.Mode is not ClickMode.Picking || !IsEditable(spot)) return;
 
-        _press = new Pressed(spot, mouseX, mouseY, x, z);
+        _press = new Pressed(spot, mouseX, mouseY, x, z, ray);
     }
 
     /// <summary>
@@ -43,16 +43,34 @@ public sealed class DragControl
     /// </summary>
     public Outcome? Move(double mouseX, double mouseY, double x, double y, double z, int map, bool snap)
     {
+        var started = Start(mouseX, mouseY);
+
+        if (IsDragging && map != 0) _editor.Aim(x, y, z, map, snap);
+
+        return started;
+    }
+
+    /// <summary>The same with the mouse's ray, so a wall spot follows it along the walls. Floor is the floor under it, or null.</summary>
+    public Outcome? Move(double mouseX, double mouseY, SurfaceRay ray, SurfaceHit? floor, int viewMap, bool snap)
+    {
+        var started = Start(mouseX, mouseY);
+
+        if (IsDragging) _editor.Aim(ray, floor, viewMap, snap);
+
+        return started;
+    }
+
+    /// <summary>Takes the pressed spot in the hand once the mouse moved far enough. Gives the note to show then, else null.</summary>
+    private Outcome? Start(double mouseX, double mouseY)
+    {
         Outcome? started = null;
 
         if (!IsDragging && _press is { } press && Math.Sqrt(Square(mouseX - press.MouseX) + Square(mouseY - press.MouseY)) >= Threshold)
         {
-            started = _editor.Grab(press.Spot, press.X, press.Z);
+            started = _editor.Grab(press.Spot, press.X, press.Z, press.Ray);
             IsDragging = _editor.Hand is { IsDrag: true };
             _press = null;
         }
-
-        if (IsDragging && map != 0) _editor.Aim(x, y, z, map, snap);
 
         return started;
     }
@@ -100,5 +118,5 @@ public sealed class DragControl
 
     private static double Square(double value) => value * value;
 
-    private sealed record Pressed(string Spot, double MouseX, double MouseY, double X, double Z);
+    private sealed record Pressed(string Spot, double MouseX, double MouseY, double? X, double? Z, SurfaceRay? Ray);
 }

@@ -87,13 +87,13 @@ public class SurfaceSnapTests
     }
 
     [Fact]
-    public void Side_by_side_on_a_wall_leaves_the_same_tiny_gap_as_on_the_floor()
+    public void Side_by_side_on_a_wall_pieces_touch()
     {
         var right = Snap(new SnapRect(1.08, 1.2, 1.48, 1.6), SnapHold.None, Neighbor);
         var left = Snap(new SnapRect(-0.48, 1.2, -0.08, 1.6), SnapHold.None, Neighbor);
 
-        Assert.Equal(1 + Align.SpotGap, right.Rect.MinU, 9);
-        Assert.Equal(-Align.SpotGap, left.Rect.MaxU, 9);
+        Assert.Equal(1, right.Rect.MinU, 9);
+        Assert.Equal(0, left.Rect.MaxU, 9);
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class SurfaceSnapTests
         var tops = Snap(new SnapRect(1.5, 1.5, 1.9, 1.95), SnapHold.None, Neighbor);
         var bottoms = Snap(new SnapRect(1.5, 1.07, 1.9, 1.3), SnapHold.None, Neighbor);
 
-        Assert.Equal(2 + Align.SpotGap, onTop.Rect.MinV, 9);
+        Assert.Equal(2, onTop.Rect.MinV, 9);
         Assert.Equal(2, tops.Rect.MaxV, 9);
         Assert.Equal(1, bottoms.Rect.MinV, 9);
     }

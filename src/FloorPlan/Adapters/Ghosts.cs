@@ -199,7 +199,7 @@ internal sealed class Ghosts
             var pose = place.Pose;
 
             _preview.transform.SetPositionAndRotation(new Vector3((float)pose.X, (float)pose.Y, (float)pose.Z), Quaternion.Euler((float)pose.Rx, (float)pose.Ry, (float)pose.Rz));
-            _grid.DrawGuides(_holder.transform, _preview.layer, place.Guides, pose.Y);
+            _grid.DrawGuides(_holder.transform, _preview.layer, place.Lines);
         }
         catch (Exception ex)
         {
@@ -210,18 +210,27 @@ internal sealed class Ghosts
     /// <summary>
     /// Outlines a piece of that size standing at that pose, on the floor, a wall or a ceiling, tilted as it stands, and
     /// red when the place is refused. The outline is kept and only moved while the size stays the same, so call it on
-    /// every move of a drag. It needs the boxes drawn first (Show).
+    /// every move of a drag. It works without the spot boxes too.
     /// </summary>
     public void ShowOutline(Pose pose, PieceSize size, bool isAllowed)
     {
         try
         {
-            if (_holder != null) _grid.DrawOutline(_holder.transform, _layer, pose, size, isAllowed);
+            _grid.DrawOutline(Holder().transform, _layer, pose, size, isAllowed);
         }
         catch (Exception ex)
         {
             ReportOnce("drawing the piece outline", ex);
         }
+    }
+
+    /// <summary>The object everything drawn hangs under. Made here when no boxes were drawn, on the layer of the game's boxes.</summary>
+    private GameObject Holder()
+    {
+        if (_holder != null) return _holder;
+        if (GameHome.SpotRoot() is { childCount: > 0 } root) _layer = root.GetChild(0).gameObject.layer;
+
+        return _holder = new GameObject(HolderName);
     }
 
     public void HideOutline()
@@ -236,12 +245,12 @@ internal sealed class Ghosts
         }
     }
 
-    /// <summary>The lines a dragged piece lined up with, at height y, without a spot box. An empty list hides them.</summary>
-    public void ShowGuides(IReadOnlyList<GuideLine> guides, double y)
+    /// <summary>The lines a dragged piece lined up with, without a spot box. An empty list hides them.</summary>
+    public void ShowGuides(IReadOnlyList<SurfaceGuide> guides)
     {
         try
         {
-            if (_holder != null) _grid.DrawGuides(_holder.transform, _layer, guides, y);
+            _grid.DrawGuides(Holder().transform, _layer, guides);
         }
         catch (Exception ex)
         {

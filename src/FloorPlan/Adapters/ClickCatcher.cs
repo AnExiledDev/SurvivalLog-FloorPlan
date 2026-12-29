@@ -9,8 +9,8 @@ using UnityEngine;
 
 namespace FloorPlan.Adapters;
 
-/// <summary>What a click on the world landed on while the editor was open: a spot's box, a floor, both or neither.</summary>
-internal sealed record WorldClick(string? Spot, int Floor, Vector3 FloorPoint);
+/// <summary>A click on the world: the mouse's ray, and the spot box and the floor under it, null for none.</summary>
+internal sealed record WorldClick(string? Spot, SurfaceRay Ray, SurfaceHit? Floor);
 
 /// <summary>What the left mouse button did this frame, for a press that started on the world and not on a window.</summary>
 internal enum PointerState
@@ -122,14 +122,6 @@ internal static class ClickCatcher
     /// <summary>Whether a press on the world is held now.</summary>
     public static bool IsHeld => _isHeld;
 
-    /// <summary>The floor under the mouse and the point on it, floor 0 when the mouse is over no floor in view or there is no camera.</summary>
-    public static (int Floor, Vector3 Point) Hover(Vector3 mouse)
-    {
-        var camera = GameCamera();
-
-        return camera == null ? (0, Vector3.zero) : FloorHit(camera.ScreenPointToRay(mouse));
-    }
-
     /// <summary>The spot box under that screen point, the same one a click there would report, or null.</summary>
     public static string? SpotUnder(Vector3 mouse)
     {
@@ -150,12 +142,16 @@ internal static class ClickCatcher
             return false;
         }
 
-        var unity = camera.ScreenPointToRay(mouse);
-        var (o, d) = (unity.origin, unity.direction);
-
-        ray = new SurfaceRay(o.x, o.y, o.z, d.x, d.y, d.z);
+        ray = RayOf(camera.ScreenPointToRay(mouse));
 
         return true;
+    }
+
+    private static SurfaceRay RayOf(Ray ray)
+    {
+        var (o, d) = (ray.origin, ray.direction);
+
+        return new SurfaceRay(o.x, o.y, o.z, d.x, d.y, d.z);
     }
 
     /// <summary>The floor in view under the mouse, as a hit the surface rules can weigh against a wall. Null when there is none.</summary>
@@ -163,9 +159,11 @@ internal static class ClickCatcher
     {
         var camera = GameCamera();
 
-        if (camera == null) return null;
+        return camera == null ? null : FloorUnder(camera.ScreenPointToRay(mouse));
+    }
 
-        var ray = camera.ScreenPointToRay(mouse);
+    private static SurfaceHit? FloorUnder(Ray ray)
+    {
         var (floor, point) = FloorHit(ray);
 
         if (floor == 0) return null;
@@ -222,9 +220,8 @@ internal static class ClickCatcher
             if (camera == null) return true;
 
             var ray = camera.ScreenPointToRay(new Vector3(screenPosition.x, screenPosition.y, 0f));
-            var (floor, point) = FloorHit(ray);
 
-            Clicks.Enqueue(new WorldClick(SpotHit(ray), floor, point));
+            Clicks.Enqueue(new WorldClick(SpotHit(ray), RayOf(ray), FloorUnder(ray)));
 
             return false;
         }

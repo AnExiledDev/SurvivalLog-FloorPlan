@@ -36,7 +36,7 @@ public readonly record struct SnapRect(double MinU, double MinV, double MaxU, do
 
 public enum SnapKind
 {
-    /// <summary>Another piece or spot: edges, middles and sides line up with it, a tiny gap apart side by side.</summary>
+    /// <summary>Another piece or spot: edges, middles and sides line up with it. Side by side they touch on a wall and keep a tiny gap on the floor.</summary>
     Piece,
 
     /// <summary>A door or window: lined up with like a piece, and never covered.</summary>
@@ -107,9 +107,9 @@ public static class SurfaceSnap
     public const double MinFacing = 0.2;
 
     public static SnapResult Snap(SnapRect raw, IReadOnlyList<SnapTarget> targets, SnapSettings settings, SnapHold hold, bool upright) =>
-        Snap(raw, new ListTargets(targets), settings, hold, upright, true, true);
+        Snap(raw, new ListTargets(targets), settings, hold, upright, true, true, 0);
 
-    internal static SnapResult Snap<T>(SnapRect raw, T targets, SnapSettings settings, SnapHold hold, bool upright, bool snapU, bool snapV)
+    internal static SnapResult Snap<T>(SnapRect raw, T targets, SnapSettings settings, SnapHold hold, bool upright, bool snapU, bool snapV, double gap)
         where T : struct, ISnapTargets
     {
         var catchReach = Math.Max(0, settings.Catch);
@@ -121,8 +121,8 @@ public static class SurfaceSnap
         {
             var target = targets[i];
 
-            if (snapU) Offer(ref u, raw, 0, target, false);
-            if (snapV) Offer(ref v, raw, 1, target, upright);
+            if (snapU) Offer(ref u, raw, 0, target, false, gap);
+            if (snapV) Offer(ref v, raw, 1, target, upright, gap);
         }
 
         var rect = raw.Moved(u.Shift, v.Shift);
@@ -131,7 +131,7 @@ public static class SurfaceSnap
     }
 
     /// <summary>Every line this target offers the piece along one axis.</summary>
-    private static void Offer(ref AxisPick pick, SnapRect raw, int axis, SnapTarget target, bool upright)
+    private static void Offer(ref AxisPick pick, SnapRect raw, int axis, SnapTarget target, bool upright, double gap)
     {
         var other = target.Rect;
         var size = raw.Hi(axis) - raw.Lo(axis);
@@ -163,9 +163,9 @@ public static class SurfaceSnap
 
         if (across <= Align.Tolerance) return;
 
-        pick.Offer(hi + Align.SpotGap, 0, target);
+        pick.Offer(hi + gap, 0, target);
 
-        if (!upright) pick.Offer(lo - Align.SpotGap, size, target);
+        if (!upright) pick.Offer(lo - gap, size, target);
     }
 
     private static bool Covers<T>(SnapRect rect, T targets)

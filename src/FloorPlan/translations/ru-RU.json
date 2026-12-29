@@ -70,6 +70,21 @@
       "zh": "不能放在那里。",
       "text": "Сюда это поставить нельзя."
     },
+    "FloorPlan.Texts.Notes.coversWindow": {
+      "en": "A piece can't cover a window.",
+      "zh": "家具不能挡住窗户。",
+      "text": "Нельзя закрывать окно мебелью."
+    },
+    "FloorPlan.Texts.Notes.tooTall": {
+      "en": "It's too tall for this wall.",
+      "zh": "它太高，这面墙放不下。",
+      "text": "Для этой стены это слишком высоко."
+    },
+    "FloorPlan.Texts.Notes.wallFaces": {
+      "en": "A spot on a wall always faces the room, so it can't be turned.",
+      "zh": "墙上的家具槽位始终朝向房间，无法旋转。",
+      "text": "Место на стене всегда обращено в комнату, повернуть его нельзя."
+    },
     "FloorPlan.Texts.Redo": {
       "en": "Redo",
       "zh": "重做",

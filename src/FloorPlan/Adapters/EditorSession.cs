@@ -226,11 +226,12 @@ internal sealed class EditorSession
         if (state != PointerState.None)
         {
             var mouse = Input.mousePosition;
-            var (floor, point) = ClickCatcher.Hover(mouse);
+            var floor = ClickCatcher.FloorUnder(mouse);
+            var hasRay = ClickCatcher.TryRay(mouse, out var ray);
 
-            if (state == PointerState.Pressed) drag.Press(floor == 0 ? null : ClickCatcher.SpotUnder(mouse), mouse.x, mouse.y, point.x, point.z);
+            if (state == PointerState.Pressed && hasRay) drag.Press(ClickCatcher.SpotUnder(mouse), mouse.x, mouse.y, floor?.Point.X, floor?.Point.Z, ray);
 
-            if (state == PointerState.Held && drag.Move(mouse.x, mouse.y, point.x, point.y, point.z, floor, IsSnapping()) is { } started)
+            if (state == PointerState.Held && hasRay && drag.Move(mouse.x, mouse.y, ray, floor, _viewFloor, IsSnapping()) is { } started)
             {
                 Apply(started);
                 StartCarry(editor);
@@ -488,7 +489,7 @@ internal sealed class EditorSession
         // Before anything moves: the path check compares the draft with the home as it is now.
         _shownPaths = null;
         _paths.Open(walls, home.Key);
-        _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf), _locks.IsLocked) { Snapping = _snapping };
+        _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf) { WallSetOf = walls.SetOf }, _locks.IsLocked) { Snapping = _snapping };
         _drag = new DragControl(_editor) { IsEnabled = _isDragOn };
         _presetNames = _presets.Names(home);
         _pickedPreset = Presets.Find(_presetNames, _pickedPreset);
@@ -563,7 +564,7 @@ internal sealed class EditorSession
 
         if (editor.Mode is ClickMode.Placing)
         {
-            Apply(click.Floor == 0 ? Outcome.Unchanged(Texts.Keys.NotAFloor) : editor.ClickFloor(click.FloorPoint.x, click.FloorPoint.y, click.FloorPoint.z, click.Floor, IsSnapping()));
+            Apply(editor.Click(click.Ray, click.Floor, _viewFloor, IsSnapping()));
 
             return;
         }
@@ -618,7 +619,11 @@ internal sealed class EditorSession
     {
         if (_editor is not { Mode: ClickMode.Placing } editor)
         {
-            if (_hasPreview) _ghosts.ShowPreview(null);
+            if (_hasPreview)
+            {
+                _ghosts.ShowPreview(null);
+                _ghosts.HideOutline();
+            }
 
             _hasPreview = false;
             _previewWatch.Invalidate();
@@ -628,23 +633,34 @@ internal sealed class EditorSession
 
         var mouse = Input.mousePosition;
         var isFree = !IsSnapping();
-        var isDue = _previewWatch.IsDue(new PreviewInput(ClickCatcher.TryRay(mouse, out var ray) ? ray : default, isFree));
+        var hasRay = ClickCatcher.TryRay(mouse, out var ray);
+        var isDue = _previewWatch.IsDue(new PreviewInput(hasRay ? ray : default, isFree));
 
         if (_hasPreview && !_isPreviewDirty && !isDue) return;
 
         _isPreviewDirty = false;
         _hasPreview = true;
 
-        var (floor, point) = ClickCatcher.Hover(mouse);
-        var place = floor == 0 ? editor.Hand?.Aimed : editor.Preview(point.x, point.y, point.z, floor, !isFree);
+        // Off every surface the spot stays where it was last aimed.
+        var place = (hasRay ? editor.Aim(ray, ClickCatcher.FloorUnder(mouse), _viewFloor, !isFree) : null) ?? editor.Hand?.Aimed;
 
         _ghosts.ShowPreview(place);
 
-        if (!_carry.IsCarrying || place == null) return;
+        if (place == null)
+        {
+            _ghosts.HideOutline();
 
-        _carry.MoveTo(place.Pose);
+            return;
+        }
 
-        if (_carrySize is { } size) _ghosts.ShowOutline(place.Pose, size, true);
+        var isAllowed = place.Problem == AimProblem.None;
+
+        if (_carry.IsCarrying) _carry.MoveTo(place.Pose);
+
+        // A red outline says it can't go there, for an empty spot too.
+        if (_carry.IsCarrying && _carrySize is { } size) _ghosts.ShowOutline(place.Pose, size, isAllowed);
+        else if (!isAllowed) _ghosts.ShowOutline(place.Pose, PieceSize.OfType(place.Type), false);
+        else _ghosts.HideOutline();
     }
 
     private static bool Pressed(KeyCode key) => Hotkey.Fires(key != KeyCode.None, () => Input.GetKeyDown(key), IsTyping);

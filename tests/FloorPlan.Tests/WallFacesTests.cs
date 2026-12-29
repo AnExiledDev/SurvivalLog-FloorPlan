@@ -221,7 +221,7 @@ public class WallFacesTests
         var shelf = SurfaceSnap.Snap(new SnapRect(0.03, 0.95, 0.83, 1.25), targets, SnapSettings.Default, SnapHold.None, true);
 
         Assert.Equal(0, shelf.Rect.MinU, 6);
-        Assert.Equal(0.9 + Align.SpotGap, shelf.Rect.MinV, 6);
+        Assert.Equal(0.9, shelf.Rect.MinV, 6);
         Assert.Equal(SnapKind.Piece, shelf.U!.Value.With.Kind);
         Assert.Equal(SnapKind.Piece, shelf.V!.Value.With.Kind);
 

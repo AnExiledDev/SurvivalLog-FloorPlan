@@ -204,10 +204,10 @@ internal sealed class WalkGrid
     private static Vector3 Corner((double X, double Z) corner, float y) => new((float)corner.X, y, (float)corner.Z);
 
     /// <summary>
-    /// The lines a placed spot lined up with, at height y. They keep one object and one mesh, filled again in place on
+    /// The lines a placed spot lined up with, on the floor or a wall. They keep one object and one mesh, filled again in place on
     /// each call, so moving the mouse makes nothing new. The mesh only grows when there are more lines than ever before.
     /// </summary>
-    public void DrawGuides(Transform parent, int layer, IReadOnlyList<GuideLine> guides, double y)
+    public void DrawGuides(Transform parent, int layer, IReadOnlyList<SurfaceGuide> guides)
     {
         if (guides.Count == 0 || Shader() is null)
         {
@@ -240,7 +240,6 @@ internal sealed class WalkGrid
         var vertices = _guideVertices!;
         var triangles = _guideTriangles!;
         var half = GuideWidth / 2.0;
-        var h = (float)y + Lift * 2.5f;
 
         for (var i = 0; i < _guideCapacity; i++)
         {
@@ -255,14 +254,12 @@ internal sealed class WalkGrid
                 continue;
             }
 
-            var line = guides[i];
-            var (minX, minZ) = ((float)(Math.Min(line.X1, line.X2) - half), (float)(Math.Min(line.Z1, line.Z2) - half));
-            var (maxX, maxZ) = ((float)(Math.Max(line.X1, line.X2) + half), (float)(Math.Max(line.Z1, line.Z2) + half));
+            var (c0, c1, c2, c3) = guides[i].Strip(half, Lift * 2.5);
 
-            vertices[v] = new Vector3(minX, h, minZ);
-            vertices[v + 1] = new Vector3(minX, h, maxZ);
-            vertices[v + 2] = new Vector3(maxX, h, maxZ);
-            vertices[v + 3] = new Vector3(maxX, h, minZ);
+            vertices[v] = At(c0);
+            vertices[v + 1] = At(c1);
+            vertices[v + 2] = At(c2);
+            vertices[v + 3] = At(c3);
             triangles[t] = v;
             triangles[t + 1] = v + 1;
             triangles[t + 2] = v + 2;
@@ -276,6 +273,8 @@ internal sealed class WalkGrid
         _guideMesh.RecalculateBounds();
         _guides.SetActive(true);
     }
+
+    private static Vector3 At((double X, double Y, double Z) point) => new((float)point.X, (float)point.Y, (float)point.Z);
 
     /// <summary>Hides the lines. Their object is kept for the next ones.</summary>
     public void ClearGuides()

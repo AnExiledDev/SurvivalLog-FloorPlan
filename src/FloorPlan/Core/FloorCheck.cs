@@ -37,6 +37,9 @@ public sealed record Problem(ProblemKind Kind, string Spot, int Type);
 /// </summary>
 public sealed record Surroundings(Func<int, Footprint> FootprintOf, Func<int, IReadOnlyList<FloorRect>> WallsOf)
 {
+    /// <summary>The walls of a floor for pointing at, or null when only the floor can be pointed at.</summary>
+    public Func<int, WallSet>? WallSetOf { get; init; }
+
     public static readonly Surroundings Plain = new(FloorDump.FootprintOf, _ => Array.Empty<FloorRect>());
 }
 

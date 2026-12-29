@@ -219,7 +219,7 @@ public static class Align
         var box = footprint.Around(pose);
         var rect = new SnapRect(box.MinX, box.MinZ, box.MaxX, box.MaxZ);
         var lockedAxis = wall?.Way.Axis;
-        var edges = SurfaceSnap.Snap(rect, new BlockTargets(blocks), settings, hold.Edges, false, lockedAxis != 0, lockedAxis != 1);
+        var edges = SurfaceSnap.Snap(rect, new BlockTargets(blocks), settings, hold.Edges, false, lockedAxis != 0, lockedAxis != 1, SpotGap);
 
         pose = pose.Moved(edges.Rect.MinU - rect.MinU, 0, edges.Rect.MinV - rect.MinV);
 
