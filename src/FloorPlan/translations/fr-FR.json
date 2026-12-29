@@ -441,9 +441,14 @@
       "text": "est dans l'ouverture d'une porte"
     },
     "FloorPlan.Texts.ProblemNames.Unreachable": {
-      "en": "can't be reached from the front",
-      "zh": "从正面无法走到跟前",
-      "text": "n'est pas accessible par l'avant"
+      "en": "can't be walked up to",
+      "zh": "人走不到它跟前",
+      "text": "n'est accessible par aucun chemin"
+    },
+    "FloorPlan.Texts.ProblemNames.CutOff": {
+      "en": "is cut off from the other doors and stairs",
+      "zh": "与其他门和楼梯之间的路被堵住了",
+      "text": "est coupé des autres portes et escaliers"
     },
     "FloorPlan.Texts.ProblemNames.Narrow": {
       "en": "has a gap beside it too narrow to walk through",

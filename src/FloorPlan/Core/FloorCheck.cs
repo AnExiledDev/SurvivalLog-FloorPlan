@@ -65,7 +65,11 @@ public static class FloorCheck
     /// <summary>The narrowest body the walk keeps room for when the red gaps are off.</summary>
     public const double MinBody = 0.3;
 
-    public static List<Problem> Find(Editor editor, int map, double minGap)
+    /// <summary>
+    /// Every problem on that floor. With <paramref name="paths"/>, what the path check found stands in for the guesses
+    /// about walking made from the boxes: doorways, fronts and narrow gaps.
+    /// </summary>
+    public static List<Problem> Find(Editor editor, int map, double minGap, IReadOnlyList<Problem>? paths = null)
     {
         var around = editor.Around;
         var spots = editor.AllSpots.Where(s => s.Map == map).ToList();
@@ -92,6 +96,13 @@ public static class FloorCheck
         foreach (var (spot, box) in standing)
         {
             if (walls.Any(w => IsInto(box, w))) Add(ProblemKind.InWall, spot);
+        }
+
+        if (paths != null)
+        {
+            problems.AddRange(paths);
+
+            return problems;
         }
 
         foreach (var (spot, box) in standing)

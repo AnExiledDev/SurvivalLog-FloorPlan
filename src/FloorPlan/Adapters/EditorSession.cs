@@ -43,6 +43,8 @@ internal sealed class EditorSession
     private readonly PreviewWatch _previewWatch = new();
     private readonly PanelDelta _panel = new();
     private readonly PieceBounds _bounds;
+    private readonly PathSession _paths;
+    private PathReport? _shownPaths;
     private PieceSize? _carrySize;
 
     private bool _isEnabled = true;
@@ -69,8 +71,14 @@ internal sealed class EditorSession
     private bool _isDragOn = true;
     private SnapSettings _snapping = SnapSettings.Default;
 
-    public EditorSession(GameHome game, WebPage page, PageMailbox inbox, LayoutStore store, PresetStore presets, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, SpotLocks locks, Action<string> log)
+    public EditorSession(GameHome game, WebPage page, PageMailbox inbox, LayoutStore store, PresetStore presets, Ghosts ghosts, Dictionary<string, FloorLayout> layouts, LiveSpots live, FurnitureFixer fixer, SpotLocks locks, PieceBounds bounds, PathSession paths, Action<string> log)
     {
+        _paths = paths;
+        _paths.ReportChanged += report =>
+        {
+            _shownPaths = report;
+            _areBoxesDirty = true;
+        };
         _locks = locks;
         _layouts = layouts;
         _live = live;
@@ -83,7 +91,7 @@ internal sealed class EditorSession
         _ghosts = ghosts;
         _log = log;
         _carry = new PieceCarry(log);
-        _bounds = new PieceBounds(log);
+        _bounds = bounds;
     }
 
     /// <summary>Called on the main thread at start and after each change of the Enabled setting.</summary>
@@ -198,10 +206,12 @@ internal sealed class EditorSession
         _page.KeepInstalled(Time.unscaledTime);
     }
 
-    /// <summary>Per frame work that only runs while something waits for it: a layout file to write.</summary>
+    /// <summary>Per frame work that only runs while something waits for it: a layout file to write, a draft to check for blocked paths.</summary>
     private void Tick()
     {
         if (_store.IsWaiting) _store.Tick(Time.unscaledTimeAsDouble);
+
+        _paths.Tick();
     }
 
     /// <summary>
@@ -342,7 +352,7 @@ internal sealed class EditorSession
             PageCommand.Slide slide => editor.Slide(slide.Direction, x, z),
             PageCommand.Beside beside => editor.AddBeside(beside.Side, x, z, _walk.MinGap > 0 ? _walk.MinGap : WalkGaps.DefaultMinGap),
             PageCommand.Align => editor.StartAlign(),
-            PageCommand.Check => editor.Check(Floors.IsKnown(_viewFloor) ? _viewFloor : editor.Current?.Map ?? 0, _walk.MinGap),
+            PageCommand.Check => Check(editor),
             PageCommand.Next => editor.NextProblem(),
             PageCommand.Snap => ToggleSnap(!_snap),
             PageCommand.Undo => editor.Undo(),
@@ -368,6 +378,14 @@ internal sealed class EditorSession
         UnlockPatches.Refresh();
 
         return Outcome.Unchanged(note);
+    }
+
+    /// <summary>The Check floor button, with what the path check found when it has a report on the floor in view.</summary>
+    private Outcome Check(Editor editor)
+    {
+        var map = Floors.IsKnown(_viewFloor) ? _viewFloor : editor.Current?.Map ?? 0;
+
+        return editor.Check(map, _walk.MinGap, _paths.LatestFloor?.Map == map ? _paths.Problems() : null);
     }
 
     /// <summary>The Put back button: the furniture on the selected spot goes back to where the game first put it.</summary>
@@ -466,6 +484,10 @@ internal sealed class EditorSession
         var walls = new HomeWalls(spots, _log);
 
         _walls = walls;
+
+        // Before anything moves: the path check compares the draft with the home as it is now.
+        _shownPaths = null;
+        _paths.Open(walls, home.Key);
         _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf), _locks.IsLocked) { Snapping = _snapping };
         _drag = new DragControl(_editor) { IsEnabled = _isDragOn };
         _presetNames = _presets.Names(home);
@@ -483,6 +505,8 @@ internal sealed class EditorSession
 
         _editor = null;
         _drag = null;
+        _paths.Close();
+        _shownPaths = null;
         _walls = null;
         _carry.PutBack();
         StopOutline();
@@ -511,6 +535,8 @@ internal sealed class EditorSession
         if (LoadHook.TryTake())
         {
             _live.Loaded();
+            _paths.Close();
+            _shownPaths = null;
             _isFixPending = true;
         }
 
@@ -713,7 +739,16 @@ internal sealed class EditorSession
         var gaps = 0;
 
         if (_editor == null) _ghosts.Clear();
-        else gaps = _ghosts.Show(_editor, _viewFloor, _walk);
+        else
+        {
+            _paths.DraftChanged(_editor.AllSpots, _viewFloor);
+
+            // While a new draft is checked the last answer stays up, so the floor does not blink on every move. On a floor
+            // with no answer yet the plain red gaps stay away too, or they would flash and go.
+            var walk = _paths.IsFirstLook ? _walk with { MinGap = 0 } : _walk;
+
+            gaps = _ghosts.Show(_editor, _viewFloor, walk, _shownPaths, _paths.LatestFloor);
+        }
 
         // Drawing the boxes takes the preview away; it comes back on this frame.
         _isPreviewDirty = true;

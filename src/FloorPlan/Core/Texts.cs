@@ -142,7 +142,8 @@ public static class Texts
         [ProblemKind.Overlap] = new("overlaps another spot", "与另一个家具槽位重叠"),
         [ProblemKind.InWall] = new("reaches into a wall", "伸进了墙里"),
         [ProblemKind.Doorway] = new("stands in a doorway", "挡住了门口"),
-        [ProblemKind.Unreachable] = new("can't be reached from the front", "从正面无法走到跟前"),
+        [ProblemKind.Unreachable] = new("can't be walked up to", "人走不到它跟前"),
+        [ProblemKind.CutOff] = new("is cut off from the other doors and stairs", "与其他门和楼梯之间的路被堵住了"),
         [ProblemKind.Narrow] = new("has a gap beside it too narrow to walk through", "旁边的空隙太窄，无法通过"),
     };
 

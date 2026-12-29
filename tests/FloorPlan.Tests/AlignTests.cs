@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FloorPlan.Core;
@@ -373,6 +374,36 @@ public class FloorCheckTests
 
         Assert.True(Has(FloorCheck.Find(editor, Floors.Ground, 0.5), ProblemKind.Narrow, "a"));
         Assert.DoesNotContain(FloorCheck.Find(editor, Floors.Ground, 0), p => p.Kind == ProblemKind.Narrow);
+    }
+
+    [Fact]
+    public void What_the_path_check_found_stands_in_for_the_guesses_about_walking_and_overlaps_stay()
+    {
+        // b overlaps a, and c is a narrow gap away from b.
+        var spots = new[] { SmallAt("a", 0, 0), SmallAt("b", 0.5, 0), SmallAt("c", 1.8, 0) };
+        var editor = new Editor(new FloorLayout(Homes.WageSlave), spots);
+        var cutOff = new Problem(ProblemKind.CutOff, "stairs", SlotTypes.Door);
+
+        var problems = FloorCheck.Find(editor, Floors.Ground, 0.5, new[] { cutOff });
+
+        Assert.True(Has(FloorCheck.Find(editor, Floors.Ground, 0.5), ProblemKind.Narrow, "b"));
+        Assert.Equal(new[] { ProblemKind.Overlap, ProblemKind.CutOff }, problems.Select(p => p.Kind));
+        Assert.Contains(cutOff, problems);
+    }
+
+    [Fact]
+    public void A_path_check_that_found_nothing_clears_the_guesses_about_walking()
+    {
+        var editor = new Editor(new FloorLayout(Homes.WageSlave), new[] { SmallAt("a", 0, 0), SmallAt("b", 1.3, 0) });
+
+        Assert.NotEmpty(FloorCheck.Find(editor, Floors.Ground, 0.5));
+        Assert.Empty(FloorCheck.Find(editor, Floors.Ground, 0.5, new List<Problem>()));
+    }
+
+    [Fact]
+    public void Every_problem_has_words_for_the_panel()
+    {
+        foreach (var kind in Enum.GetValues<ProblemKind>()) Assert.True(Texts.ProblemNames.ContainsKey(kind), kind.ToString());
     }
 
     [Fact]

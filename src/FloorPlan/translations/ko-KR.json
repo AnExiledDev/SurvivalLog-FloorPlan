@@ -441,9 +441,14 @@
       "text": "문간을 막고 있습니다"
     },
     "FloorPlan.Texts.ProblemNames.Unreachable": {
-      "en": "can't be reached from the front",
-      "zh": "从正面无法走到跟前",
-      "text": "앞쪽에서 다가갈 수 없습니다"
+      "en": "can't be walked up to",
+      "zh": "人走不到它跟前",
+      "text": "걸어서 다가갈 수 없습니다"
+    },
+    "FloorPlan.Texts.ProblemNames.CutOff": {
+      "en": "is cut off from the other doors and stairs",
+      "zh": "与其他门和楼梯之间的路被堵住了",
+      "text": "다른 문이나 계단으로 가는 길이 막혀 있습니다"
     },
     "FloorPlan.Texts.ProblemNames.Narrow": {
       "en": "has a gap beside it too narrow to walk through",

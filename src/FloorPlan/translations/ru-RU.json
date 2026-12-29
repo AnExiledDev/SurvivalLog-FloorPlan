@@ -441,9 +441,14 @@
       "text": "стоит в дверном проёме"
     },
     "FloorPlan.Texts.ProblemNames.Unreachable": {
-      "en": "can't be reached from the front",
-      "zh": "从正面无法走到跟前",
-      "text": "недоступно спереди"
+      "en": "can't be walked up to",
+      "zh": "人走不到它跟前",
+      "text": "недоступно: к нему нельзя подойти"
+    },
+    "FloorPlan.Texts.ProblemNames.CutOff": {
+      "en": "is cut off from the other doors and stairs",
+      "zh": "与其他门和楼梯之间的路被堵住了",
+      "text": "отрезано от других дверей и лестниц"
     },
     "FloorPlan.Texts.ProblemNames.Narrow": {
       "en": "has a gap beside it too narrow to walk through",

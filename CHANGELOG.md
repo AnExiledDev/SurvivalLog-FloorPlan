@@ -4,6 +4,8 @@
 
 - **Drag spots**: in the spot editor, press on a spot and drag it where you want it. The furniture on it comes along, with an outline as big as the piece itself. Let go to drop it, or press Escape to put it back where it was. A short click still selects the spot. The new `DragToMove` setting turns dragging off.
 - One drag is one step for **Undo**.
+- **Blocked paths**: the editor now checks where people can walk with the game's pathfinding, and counts the objects that are part of the home too. Floor you can walk to is lightly shaded. Floor that is cut off, and furniture nobody can walk up to, shows in red.
+- **Check floor** uses the same check, and also finds doors and stairs you have cut off.
 - **Redo**: a new button next to **Undo** brings back what you undid. It has a key too (`Redo`, unbound).
 - While you add a spot or move one, the turn and nudge buttons and keys act on that spot. Before, they turned or moved the spot you had selected, and saved that change at once.
 - When a spot can't go where you drop it, you keep holding it and the panel says why. Before, you had to press **Move to** again.

@@ -98,8 +98,10 @@ public sealed class Plugin : BasePlugin
 
         var live = new LiveSpots(layouts, game.PlayerSelectId, log.Write);
         var fixer = new FurnitureFixer(live, log.Write, log.WriteError, removeSpot: live.RemoveFree);
+        var bounds = new PieceBounds(log.Write);
+        var paths = new PathSession(live, bounds, log.Write);
         var page = new WebPage(typeof(Plugin).Assembly, "FloorPlan.page.js", "window.__slfloorplan", PageCommand.Prefix + "noscript", log.Write);
-        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, fixer, new SpotLocks(game.PlayerSelectId, log.Write), log.Write);
+        var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, fixer, new SpotLocks(game.PlayerSelectId, log.Write), bounds, paths, log.Write);
 
         log.Write($"===== Floor Plan {Version} started");
         ClickCatcher.Apply(hooks);

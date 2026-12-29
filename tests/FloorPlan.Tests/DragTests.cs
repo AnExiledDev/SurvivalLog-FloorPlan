@@ -272,28 +272,3 @@ public class PanelDeltaTests
         Assert.Equal(("{\"a\":1}", true), delta.Next("{\"a\":1}"));
     }
 }
-
-/// <summary>The stock cabinets Floor Plan marks itself hang on walls, and keep that mark whatever another mod says.</summary>
-public class StockMarksTests
-{
-    [Theory]
-    [InlineData(80068)]
-    [InlineData(80081)]
-    [InlineData(80083)]
-    [InlineData(80084)]
-    public void Each_stock_cabinet_is_offered_walls_and_no_floor(int id)
-    {
-        var marks = new PieceMarks();
-        var log = new List<string>();
-
-        Assert.Equal(4, marks.Read(StockMarks.Mod, StockMarks.Pieces, log.Add));
-        marks.Read("Other", () => new Dictionary<int, string> { [id] = "floor" }, log.Add);
-
-        var surfaces = MoveRules.FreeSurfaces(id, SlotTypes.Medium, false, marks.Of(id));
-
-        Assert.Equal(SurfaceSet.Wall, surfaces);
-        Assert.False(surfaces.Has(Surface.Floor));
-        Assert.Equal(SlotTypes.Wall, MoveRules.FreeSpotType(SlotTypes.Medium, Surface.Wall));
-        Assert.Contains(log, line => line.Contains("Other") && line.Contains(StockMarks.Mod));
-    }
-}

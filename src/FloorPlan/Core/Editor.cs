@@ -496,11 +496,11 @@ public sealed class Editor
     }
 
     /// <summary>Looks over one floor (map) for problems and selects the spot of the first one.</summary>
-    public Outcome Check(int map, double minGap)
+    public Outcome Check(int map, double minGap, IReadOnlyList<Problem>? paths = null)
     {
         if (!Floors.IsKnown(map)) return Outcome.Unchanged(Texts.Keys.NotAFloor);
 
-        _problems = FloorCheck.Find(this, map, minGap);
+        _problems = FloorCheck.Find(this, map, minGap, paths);
         HasChecked = true;
         ProblemIndex = -1;
         Mode = new ClickMode.Picking();

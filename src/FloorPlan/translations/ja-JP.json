@@ -441,9 +441,14 @@
       "text": "出入口をふさいでいます"
     },
     "FloorPlan.Texts.ProblemNames.Unreachable": {
-      "en": "can't be reached from the front",
-      "zh": "从正面无法走到跟前",
-      "text": "正面から近づけません"
+      "en": "can't be walked up to",
+      "zh": "人走不到它跟前",
+      "text": "歩いて近づけません"
+    },
+    "FloorPlan.Texts.ProblemNames.CutOff": {
+      "en": "is cut off from the other doors and stairs",
+      "zh": "与其他门和楼梯之间的路被堵住了",
+      "text": "ほかのドアや階段への道がふさがれています"
     },
     "FloorPlan.Texts.ProblemNames.Narrow": {
       "en": "has a gap beside it too narrow to walk through",

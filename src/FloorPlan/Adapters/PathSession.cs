@@ -52,7 +52,10 @@ internal sealed class PathSession
     /// <summary>The floor the latest report is about.</summary>
     public PathFloor? LatestFloor { get; private set; }
 
-    public bool IsOpen => _runner.IsOpen;
+    /// <summary>
+    /// Whether a floor is being checked that the latest report is not about, so there is nothing to show for it yet.
+    /// </summary>
+    public bool IsFirstLook => _runner.IsBusy && LatestFloor?.Map != _floor?.Map;
 
     /// <summary>
     /// Opens the check for the editor, before the draft moves anything: reads where the furniture stands and makes the
