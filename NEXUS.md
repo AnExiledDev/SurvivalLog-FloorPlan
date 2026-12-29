@@ -13,7 +13,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [list]
 [*][b]Floor Plan panel[/b]: on the right of the Layout screen. [b]Edit spots[/b] opens the editor, [b]Done[/b] closes it.[/*]
 [*][b]A layout for each home[/b]: Wage Slave's, Student's, Warehouse Manager's and Veteran's homes each have their own layout file. The cat has no furniture spots, so the panel doesn't show up there.[/*]
-[*][b]Add a spot[/b]: pick Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed, then click the floor where it goes. It faces the same way as the nearest spot of its type.[/*]
+[*][b]Add a spot[/b]: pick Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed, then click where it goes. A wall spot goes on the wall you point at. It faces the same way as the nearest spot of its type.[/*]
 [*][b]Every spot is shown[/b]: while the editor is open, every furniture spot has a box, including the ones you haven't unlocked yet, so you can move and resize those too.[/*]
 [*][b]A simple panel[/b]: it only shows the buttons you can use right now. Select a spot to get Move to, its sizes and Delete or Reset. The finer tools are under Fine tune.[/*]
 [*][b]Locked spots[/b]: the panel names the talent that opens a locked spot and what it costs. You can't put another spot on top of a locked one.[/*]
@@ -21,6 +21,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Every spot open for free[/b] (optional, off by default): one setting opens every locked furniture spot without its talent or its Survival Points price. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built.[/*]
 [*][b]Furniture on any spot[/b] (on by default): put furniture on a spot made for another size or room. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots.[/*]
 [*][b]Move lamps and wall lights[/b] (on by default): lamps and wall lights get a Move button on the Layout screen.[/*]
+[*][b]Place it anywhere[/b] (on by default): lamps, wall cabinets and decorations made for it don't need a furniture spot. An outline follows the mouse, and a click puts the piece on that wall, floor or ceiling. It lines up with what is around it.[/*]
 [*][b]Move things that have no Move button[/b] (optional, off by default): junk piles, oil barrels, crates and every other fixture get a Move button on the Layout screen. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are.[/*]
 [*][b]Put back[/b]: a fixture you moved gets a button that sends it back to where it first stood.[/*]
 [*][b]Lamps and sinks move too[/b]: some furniture has a Move button in the game, but no spot takes it. With Floor Plan it goes on any type of spot, in the rooms it's allowed in.[/*]
@@ -50,7 +51,9 @@ Doors, windows, tower defense spots and extra large spots cannot be changed.
 Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Hotkeys[/size]
-Every editor action has a button, so every key is unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font], [font=Courier New]Undo[/font], [font=Courier New]Redo[/font], [font=Courier New]SlideLeft[/font], [font=Courier New]SlideRight[/font], [font=Courier New]SlideAway[/font] and [font=Courier New]SlideNear[/font] in the config to use the keyboard while the editor is open. Hold [font=Courier New]PlaceFreely[/font] while you click to place a spot without snapping. Keys do nothing while you type in a text box.
+While you place a piece that can go anywhere: Page Up and Page Down change its height, [ and ] turn it, and \ switches to the ceiling. You can change these in the config.
+
+Every editor action has a button, so the editor's keys are unbound by default. Set [font=Courier New]NudgeLeft[/font], [font=Courier New]NudgeRight[/font], [font=Courier New]NudgeAway[/font], [font=Courier New]NudgeNear[/font], [font=Courier New]NudgeUp[/font], [font=Courier New]NudgeDown[/font], [font=Courier New]TurnLeft[/font], [font=Courier New]TurnRight[/font], [font=Courier New]Undo[/font], [font=Courier New]Redo[/font], [font=Courier New]SlideLeft[/font], [font=Courier New]SlideRight[/font], [font=Courier New]SlideAway[/font] and [font=Courier New]SlideNear[/font] in the config to use the keyboard while the editor is open. Hold [font=Courier New]PlaceFreely[/font] while you click to place a spot without snapping. Keys do nothing while you type in a text box.
 
 [size=5]Known issues[/size]
 [list]
@@ -115,6 +118,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]免费开放全部槽位[/b]（可选，默认关闭）：一项设置即可免费开放所有未解锁的家具槽位，无需天赋，也不用花生存点。院子等还没建好的区域里的槽位，要等建好后才开放。[/*]
 [*][b]家具可放到任意槽位[/b]（默认开启）：家具可以放到为其他尺寸或房间准备的槽位上。大型家具放在小型槽位上可能会穿墙或挡路。门、窗和防御设施仍需放在各自的槽位上。[/*]
 [*][b]移动灯具和壁灯[/b]（默认开启）：灯具和壁灯会在「布局」界面多出「移动」按钮。[/*]
+[*][b]随处放置[/b]（默认开启）：灯具、吊柜以及支持此功能的装饰不需要家具槽位。轮廓会跟着鼠标走，点击即可放到那面墙、地面或天花板上，并与周围的家具对齐。[/*]
 [*][b]移动没有「移动」按钮的物件[/b]（可选，默认关闭）：杂物堆、油桶、板条箱和其他所有固定物件会在「布局」界面多出「移动」按钮。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。[/*]
 [*][b]放回原处[/b]：移动过的固定物件会有一个按钮，把它送回最初的位置。[/*]
 [*][b]灯具和水槽也能移动[/b]：有些家具在游戏中有「移动」按钮，却没有槽位能放。装上户型规划后，可以放到任意类型的槽位上，但仍限于允许的房间。[/*]
@@ -144,7 +148,9 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]快捷键[/size]
-编辑器的每个操作都有按钮，所以所有按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font]、[font=Courier New]Undo[/font]、[font=Courier New]Redo[/font]、[font=Courier New]SlideLeft[/font]、[font=Courier New]SlideRight[/font]、[font=Courier New]SlideAway[/font] 和 [font=Courier New]SlideNear[/font]，在编辑器打开时用键盘操作。点击时按住 [font=Courier New]PlaceFreely[/font] 可不吸附地放置槽位。输入文字时按键不响应。
+放置可以放在任意位置的家具时：Page Up 和 Page Down 调整高度，[ 和 ] 旋转，\ 切换到天花板。可以在配置中更改。
+
+编辑器的每个操作都有按钮，所以编辑器的按键默认不绑定。可以在配置中设置 [font=Courier New]NudgeLeft[/font]、[font=Courier New]NudgeRight[/font]、[font=Courier New]NudgeAway[/font]、[font=Courier New]NudgeNear[/font]、[font=Courier New]NudgeUp[/font]、[font=Courier New]NudgeDown[/font]、[font=Courier New]TurnLeft[/font]、[font=Courier New]TurnRight[/font]、[font=Courier New]Undo[/font]、[font=Courier New]Redo[/font]、[font=Courier New]SlideLeft[/font]、[font=Courier New]SlideRight[/font]、[font=Courier New]SlideAway[/font] 和 [font=Courier New]SlideNear[/font]，在编辑器打开时用键盘操作。点击时按住 [font=Courier New]PlaceFreely[/font] 可不吸附地放置槽位。输入文字时按键不响应。
 
 [size=5]已知问题[/size]
 [list]

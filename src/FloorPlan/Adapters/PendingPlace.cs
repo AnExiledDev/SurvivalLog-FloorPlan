@@ -73,7 +73,7 @@ internal static class PendingPlace
         }
     }
 
-    /// <summary>Forgets the waiting piece. Called at every start of play.</summary>
+    /// <summary>Forgets the waiting piece. Called when a save loads.</summary>
     public static void Clear()
     {
         if (_waiting == null) return;

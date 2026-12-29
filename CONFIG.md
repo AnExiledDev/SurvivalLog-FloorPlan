@@ -29,6 +29,14 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `MoveLights` | `true` | Gives lamps and wall lights a Move button on the Layout screen. Turn it off and the button goes away. What you moved stays where you put it. |
 | `MoveFixtures` | `false` | Also gives every other fixture a Move button. Lamps have their own setting. Fixtures are things like junk piles, oil barrels and crates. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it. |
 
+## Placing
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `PlaceAnywhere` | `true` | Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click puts it there. The normal spots still work. `false` uses only furniture spots. What you already placed stays. |
+| `CeilingHeight` | `3` | How high above the floor a piece hangs when you place it on the ceiling, in meters, from 1.5 to 4. The height keys change it for one floor until you quit the game. |
+| `StandDistance` | `0.6` | How far from the wall your character stands to use something you hung there, in meters, from 0.3 to 1.5. If that place is blocked, a spot farther out or to the side is used. |
+
 ## Uninstall
 
 | Setting | Default | What it does |
@@ -54,8 +62,14 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `SlideAway` | `None` | Slides the selected spot away from the camera until it touches a wall or another spot. |
 | `SlideNear` | `None` | Slides the selected spot toward the camera until it touches a wall or another spot. |
 | `PlaceFreely` | `None` | Hold this key while you click to add or move a spot, and the spot goes exactly where you click, without snapping. |
+| `RepeatSpeed` | `8` | How many times a second a move, turn or height key acts while you hold it, up to 30. `0` acts once per press. |
+| `PlaceUp` | `PageUp` | Moves the piece you're placing up. |
+| `PlaceDown` | `PageDown` | Moves the piece you're placing down. |
+| `PlaceTurnLeft` | `LeftBracket` | Turns the piece you're placing to the left. |
+| `PlaceTurnRight` | `RightBracket` | Turns the piece you're placing to the right. |
+| `PlaceOnCeiling` | `Backslash` | Switches the piece you're placing between the ceiling and the walls and floor. |
 
-Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypad4`. `None`, the default, leaves the key unbound: the panel has a button for every action. The keys work only while the spot editor is open on the Layout screen, and do nothing while you type in a text box. A nudge or turn moves by the step picked on the panel. While you add, move or drag a spot, the nudge and turn keys act on that spot. Escape lets go of a spot you are dragging and puts it back.
+Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypad4`. `None` leaves the key unbound. The editor's keys are unbound by default because the panel has a button for every action, and they work only while the spot editor is open on the Layout screen. The five `Place` keys work while you place a piece that can go anywhere. No key does anything while you type in a text box. A nudge or turn moves by the step picked on the panel. While you add, move or drag a spot, the nudge and turn keys act on that spot. Escape lets go of a spot you are dragging and puts it back.
 
 ## Layout files
 

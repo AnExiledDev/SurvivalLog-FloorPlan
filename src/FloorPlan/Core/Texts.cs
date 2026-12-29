@@ -82,9 +82,9 @@ public static class Texts
     public static readonly IReadOnlyDictionary<string, Phrase> Notes = new Dictionary<string, Phrase>
     {
         [Keys.ClickToSelect] = new("Click a spot to select it, or add a new one.", "点击一个家具槽位将其选中，或添加新的家具槽位。"),
-        [Keys.ClickToPlace] = new("Click the floor where the new spot goes.", "点击地面，选择新家具槽位的位置。"),
-        [Keys.ClickToMove] = new("Click the floor where the spot goes.", "点击地面，选择家具槽位的新位置。"),
-        [Keys.ClickTheFloor] = new("Click the floor, or Cancel.", "请点击地面，或点「取消」。"),
+        [Keys.ClickToPlace] = new("Click where the new spot goes.", "点击新家具槽位要放的位置。"),
+        [Keys.ClickToMove] = new("Click where the spot goes.", "点击家具槽位的新位置。"),
+        [Keys.ClickTheFloor] = new("Click where it goes, or Cancel.", "请点击要放的位置，或点「取消」。"),
         [Keys.NotAFloor] = new("That is not a floor of your home. Click the floor inside.", "那里不是家中的地面，请点击屋内地面。"),
         [Keys.SelectFirst] = new("Select a spot first.", "请先选中一个家具槽位。"),
         [Keys.CannotEdit] = new("Doors, windows, tower defense spots and extra large spots can't be changed.", "门、窗、塔防装置槽位和超大槽位无法更改。"),

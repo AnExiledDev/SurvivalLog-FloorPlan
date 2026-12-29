@@ -3,7 +3,11 @@
 ## 0.8.0
 
 - **Drag spots**: in the spot editor, press on a spot and drag it where you want it. The furniture on it comes along, with an outline as big as the piece itself. Let go to drop it, or press Escape to put it back where it was. A short click still selects the spot. The new `DragToMove` setting turns dragging off.
+- **Place it anywhere**: lamps, wall cabinets and decorations made for it no longer need a furniture spot. While you place or move one, an outline follows the mouse, and it goes on the wall, floor or ceiling you click. It lines up with what is around it. Page Up and Page Down change the height, `[` and `]` turn it, and `\` switches to the ceiling. The keys can be changed, and the new `PlaceAnywhere` setting turns this off.
+- Wall spots you add, move or drag now go along the wall under the mouse, at any height. They line up with other wall spots and can't cover a window.
+- Hold a nudge or turn key and it repeats. One hold is one step for **Undo**. `RepeatSpeed` sets how fast.
 - One drag is one step for **Undo**.
+- `CeilingHeight` sets how high ceiling pieces hang, and `StandDistance` how far from a wall your character stands to use what hangs on it.
 - **Blocked paths**: the editor now checks where people can walk with the game's pathfinding, and counts the objects that are part of the home too. Floor you can walk to is lightly shaded. Floor that is cut off, and furniture nobody can walk up to, shows in red.
 - **Check floor** uses the same check, and also finds doors and stairs you have cut off.
 - **Redo**: a new button next to **Undo** brings back what you undid. It has a key too (`Redo`, unbound).

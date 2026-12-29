@@ -210,21 +210,6 @@
       "zh": "点击一个家具槽位将其选中，或添加新的家具槽位。",
       "text": "자리를 클릭해 선택하거나 새 자리를 추가하세요."
     },
-    "FloorPlan.Texts.Notes.clickToPlace": {
-      "en": "Click the floor where the new spot goes.",
-      "zh": "点击地面，选择新家具槽位的位置。",
-      "text": "새 자리를 놓을 바닥을 클릭하세요."
-    },
-    "FloorPlan.Texts.Notes.clickToMove": {
-      "en": "Click the floor where the spot goes.",
-      "zh": "点击地面，选择家具槽位的新位置。",
-      "text": "자리를 옮길 바닥을 클릭하세요."
-    },
-    "FloorPlan.Texts.Notes.clickTheFloor": {
-      "en": "Click the floor, or Cancel.",
-      "zh": "请点击地面，或点「取消」。",
-      "text": "바닥을 클릭하거나 취소를 누르세요."
-    },
     "FloorPlan.Texts.Notes.notAFloor": {
       "en": "That is not a floor of your home. Click the floor inside.",
       "zh": "那里不是家中的地面，请点击屋内地面。",
@@ -459,6 +444,21 @@
       "en": "You couldn't open it there. There's nowhere to stand in front of it.",
       "zh": "放在那里就打不开了，它前面没有可以站的地方。",
       "text": "거기 놓으면 열 수 없습니다. 앞에 설 자리가 없습니다."
+    },
+    "FloorPlan.Texts.Notes.clickToPlace": {
+      "en": "Click where the new spot goes.",
+      "zh": "点击新家具槽位要放的位置。",
+      "text": "새 가구 슬롯을 놓을 곳을 클릭하세요."
+    },
+    "FloorPlan.Texts.Notes.clickToMove": {
+      "en": "Click where the spot goes.",
+      "zh": "点击家具槽位的新位置。",
+      "text": "가구 슬롯을 옮길 곳을 클릭하세요."
+    },
+    "FloorPlan.Texts.Notes.clickTheFloor": {
+      "en": "Click where it goes, or Cancel.",
+      "zh": "请点击要放的位置，或点「取消」。",
+      "text": "놓을 곳을 클릭하거나 취소를 누르세요."
     },
     "FloorPlan.Texts.ProblemNames.Overlap": {
       "en": "overlaps another spot",

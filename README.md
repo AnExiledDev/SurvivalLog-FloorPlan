@@ -10,7 +10,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 
 - **Floor Plan panel**: while the game's Layout screen is open, a panel sits on the right of the screen. It names the home you are in and has an **Edit spots** button that opens the editor. **Done** closes it.
 - **A layout for each home**: Wage Slave's, Student's, Warehouse Manager's and Veteran's homes each have their own layout file, so a spot you add in one home never shows up in another. The cat has no furniture spots, so the panel doesn't show up there.
-- **Add a spot**: pick a type (Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed), then click the floor where the spot goes. It faces the same way as the nearest spot of its type. A wall or tabletop spot starts at the height of the nearest spot of its type, since there is no floor under it to click.
+- **Add a spot**: pick a type (Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed), then click where the spot goes. It faces the same way as the nearest spot of its type. A wall spot goes on the wall you point at, at that height, and always faces the room. A tabletop spot starts at the height of the nearest one, since there is no floor under it to click.
 - **Every spot is shown**: while the editor is open, every furniture spot in the home has a box, including the ones you haven't unlocked yet, which the game hides on the Layout screen. You can move and resize a locked spot like any other, but you still need to unlock it before you can build on it.
 - **A panel that shows only what you can use**: with nothing selected it offers **Add a spot**, **Check floor** and **Undo**. When you select a spot you get **Move to**, its sizes, and **Delete** or **Reset**. The finer tools (nudge, turn, step, slide, add beside, line up, and the spot's exact position) are under **Fine tune**, which stays closed until you open it.
 - **Select a spot**: click a spot's box in the world. The panel shows its type, whether it is new, changed or unchanged, and its floor and room.
@@ -19,6 +19,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 - **Every spot open for free** (`AllFree`, off by default): every locked furniture spot in your home opens without its talent or its Survival Points price, and the Layout screen shows it right away. Turn it off and they lock again. Furniture already on them stays. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built.
 - **Furniture on any spot** (`AnySpot`, on by default): put furniture on a spot made for another size or room. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots.
 - **Move lamps and wall lights** (`MoveLights`, on by default): lamps and wall lights in your home get a Move button on the Layout screen.
+- **Place it anywhere** (`PlaceAnywhere`, on by default): lamps, wall cabinets and decorations made for it don't need a furniture spot. While you place or move one, an outline as big as the piece follows the mouse over the walls, the floor and the ceiling, and a click puts it there. It lines up with the furniture, walls and windows around it, and two pieces side by side on a wall touch. It can't cover a window. A cabinet you store things in needs room to stand in front of it. The normal spots still work: click one and the piece goes there. Some pieces only go on a wall, or only on the floor. Other mods can add pieces that work this way.
 - **Move things that have no Move button** (`MoveFixtures`, off by default): junk piles, oil barrels, crates and every other fixture get a Move button on the Layout screen. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are.
 - **Put back**: select the spot of a fixture you moved, and **Put back** sends it back to where it first stood. Each fixture has its own first place, so two of the same never share one. It stays where it is while someone is using it, or while something else stands in its first place, and the panel says so.
 - **Lamps and sinks move too**: some furniture has a Move button in the game, but no spot takes it. With Floor Plan it goes on any type of spot, in the rooms it's allowed in.
@@ -53,7 +54,17 @@ The panel and its messages follow the game's language: English, Chinese, Korean,
 
 ## Hotkeys
 
-Every editor action has a button on the panel, so every key is unbound by default. Set them in the config to nudge, turn and undo from the keyboard while the editor is open. A key does nothing while you type in a text box.
+These keys work while you place a piece that can go anywhere. They are the only way to do it, so they are bound from the start.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `PlaceUp`, `PlaceDown` | Page Up, Page Down | Move the piece up or down on a wall. On the ceiling they change how high it hangs. |
+| `PlaceTurnLeft`, `PlaceTurnRight` | `[`, `]` | Turn the piece on the floor or ceiling. On a wall it always faces the room. |
+| `PlaceOnCeiling` | `\` | Switch between the ceiling and the walls and floor. |
+
+One press moves 10 cm or turns 15 degrees. With snapping off, or while you hold `PlaceFreely`, it moves 1 cm or turns 1 degree.
+
+Every editor action has a button on the panel, so the editor's keys are unbound by default. Set them in the config to nudge, turn and undo from the keyboard while the editor is open. Hold a nudge or turn key and it repeats (`RepeatSpeed`). A key does nothing while you type in a text box.
 
 | Setting | What it does |
 | --- | --- |
@@ -71,7 +82,8 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 
 - While you edit one of the game's spots, its original box stays where the game has it. The editor's box shows the new place.
 - The editor works only on the Layout screen at home.
-- A wall spot you drag keeps its height. Use the up and down nudge to change it.
+- Most walls at home are drawn low so you can see in. You can still place things up to 4 m high on them. The outline shows where the piece goes.
+- The game's homes have no ceiling you can see, so `CeilingHeight` sets how high a ceiling piece hangs.
 - Snap, Slide and Check floor only know the home's straight walls. They can't line up with a wall that is curved or at an angle to the house.
 - When the walking check can't run, `floor-plan.log` says so and Check floor falls back to a rough grid of 10 cm squares, tested only from the front of each spot. A Central spot that you reach from the side can then show up as a problem even when it is fine.
 
@@ -96,7 +108,7 @@ Every editor action has a button on the panel, so every key is unbound by defaul
 Furniture on a spot Floor Plan added has no spot without the mod, so take it out first:
 
 1. Turn on `UninstallPrep` (Mod Manager's Mods screen, or `BepInEx\config\com.dev.survivallog.floorplan.cfg`).
-2. Load your save. Your home goes back to the default spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out. Things you moved with `MoveFixtures` go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot.
+2. Load your save. Your home goes back to the default spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out. Pieces you placed without a spot are packed up too. Lamps and things you moved with `MoveFixtures` go back to where they first stood, and so do sinks and other things that aren't made for any type of spot.
 3. Save the game. Do the same for every save you want to keep playing.
 4. Quit, and delete `FloorPlan.dll` from `BepInEx\plugins`. Your layouts stay in `BepInEx\config\FloorPlan`; delete that folder too if you don't want them.
 
