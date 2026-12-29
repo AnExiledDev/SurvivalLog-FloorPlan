@@ -26,6 +26,10 @@ public static class Texts
         public const string Deleted = "deleted";
         public const string Reset = "reset";
         public const string NothingToReset = "nothingToReset";
+        public const string PackageBankSpot = "packageBankSpot";
+        public const string UnknownSpot = "unknownSpot";
+        public const string ResetEverything = "resetEverything";
+        public const string NothingToResetAll = "nothingToResetAll";
         public const string Undone = "undone";
         public const string NothingToUndo = "nothingToUndo";
         public const string NotSaved = "notSaved";
@@ -97,6 +101,10 @@ public static class Texts
         [Keys.Deleted] = new("Spot deleted.", "已删除家具槽位。"),
         [Keys.Reset] = new("Spot reset to default.", "家具槽位已重置为默认。"),
         [Keys.NothingToReset] = new("This spot has no changes.", "这个家具槽位没有更改。"),
+        [Keys.PackageBankSpot] = new("Package Bank added this spot, so Floor Plan can't change it.", "这个家具槽位是 Package Bank 添加的，Floor Plan 无法更改。"),
+        [Keys.UnknownSpot] = new("Floor Plan can't change this spot.", "Floor Plan 无法更改这个家具槽位。"),
+        [Keys.ResetEverything] = new("All spots in this home are back to default. Undo takes it back.", "这个家的所有家具槽位已重置为默认。点「撤销」可以恢复。"),
+        [Keys.NothingToResetAll] = new("No spot in this home has changes.", "这个家的家具槽位都没有更改。"),
         [Keys.Undone] = new("Undone.", "已撤销。"),
         [Keys.NothingToUndo] = new("Nothing to undo.", "没有可撤销的操作。"),
         [Keys.NotSaved] = new("Could not save the layout file. See BepInEx/floor-plan.log.", "无法保存布局文件，详见 BepInEx/floor-plan.log。"),
@@ -203,6 +211,8 @@ public static class Texts
     public static readonly Phrase Size = new("Size", "尺寸");
     public static readonly Phrase Delete = new("Delete", "删除");
     public static readonly Phrase ResetSpot = new("Reset", "重置");
+    public static readonly Phrase ResetAll = new("Reset all", "全部重置");
+    public static readonly Phrase ResetAllAsk = new("Reset every spot in this home, on all floors? Spots you added are deleted. Undo takes it back.", "要重置这个家所有楼层的家具槽位吗？你添加的家具槽位会被删除。点「撤销」可以恢复。");
     public static readonly Phrase Undo = new("Undo", "撤销");
     public static readonly Phrase Deselect = new("Deselect", "取消选中");
     public static readonly Phrase Redo = new("Redo", "重做");

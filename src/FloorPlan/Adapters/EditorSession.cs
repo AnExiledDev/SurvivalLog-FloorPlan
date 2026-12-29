@@ -37,6 +37,7 @@ internal sealed class EditorSession
     private readonly FurnitureFixer _fixer;
     private readonly SpotLocks _locks;
     private readonly HashSet<int> _seenViewFloors = new();
+    private readonly HashSet<string> _seenOtherSpots = new();
 
     private readonly WebKeyboard _keyboard = new();
     private readonly PieceCarry _carry;
@@ -363,6 +364,7 @@ internal sealed class EditorSession
             PageCommand.Undo => editor.Undo(),
             PageCommand.Redo => editor.Redo(),
             PageCommand.PutBack => PutBack(editor),
+            PageCommand.ResetAll => ResetAll(editor),
             PageCommand.Buy => Buy(editor),
             PageCommand.Deselect => editor.Deselect(),
             PageCommand.PresetPick pick => PickPreset(pick.Name),
@@ -383,6 +385,16 @@ internal sealed class EditorSession
         UnlockPatches.Refresh();
 
         return Outcome.Unchanged(note);
+    }
+
+    private Outcome ResetAll(Editor editor)
+    {
+        var (added, changed) = (editor.Layout.NewCount, editor.Layout.ChangedCount);
+        var outcome = editor.ResetAll();
+
+        if (outcome.IsChanged) _log($"reset all in {editor.Layout.Home.English}: {added} new spot(s) removed, {changed} changed spot(s) back to default");
+
+        return outcome;
     }
 
     /// <summary>The Check floor button, with what the path check found when it has a report on the floor in view.</summary>
@@ -580,7 +592,11 @@ internal sealed class EditorSession
             return;
         }
 
-        Apply(click.Spot == null ? editor.Deselect() : editor.ClickSpot(click.Spot));
+        var outcome = click.Spot == null ? editor.Deselect() : editor.ClickSpot(click.Spot);
+
+        if (outcome.Note is Texts.Keys.PackageBankSpot or Texts.Keys.UnknownSpot && _seenOtherSpots.Add(click.Spot!)) _log($"clicked {click.Spot}, a spot Floor Plan can't change, at {click.Floor?.ToString() ?? "no floor under it"} on floor {_viewFloor}");
+
+        Apply(outcome);
     }
 
     private void Keys()

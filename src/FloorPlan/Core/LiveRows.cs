@@ -80,5 +80,8 @@ public static class LiveRows
     public static bool IsGameSpot(string name) =>
         !IsOurs(name)
         && !name.StartsWith(FreeSpotName.Marker, StringComparison.Ordinal)
-        && !name.StartsWith(PackageBankPrefix, StringComparison.Ordinal);
+        && !IsPackageBanks(name);
+
+    /// <summary>Whether Package Bank made the spot.</summary>
+    public static bool IsPackageBanks(string name) => name.StartsWith(PackageBankPrefix, StringComparison.Ordinal);
 }

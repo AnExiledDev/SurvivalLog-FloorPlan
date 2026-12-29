@@ -62,6 +62,9 @@ public abstract record PageCommand
     /// <summary>Send the furniture on the selected spot back to where the game first put it.</summary>
     public sealed record PutBack : PageCommand;
 
+    /// <summary>Put every spot of the home back to default. The page has asked the player first.</summary>
+    public sealed record ResetAll : PageCommand;
+
     public sealed record Deselect : PageCommand;
 
     /// <summary>Learn the talent that opens the selected locked spot.</summary>
@@ -119,6 +122,7 @@ public abstract record PageCommand
             ("undo", 1) => new Undo(),
             ("redo", 1) => new Redo(),
             ("putback", 1) => new PutBack(),
+            ("resetall", 1) => new ResetAll(),
             ("deselect", 1) => new Deselect(),
             ("buy", 1) => new Buy(),
             ("presetpick", 2) => new PresetPick(Uri.UnescapeDataString(parts[1])),

@@ -96,6 +96,7 @@ public static class EditorView
 
         json.WriteBoolean("canUndo", editor.Layout.CanUndo);
         json.WriteBoolean("canRedo", editor.Layout.CanRedo);
+        json.WriteBoolean("canResetAll", editor.Layout.Spots.Count > 0);
         json.WriteString("summary", Texts.Summary.Say(zh, editor.Layout.NewCount, editor.Layout.ChangedCount, screen.FilePath));
         json.WriteString("notLive", Texts.NotLive.Pick(zh));
         PresetSection(json, screen.Presets ?? new PresetList(Array.Empty<string>(), null, ""), zh);
@@ -232,6 +233,8 @@ public static class EditorView
         Word(json, "undo", Texts.Undo, zh);
         Word(json, "redo", Texts.Redo, zh);
         Word(json, "putBack", Texts.PutBackButton, zh);
+        Word(json, "resetAll", Texts.ResetAll, zh);
+        Word(json, "resetAllAsk", Texts.ResetAllAsk, zh);
         Word(json, "deselect", Texts.Deselect, zh);
         Word(json, "slide", Texts.SlideTo, zh);
         Word(json, "beside", Texts.AddBeside, zh);

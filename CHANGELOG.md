@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- Has both changes from 0.7.3: the **Reset all** button, and the message for spots that Floor Plan can't change.
+
 ## 0.8.0
 
 - **Drag spots**: in the spot editor, press on a spot and drag it where you want it. The furniture on it comes along, with an outline as big as the piece itself. Let go to drop it, or press Escape to put it back where it was. A short click still selects the spot. The new `DragToMove` setting turns dragging off.
@@ -23,6 +27,11 @@
 - The layout file is saved a second after your last change, and at once when you click **Done**, leave the Layout screen or quit. A write that fails is tried again.
 - A layout file made by a newer version of Floor Plan is left alone and never written over. Before, it read as empty.
 - Made for Survival Log 1.3.25706.
+
+## 0.7.3
+
+- **Reset all**: a new button in the editor that puts every spot in the home back to default, on every floor, and deletes the spots you added. It asks first, and **Undo** takes it back.
+- When you click a spot that Floor Plan can't change, like one that Package Bank added, the editor says so. `floor-plan.log` gets the spot's name.
 
 ## 0.7.2
 

@@ -38,6 +38,79 @@ public class EditorTests
     }
 
     [Fact]
+    public void Reset_all_puts_every_floor_back_to_default_and_one_undo_brings_it_all_back()
+    {
+        _editor.ClickSpot(SmallSpot.Name);
+        _editor.Turn(1);
+        _editor.ClickSpot(UpstairsSpot.Name);
+        _editor.Turn(1);
+        _editor.Add(SlotTypes.Small);
+        _editor.ClickFloor(2, 0, 1, Floors.Ground);
+
+        var before = Layout.Spots.ToList();
+
+        Assert.Equal(3, before.Count);
+        Assert.Equal(Outcome.Changed(Texts.Keys.ResetEverything), _editor.ResetAll());
+        Assert.Empty(Layout.Spots);
+        Assert.Null(_editor.Selected);
+
+        _editor.ClickSpot(SmallSpot.Name);
+
+        Assert.Equal(SmallSpot.Pose, _editor.Current!.Pose);
+        Assert.Equal(Outcome.Changed(Texts.Keys.Undone), _editor.Undo());
+        Assert.Equal(before, Layout.Spots);
+    }
+
+    [Fact]
+    public void Reset_all_with_nothing_changed_adds_no_undo_step()
+    {
+        Assert.Equal(Outcome.Unchanged(Texts.Keys.NothingToResetAll), _editor.ResetAll());
+        Assert.False(Layout.CanUndo);
+    }
+
+    [Fact]
+    public void Reset_all_lets_go_of_a_spot_being_placed()
+    {
+        _editor.ClickSpot(SmallSpot.Name);
+        _editor.Turn(1);
+        _editor.Add(SlotTypes.Small);
+        _editor.ResetAll();
+
+        Assert.IsType<ClickMode.Picking>(_editor.Mode);
+    }
+
+    [Fact]
+    public void Redo_after_undoing_a_reset_all_resets_again()
+    {
+        _editor.ClickSpot(SmallSpot.Name);
+        _editor.Turn(1);
+        _editor.ResetAll();
+        _editor.Undo();
+        _editor.Redo();
+
+        Assert.Empty(Layout.Spots);
+    }
+
+    [Fact]
+    public void Clicking_a_piece_placed_anywhere_only_asks_for_a_spot()
+    {
+        var name = FreeSpotName.Write(new FreeSpot(Homes.WageSlave.Key, SlotTypes.Wall, Floors.Ground, Surface.Wall, new Pose(1, 2, 3, 0, 90, 0)));
+
+        Assert.Equal(Outcome.Unchanged(Texts.Keys.ClickToSelect), _editor.ClickSpot(name));
+    }
+
+    [Theory]
+    [InlineData("PackageBank_Fixture_1203", Texts.Keys.PackageBankSpot)]
+    [InlineData("SomeOtherBox", Texts.Keys.UnknownSpot)]
+    public void Clicking_a_spot_that_is_not_in_the_layout_or_the_game_says_it_cannot_be_changed(string name, string note)
+    {
+        _editor.ClickSpot(SmallSpot.Name);
+
+        Assert.Equal(Outcome.Unchanged(note), _editor.ClickSpot(name));
+        Assert.Equal(SmallSpot.Name, _editor.Selected);
+    }
+
+    [Fact]
     public void A_new_wall_spot_takes_the_height_of_the_nearest_wall_spot_on_that_floor()
     {
         _editor.Add(SlotTypes.Wall);

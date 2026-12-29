@@ -240,7 +240,9 @@ public sealed class Editor
     {
         if (Mode is ClickMode.Aligning) return AlignTo(name);
         if (Mode is not ClickMode.Picking) return Outcome.Unchanged(Texts.Keys.ClickTheFloor);
-        if (SpotNamed(name) is not { } spot) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
+        // A piece placed anywhere is moved with its own Move button, not here.
+        if (FreeSpotName.IsFree(name)) return Outcome.Unchanged(Texts.Keys.ClickToSelect);
+        if (SpotNamed(name) is not { } spot) return Outcome.Unchanged(LiveRows.IsPackageBanks(name) ? Texts.Keys.PackageBankSpot : Texts.Keys.UnknownSpot);
         if (!SlotTypes.IsEditable(spot.Type)) return Outcome.Unchanged(Texts.Keys.CannotEdit);
 
         Selected = name;
@@ -812,15 +814,30 @@ public sealed class Editor
             if (IsLocked(spot.Name) || !ReachesLocked(spot, At)) kept.Add(spot);
         }
 
-        Layout.ReplaceAll(kept);
+        ReplaceLayout(kept);
+
+        return Outcome.Changed(kept.Count == spots.Count ? Texts.Keys.PresetLoaded : Texts.Keys.PresetLoadedSome);
+    }
+
+    /// <summary>Puts every spot of the home back to default and removes the added ones, on every floor. One undo step.</summary>
+    public Outcome ResetAll()
+    {
+        if (Layout.Spots.Count == 0) return Outcome.Unchanged(Texts.Keys.NothingToResetAll);
+
+        ReplaceLayout(Array.Empty<EditedSpot>());
+
+        return Outcome.Changed(Texts.Keys.ResetEverything);
+    }
+
+    private void ReplaceLayout(IReadOnlyList<EditedSpot> spots)
+    {
+        Layout.ReplaceAll(spots);
         Mode = new ClickMode.Picking();
         _problems = new List<Problem>();
         ProblemIndex = -1;
         HasChecked = false;
 
         if (Selected != null && SpotNamed(Selected) == null) Selected = null;
-
-        return Outcome.Changed(kept.Count == spots.Count ? Texts.Keys.PresetLoaded : Texts.Keys.PresetLoadedSome);
     }
 
     /// <summary>Whether the spot reaches into a locked game spot, with every spot where <paramref name="at"/> puts it.</summary>
