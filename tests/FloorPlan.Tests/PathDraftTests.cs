@@ -49,16 +49,14 @@ public class PathDraftTests
     }
 
     [Fact]
-    public void A_hung_piece_blocks_only_when_it_comes_down_lower_than_a_character()
+    public void A_piece_hung_on_a_wall_or_the_ceiling_is_checked_but_never_blocks()
     {
-        // A medium piece is 1 m tall, so the low one hangs from 0.9 m and the high one from 2.2 m.
         var low = new DraftSpot("Low", SlotTypes.Medium, Map, new Pose(1, 0.9, 1, 0, 0, 0), Surface.Wall);
-        var high = new DraftSpot("High", SlotTypes.Medium, Map, new Pose(3, 2.2, 1, 0, 0, 0), Surface.Wall);
-        var ceiling = new DraftSpot("Ceiling", SlotTypes.Small, Map, new Pose(2, 2.4, 3, 0, 0, 0), Surface.Ceiling);
-        var floor = Build(new[] { low, high, ceiling });
+        var ceiling = new DraftSpot("Ceiling", SlotTypes.Small, Map, new Pose(2, 1.5, 3, 0, 0, 0), Surface.Ceiling);
+        var floor = Build(new[] { low, ceiling });
 
-        Assert.Equal(3, floor.Pieces.Count);
-        Assert.Equal(new[] { "Low" }, PathCheck.StandIns(floor).Select(b => b.Spot));
+        Assert.Equal(new[] { "Low", "Ceiling" }, floor.Pieces.Select(p => p.Spot));
+        Assert.Empty(PathCheck.StandIns(floor));
     }
 
     [Fact]
@@ -113,6 +111,18 @@ public class PathDraftTests
         Assert.Equal(3.0, corners.Min(c => c.Z), 6);
         Assert.Equal(7.0, corners.Max(c => c.Z), 6);
         Assert.Equal((0.0, 2.5), (wall.Bottom, wall.Top));
+    }
+
+    [Fact]
+    public void A_slanted_wall_slants_the_right_way()
+    {
+        // 4 m long, running along (0.6, 0.8) from its middle at (5, 5), so its ends are at (6.2, 6.6) and (3.8, 3.4).
+        var walls = new[] { new WallBox(5, 5, 0.6, 0.8, 2, 0.1, 0, 2.5) };
+        var floor = PathDraft.Build(Map, 0, new[] { Spot("A", SlotTypes.Small, 2, 0, 2) }, Nothing, NoStandPoints, walls, Array.Empty<PathAnchor>());
+        var wall = Assert.Single(floor.Walls);
+
+        Assert.True(wall.Crosses(6.0, 6.7, 6.2, 6.2, 1.0));
+        Assert.False(wall.Crosses(6.0, 3.7, 6.2, 3.2, 1.0));
     }
 
     [Fact]

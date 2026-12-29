@@ -28,9 +28,6 @@ public sealed class PathCheck
     /// <summary>How far above or below a piece a character may stand to use it.</summary>
     public const double ReachHeight = 2.0;
 
-    /// <summary>How tall a character is (the walking map's agent height). A piece hung higher is out of the way.</summary>
-    public const double CharacterHeight = 2.0;
-
     /// <summary>The height above the floor at which nothing may stand between the character and the piece.</summary>
     public const double SightHeight = 0.15;
 
@@ -78,7 +75,7 @@ public sealed class PathCheck
 
         foreach (var piece in floor.Pieces)
         {
-            if (!piece.Filled && StandsInTheWay(piece, floor.FloorY)) standIns.Add(new PathBlocker(piece.Spot, piece.Body));
+            if (!piece.Filled && StandsInTheWay(piece)) standIns.Add(new PathBlocker(piece.Spot, piece.Body));
         }
 
         return standIns;
@@ -86,15 +83,11 @@ public sealed class PathCheck
 
     /// <summary>
     /// Whether the piece is in a character's way. On the floor, furniture that stands there is, and so is a wall lamp put
-    /// on the floor; a tabletop piece or a rug is not. On a wall or the ceiling, a piece is only in the way when it hangs
-    /// lower than a character is tall.
+    /// on the floor; a tabletop piece or a rug is not. A piece on a wall or the ceiling never is: the game cuts no floor
+    /// away under one, so characters walk right under it.
     /// </summary>
-    public static bool StandsInTheWay(PathPiece piece, double floorY)
-    {
-        if (SurfaceOf(piece) == Surface.Floor) return SlotTypes.StandsOnFloor(piece.Type) || piece.Type == SlotTypes.Wall;
-
-        return piece.Body.Bottom < floorY + CharacterHeight;
-    }
+    public static bool StandsInTheWay(PathPiece piece) =>
+        SurfaceOf(piece) == Surface.Floor && (SlotTypes.StandsOnFloor(piece.Type) || piece.Type == SlotTypes.Wall);
 
     /// <summary>What the piece is placed on: as given, or by its type for one of the game's spots.</summary>
     public static Surface SurfaceOf(PathPiece piece) =>

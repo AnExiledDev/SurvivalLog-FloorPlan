@@ -122,7 +122,7 @@ public class PathCheckTests
     }
 
     [Fact]
-    public void Empty_high_wall_and_tabletop_spots_add_no_obstacle()
+    public void Empty_wall_and_tabletop_spots_add_no_obstacle()
     {
         var wall = Hung(Piece("W", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 2.1);
         var top = Piece("T", 1, 1, 0.3, 0.3, type: SlotTypes.Tabletop, filled: false);
@@ -146,25 +146,16 @@ public class PathCheckTests
     }
 
     [Fact]
-    public void A_hung_piece_blocks_only_when_it_comes_down_lower_than_a_character()
+    public void A_hung_piece_never_blocks_however_low_it_hangs()
     {
-        var low = Hung(Piece("Low", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 1.0);
-        var high = Hung(Piece("High", 1, 1, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 2.1);
-        var ceiling = Hung(Piece("Ceiling", 3, 1, 0.5, 0.2, type: SlotTypes.Medium, filled: false), Surface.Ceiling, 1.5);
-        var floor = Floor(new[] { low, high, ceiling }, Door);
-
-        Assert.Equal(new[] { "Low", "Ceiling" }, PathCheck.StandIns(floor).Select(b => b.Spot));
-    }
-
-    [Fact]
-    public void A_low_cabinet_on_the_wall_closes_the_gap_a_high_one_leaves_open()
-    {
+        // The game cuts no floor away under a wall or ceiling piece, so a gap below one stays open.
         var behind = Piece("P", 2, 3.6, 0.3, 0.2);
-        var low = Hung(Piece("C", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 1.0);
-        var high = Hung(Piece("C", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 2.1);
+        var low = Hung(Piece("Low", 2, 2, 0.5, 0.2, type: SlotTypes.Wall, filled: false), Surface.Wall, 1.0);
+        var ceiling = Hung(Piece("Ceiling", 3, 1, 0.5, 0.2, type: SlotTypes.Medium, filled: false), Surface.Ceiling, 1.5);
+        var floor = Floor(new[] { low, ceiling, behind }, Door);
 
-        Assert.Equal(new[] { "P" }, Check(Floor(new[] { low, behind }, Door), MiddleWall()).Unusable);
-        Assert.DoesNotContain("P", Check(Floor(new[] { high, behind }, Door), MiddleWall()).Unusable);
+        Assert.Empty(PathCheck.StandIns(floor));
+        Assert.DoesNotContain("P", Check(floor, MiddleWall()).Unusable);
     }
 
     [Fact]
