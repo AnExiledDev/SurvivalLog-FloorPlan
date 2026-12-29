@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ExiledToolkit.Game;
 using FloorPlan.Core;
 using GameCore.HotUpdate;
 using UnityEngine;
+using UnityEngine.AI;
 using Object = UnityEngine.Object;
 using Pose = FloorPlan.Core.Pose;
 
@@ -13,8 +15,9 @@ namespace FloorPlan.Adapters;
 /// Puts the layouts into the game. Three things make a spot: its row in the MapSlot table (type, floor, room), its
 /// points in the loaded map (where furniture stands and where a character stands to use it), and its marker under
 /// BuildingPos (the box the Layout screen shows and clicks). Rows go in for all the homes as soon as the table is
-/// there; points and markers only for the home that is loaded. Every apply first puts back what the game had, so a
-/// spot taken out of a layout goes back to the game's. Everything fails soft and is reported once.
+/// there; points and markers only for the home that is loaded. A change touches only the spots and rows that changed;
+/// a new table, map or home puts back what the game had and applies everything again. One-piece spots are kept apart
+/// from the layouts and stay through all of that. Everything fails soft and is reported once.
 /// </summary>
 internal sealed class LiveSpots
 {
@@ -25,6 +28,11 @@ internal sealed class LiveSpots
     private const float FirstRootWait = 1f;
     private const float LastRootWait = 30f;
 
+    /// <summary>How far from a stand point to look for ground a character can walk on.</summary>
+    private const float StandReach = 0.5f;
+
+    private static readonly RowPlan NoRows = new(Array.Empty<SlotRow>(), Array.Empty<SlotRow>());
+
     private readonly IReadOnlyDictionary<string, FloorLayout> _layouts;
     private readonly Func<int> _playerSelectId;
     private readonly Action<string> _log;
@@ -33,25 +41,32 @@ internal sealed class LiveSpots
     /// <summary>Starts the entries in _reported for spots that couldn't be moved. They are logged once per home.</summary>
     private const string NotMoved = "move ";
 
-    // The table: the original type, floor and room of every row the game made, and the rows changed or added.
+    // The table: the original type, floor and room of every row the game made, and the rows written last time.
     private IntPtr _table;
     private int _tableVersion = -1;
     private readonly Dictionary<string, SlotRow> _originalRows = new();
     private readonly Dictionary<string, Config_MapSlot> _rowObjects = new();
-    private readonly List<(Config_MapSlot Row, SlotRow Was)> _changedRows = new();
-    private readonly List<int> _addedRows = new();
+    private RowPlan _written = NoRows;
+
+    // The one-piece spots of every home, with their rows. They stay until taken out or a save brings others.
+    private readonly FreeRows _freeRows = new();
+    private readonly Dictionary<string, FreeSpot> _freeSpots = new(StringComparer.Ordinal);
 
     // The loaded map's points: what each touched name had before (null when it had none).
     private IntPtr _map;
     private readonly Dictionary<string, MapPoints?> _originalPoints = new();
 
-    // The markers of the loaded home.
+    // The markers of the loaded home, and the spots placed in it.
     private Transform? _root;
     private IntPtr _markersMap;
     private readonly Dictionary<string, Transform> _markers = new();
     private readonly Dictionary<string, Pose> _originalMarkers = new();
-    private readonly List<GameObject> _clones = new();
-    private readonly LayoutBoxes _boxes = new(new LayoutScreen());
+    private readonly Dictionary<string, GameObject> _clones = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, EditedSpot> _placed = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _placedFree = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _noStand = new(StringComparer.Ordinal);
+    private readonly LayoutScreen _screen = new();
+    private readonly LayoutBoxes _boxes;
     private float _rootWait = FirstRootWait;
     private float _nextRootSearch;
 
@@ -71,6 +86,7 @@ internal sealed class LiveSpots
         _playerSelectId = playerSelectId;
         _log = log;
         _isSettled = IsSettled;
+        _boxes = new LayoutBoxes(_screen);
     }
 
     /// <summary>The spot as the game made it, before any layout: null for a spot Floor Plan made or the game does not have.</summary>
@@ -85,13 +101,24 @@ internal sealed class LiveSpots
     }
 
     /// <summary>Whether a layout changes the spot, or did earlier this game, or Floor Plan made it.</summary>
-    public bool IsTouched(string name) => _touched.Contains(name) || LiveRows.IsOurs(name) || _laidOutWhileOff.Contains(name);
+    public bool IsTouched(string name) => _touched.Contains(name) || IsMadeHere(name) || _laidOutWhileOff.Contains(name);
 
     /// <summary>Whether the spot's place differs, or differed earlier this game, from where the game put it.</summary>
-    public bool IsMoved(string name) => _moved.Contains(name) || LiveRows.IsOurs(name) || _laidOutWhileOff.Contains(name);
+    public bool IsMoved(string name) => _moved.Contains(name) || IsMadeHere(name) || _laidOutWhileOff.Contains(name);
 
     /// <summary>Whether the loaded home's markers are found and its spots are in place, so its furniture can be checked.</summary>
     public bool IsHomeReady => _map != IntPtr.Zero && !IsRootStale(_map);
+
+    /// <summary>The one-piece spots in use, by name.</summary>
+    public IReadOnlyDictionary<string, FreeSpot> FreeSpots => _freeSpots;
+
+    /// <summary>
+    /// Whether a one-piece spot in the loaded home got a point a character can walk to. Without one the game picks the
+    /// nearest walkable point itself, which can be behind the wall. False for a spot not placed in the loaded home.
+    /// </summary>
+    public bool HasStandPoint(string name) => _placedFree.Contains(name) && !_noStand.Contains(name);
+
+    private static bool IsMadeHere(string name) => LiveRows.IsOurs(name) || name.StartsWith(FreeSpotName.Marker, StringComparison.Ordinal);
 
     /// <summary>
     /// Called every frame: after start-up and each start of play, applies again when the game made a new table or map,
@@ -136,7 +163,10 @@ internal sealed class LiveSpots
         return IsHomeReady;
     }
 
-    /// <summary>Puts the layouts in, or with false only the default spots (UninstallPrep).</summary>
+    /// <summary>
+    /// Puts the layouts in, or with false only the default spots (UninstallPrep). One-piece spots stay either way: a
+    /// save still has its pieces on them until they are moved, and RemoveFree takes each one out then.
+    /// </summary>
     public void UseLayouts(bool isUsing)
     {
         _isUsingLayouts = isUsing;
@@ -167,7 +197,220 @@ internal sealed class LiveSpots
         }
     }
 
-    /// <summary>Puts back what the game had, then applies every layout again.</summary>
+    /// <summary>
+    /// Makes a spot for one piece: its row, and in the loaded home its map points and marker. Gives the spot's final
+    /// name, or null when it can't: while the layouts are off (UninstallPrep), with no table yet, every name or row id
+    /// for that place taken, or the row refused.
+    /// </summary>
+    public string? AddFree(FreeSpot spot)
+    {
+        try
+        {
+            if (!_isUsingLayouts) return null;
+            if (GameSingleton.Existing<ConfigManager>() is not { } config || config._Config_MapSlot_Dict is not { } table) return null;
+            if (FreeSpotName.NewName(spot, _freeSpots.ContainsKey) is not { } name) return null;
+
+            var rounded = FreeSpotName.Read(name) ?? spot;
+
+            _freeSpots[name] = rounded;
+
+            if (!AddFreeRow(config, table, name, rounded))
+            {
+                _freeSpots.Remove(name);
+
+                return null;
+            }
+
+            PlaceFreeNow(config, name, rounded);
+
+            return name;
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("making a spot for one piece", ex);
+
+            return null;
+        }
+    }
+
+    /// <summary>Takes that one-piece spot out again: its row, points and marker. False when there was none by that name.</summary>
+    public bool RemoveFree(string name)
+    {
+        if (!_freeSpots.Remove(name)) return false;
+
+        try
+        {
+            if (GameSingleton.Existing<ConfigManager>() is { } config)
+            {
+                if (MapOf(config) is { } map && map.Pointer == _map) Unplace(map, name);
+
+                if (_freeRows.Remove(name) is { } row && config._Config_MapSlot_Dict is { } table && table.Pointer == _table)
+                {
+                    var isCurrent = table._version == _tableVersion;
+
+                    if (table.TryGetValue(row.Id, out var there) && there?.Name == name) table.Remove(row.Id);
+
+                    config.InitMapSlotNameMap();
+
+                    if (isCurrent) _tableVersion = table._version;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("taking out a spot for one piece", ex);
+        }
+
+        _freeRows.Remove(name);
+        _placedFree.Remove(name);
+        _noStand.Remove(name);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Called just before a save's furniture is built: these become the one-piece spots in use, in place of any before.
+    /// Their rows are in when it returns; their points and markers go in when the home is loaded.
+    /// </summary>
+    public void UseFreeFromSave(IReadOnlyList<FreeSpot> spots)
+    {
+        try
+        {
+            var wanted = new Dictionary<string, FreeSpot>(StringComparer.Ordinal);
+
+            foreach (var spot in spots)
+            {
+                var name = FreeSpotName.Write(spot);
+
+                wanted[name] = FreeSpotName.Read(name) ?? spot;
+            }
+
+            foreach (var name in new List<string>(_freeSpots.Keys))
+            {
+                if (!wanted.ContainsKey(name)) RemoveFree(name);
+            }
+
+            foreach (var (name, spot) in wanted) _freeSpots.TryAdd(name, spot);
+
+            // The rows go in now, through the same path as every other row, so the furniture built next finds them.
+            if (GameSingleton.Existing<ConfigManager>() is { } config) ApplyRows(config);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("reading the one-piece spots of a save", ex);
+        }
+    }
+
+    /// <summary>
+    /// Gives the spot a row id and puts its row in the table. A table that is not the one read last gets the row when
+    /// it is read. False when no id is left or the row could not go in.
+    /// </summary>
+    private bool AddFreeRow(ConfigManager config, Il2CppSystem.Collections.Generic.Dictionary<int, Config_MapSlot> table, string name, FreeSpot spot)
+    {
+        if (_freeRows.Add(name, spot, table.ContainsKey) is not { } row)
+        {
+            if (_reported.Add("free id " + name)) _log($"spot {name} was not made: no row id left for it");
+
+            return false;
+        }
+
+        if (table.Pointer != _table) return true;
+
+        var isCurrent = table._version == _tableVersion;
+
+        if (!PutFreeRow(table, row))
+        {
+            _freeRows.Remove(name);
+
+            return false;
+        }
+
+        config.InitMapSlotNameMap();
+
+        if (isCurrent) _tableVersion = table._version;
+
+        return true;
+    }
+
+    /// <summary>A one-piece spot's row, made like the game's wall rows. False when its id is someone else's.</summary>
+    private bool PutFreeRow(Il2CppSystem.Collections.Generic.Dictionary<int, Config_MapSlot> table, SlotRow row)
+    {
+        if (table.TryGetValue(row.Id, out var there) && there != null)
+        {
+            if (there.Name == row.Name) return true;
+            if (_reported.Add("id " + row.Id)) _log($"spot {row.Name} was not added: something else has its id {row.Id} in the game's table");
+
+            return false;
+        }
+
+        table[row.Id] = new Config_MapSlot
+        {
+            ID = row.Id,
+            MapID = row.Map,
+            Name = row.Name,
+            IsOpen = true,
+            DemoTwoIsOpen = true,
+            Type = row.Type,
+            Room = row.Room,
+            IsExtendable = false,
+            UnlockTag = "",
+            TowerRow = 0,
+            UnlockTier = 0,
+            UnlockCost = 0,
+        };
+        _touched.Add(row.Name);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gives every one-piece spot a row and puts the rows missing from the table in. A spot that gets no row is dropped
+    /// and logged. True when a row went in.
+    /// </summary>
+    private bool PutFreeRows(Il2CppSystem.Collections.Generic.Dictionary<int, Config_MapSlot> table)
+    {
+        var isAdded = false;
+
+        foreach (var (name, spot) in new List<KeyValuePair<string, FreeSpot>>(_freeSpots))
+        {
+            if (_freeRows.Has(name) || _freeRows.Add(name, spot, table.ContainsKey) != null) continue;
+
+            if (_reported.Add("free id " + name)) _log($"spot {name} was not made: no row id left for it");
+
+            _freeSpots.Remove(name);
+        }
+
+        foreach (var row in new List<SlotRow>(_freeRows.Rows))
+        {
+            if (table.ContainsKey(row.Id) && table[row.Id]?.Name == row.Name) continue;
+
+            if (PutFreeRow(table, row)) isAdded = true;
+            else
+            {
+                _freeRows.Remove(row.Name);
+                _freeSpots.Remove(row.Name);
+            }
+        }
+
+        return isAdded;
+    }
+
+    /// <summary>Places a new one-piece spot in the loaded home when it belongs there and the home's markers are found.</summary>
+    private void PlaceFreeNow(ConfigManager config, string name, FreeSpot spot)
+    {
+        if (MapOf(config) is not { } map || map.Pointer != _map || IsRootStale(_map)) return;
+        if (LoadedHomeKey() != spot.HomeKey) return;
+
+        var made = new List<string>(1);
+
+        PlaceFree(map, name, spot, made);
+        _boxes.JoinAll(made);
+    }
+
+    /// <summary>
+    /// Brings the game up to date with the layouts and the one-piece spots. Only what changed since the last call is
+    /// touched; a new table, map or home gets everything again.
+    /// </summary>
     public void Apply()
     {
         try
@@ -194,8 +437,14 @@ internal sealed class LiveSpots
 
     private static Config_Map? MapOf(ConfigManager? config) => config?._customCache_k__BackingField?._MapConfig_k__BackingField;
 
+    private string? LoadedHomeKey() => Homes.Find(_playerSelectId())?.Key;
+
     // ---- rows ----
 
+    /// <summary>
+    /// Writes the rows that differ from the ones written last time. A table that is new, or changed by someone else,
+    /// first gets every row of the layouts put back and is read again, so the game's rows are known as it made them.
+    /// </summary>
     private void ApplyRows(ConfigManager config)
     {
         var table = config._Config_MapSlot_Dict;
@@ -204,56 +453,34 @@ internal sealed class LiveSpots
 
         try
         {
-            // Read before the restore: taking Floor Plan's rows out changes the table's version too.
-            var isNew = table.Pointer != _table || table._version != _tableVersion;
+            var isChanged = false;
 
-            RestoreRows(table);
-
-            if (isNew) SnapshotRows(table);
-
-            var plan = LiveRows.Plan(_isUsingLayouts ? _layouts.Values : Array.Empty<FloorLayout>(), OriginalRow);
-
-            foreach (var changed in plan.Changed)
+            if (table.Pointer != _table || table._version != _tableVersion)
             {
-                if (!_rowObjects.TryGetValue(changed.Name, out var row) || row == null) continue;
+                // The same table changed by someone else still has the layouts' rows in it; a new one never had them.
+                if (table.Pointer == _table) WriteRows(table, LiveChanges.Rows(_written, NoRows));
 
-                _changedRows.Add((row, new SlotRow(row.ID, changed.Name, row.Type, row.MapID, row.Room)));
-                row.Type = changed.Type;
-                row.MapID = changed.Map;
-                row.Room = changed.Room;
-                _touched.Add(changed.Name);
+                _written = NoRows;
+                SnapshotRows(table);
+                isChanged = true;
             }
 
-            foreach (var added in plan.Added)
-            {
-                if (table.ContainsKey(added.Id))
-                {
-                    if (_reported.Add("id " + added.Id)) _log($"spot {added.Name} was not added: something else has its id {added.Id} in the game's table");
+            var wanted = LiveRows.Plan(_isUsingLayouts ? _layouts.Values : Array.Empty<FloorLayout>(), OriginalRow);
+            var diff = LiveChanges.Rows(_written, wanted);
+            var skipped = WriteRows(table, diff);
 
-                    continue;
-                }
+            _written = skipped.Count == 0 ? wanted : Without(wanted, skipped);
+            isChanged |= !diff.IsEmpty;
+            isChanged |= PutFreeRows(table);
 
-                table.Add(added.Id, new Config_MapSlot
-                {
-                    ID = added.Id,
-                    MapID = added.Map,
-                    Name = added.Name,
-                    IsOpen = true,
-                    DemoTwoIsOpen = true,
-                    Type = added.Type,
-                    Room = added.Room,
-                    IsExtendable = false,
-                    UnlockTag = "",
-                    TowerRow = 0,
-                });
-                _addedRows.Add(added.Id);
-                _touched.Add(added.Name);
-            }
+            if (isChanged) config.InitMapSlotNameMap();
 
-            config.InitMapSlotNameMap();
             _tableVersion = table._version;
 
-            if (_reported.Add("rows " + plan.Added.Count + "/" + plan.Changed.Count)) _log($"spot table: {plan.Added.Count} new and {plan.Changed.Count} changed spot(s) across the homes");
+            if (isChanged && _reported.Add("rows " + wanted.Added.Count + "/" + wanted.Changed.Count))
+            {
+                _log($"spot table: {wanted.Added.Count} new and {wanted.Changed.Count} changed spot(s) across the homes, {_freeRows.Count} one-piece spot(s)");
+            }
         }
         catch (Exception ex)
         {
@@ -261,28 +488,80 @@ internal sealed class LiveSpots
         }
     }
 
-    private void RestoreRows(Il2CppSystem.Collections.Generic.Dictionary<int, Config_MapSlot> table)
+    /// <summary>
+    /// Makes the table's rows match the change. Gives the names of the rows that could not be written: a changed row the
+    /// table no longer has, or a new row whose id something else has.
+    /// </summary>
+    private HashSet<string> WriteRows(Il2CppSystem.Collections.Generic.Dictionary<int, Config_MapSlot> table, RowDiff diff)
     {
-        foreach (var (row, was) in _changedRows)
-        {
-            if (row == null) continue;
+        var skipped = new HashSet<string>(StringComparer.Ordinal);
 
-            row.Type = was.Type;
-            row.MapID = was.Map;
-            row.Room = was.Room;
+        foreach (var name in diff.Restore)
+        {
+            if (_rowObjects.TryGetValue(name, out var row) && row != null && _originalRows.TryGetValue(name, out var was)) Set(row, was);
         }
 
-        _changedRows.Clear();
-
-        if (table.Pointer == _table)
+        foreach (var removed in diff.Remove)
         {
-            foreach (var id in _addedRows) table.Remove(id);
+            if (table.TryGetValue(removed.Id, out var row) && row?.Name == removed.Name) table.Remove(removed.Id);
         }
 
-        _addedRows.Clear();
+        foreach (var write in diff.Write)
+        {
+            var row = _rowObjects.TryGetValue(write.Name, out var game) ? game : table.TryGetValue(write.Id, out var ours) && ours?.Name == write.Name ? ours : null;
+
+            if (row == null)
+            {
+                skipped.Add(write.Name);
+
+                continue;
+            }
+
+            Set(row, write);
+            _touched.Add(write.Name);
+        }
+
+        foreach (var added in diff.Add)
+        {
+            if (table.ContainsKey(added.Id))
+            {
+                if (_reported.Add("id " + added.Id)) _log($"spot {added.Name} was not added: something else has its id {added.Id} in the game's table");
+
+                skipped.Add(added.Name);
+
+                continue;
+            }
+
+            table.Add(added.Id, new Config_MapSlot
+            {
+                ID = added.Id,
+                MapID = added.Map,
+                Name = added.Name,
+                IsOpen = true,
+                DemoTwoIsOpen = true,
+                Type = added.Type,
+                Room = added.Room,
+                IsExtendable = false,
+                UnlockTag = "",
+                TowerRow = 0,
+            });
+            _touched.Add(added.Name);
+        }
+
+        return skipped;
     }
 
-    /// <summary>Reads the table as the game made it. Only ever called with every change of Floor Plan's taken out.</summary>
+    private static void Set(Config_MapSlot row, SlotRow to)
+    {
+        row.Type = to.Type;
+        row.MapID = to.Map;
+        row.Room = to.Room;
+    }
+
+    private static RowPlan Without(RowPlan plan, HashSet<string> names) =>
+        new(plan.Added.Where(row => !names.Contains(row.Name)).ToList(), plan.Changed.Where(row => !names.Contains(row.Name)).ToList());
+
+    /// <summary>Reads the table as the game made it. Only ever called with every row of the layouts put back.</summary>
     private void SnapshotRows(Il2CppSystem.Collections.Generic.Dictionary<int, Config_MapSlot> table)
     {
         _originalRows.Clear();
@@ -305,37 +584,120 @@ internal sealed class LiveSpots
 
     // ---- the loaded home: map points and markers ----
 
+    /// <summary>
+    /// With the same map and markers as last time, only the spots that changed are put back and placed again. Anything
+    /// else (a new map, a new home, a marker that came late) puts back everything and places it all again.
+    /// </summary>
     private void ApplyLoadedHome(ConfigManager config)
     {
         var map = MapOf(config);
 
-        RestorePoints(map);
-        RestoreMarkers();
-
-        // The markers are read even without a layout: the editor reads the game's spots through them.
-        if (map == null || !FindMarkers(map.Pointer)) return;
-        if (LoadedLayout() is not { } layout)
+        if (map != null && map.Pointer == _map && !IsRootStale(_map) && !IsMissingMarker())
         {
-            _boxes.JoinAll(Array.Empty<string>());
+            ApplyChanges(map);
 
             return;
         }
 
-        if (IsMissingMarker()) ReadMarkers();
+        RestorePoints(map);
+        RestoreMarkers();
+        _placed.Clear();
+        _placedFree.Clear();
+        _noStand.Clear();
 
-        foreach (var spot in layout.Spots)
+        // The markers are read even without a layout: the editor reads the game's spots through them.
+        if (map == null || !FindMarkers(map.Pointer)) return;
+
+        var layout = LoadedLayout();
+
+        if (layout != null && IsMissingMarker()) ReadMarkers();
+
+        var made = new List<string>();
+
+        if (layout != null)
         {
-            try
+            foreach (var spot in layout.Spots) Place(map, spot, made);
+        }
+
+        PlaceFreeOfHome(map, made);
+        _boxes.JoinAll(made);
+    }
+
+    /// <summary>Puts back the spots no longer in the layout, and places again the ones that changed. The rest stay as they are.</summary>
+    private void ApplyChanges(Config_Map map)
+    {
+        var wanted = LoadedLayout()?.Spots ?? (IReadOnlyList<EditedSpot>)Array.Empty<EditedSpot>();
+        var diff = LiveChanges.Spots(_placed, wanted);
+        var made = new List<string>();
+
+        foreach (var name in diff.Gone)
+        {
+            Unplace(map, name);
+            _placed.Remove(name);
+        }
+
+        foreach (var spot in diff.Placed)
+        {
+            Unplace(map, spot.Name);
+            Place(map, spot, made);
+        }
+
+        PlaceFreeOfHome(map, made);
+
+        // Joining also runs the screen's filters, which a spot moved to another floor needs even with no new box.
+        if (!diff.IsEmpty || made.Count > 0) _boxes.JoinAll(made);
+    }
+
+    private void Place(Config_Map map, EditedSpot spot, List<string> made)
+    {
+        _placed[spot.Name] = spot;
+
+        try
+        {
+            ApplySpot(map, spot, made);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("placing a spot in the home", ex);
+        }
+    }
+
+    /// <summary>Places the loaded home's one-piece spots that are not in it yet.</summary>
+    private void PlaceFreeOfHome(Config_Map map, List<string> made)
+    {
+        if (_freeSpots.Count == 0 || LoadedHomeKey() is not { } home) return;
+
+        foreach (var (name, spot) in _freeSpots)
+        {
+            if (spot.HomeKey != home || _placedFree.Contains(name)) continue;
+
+            PlaceFree(map, name, spot, made);
+        }
+    }
+
+    /// <summary>
+    /// Puts one spot back as the game had it: its marker where it was, a copy Floor Plan made destroyed, and its points
+    /// back or gone. A spot that was never placed is left alone.
+    /// </summary>
+    private void Unplace(Config_Map map, string name)
+    {
+        if (_clones.Remove(name, out var clone))
+        {
+            _screen.Leave(name);
+
+            if (clone != null)
             {
-                ApplySpot(map, spot);
-            }
-            catch (Exception ex)
-            {
-                ReportOnce("placing a spot in the home", ex);
+                // Out of BuildingPos at once: Destroy only takes it away at the end of the frame.
+                clone.transform.SetParent(null);
+                Object.Destroy(clone);
             }
         }
 
-        _boxes.JoinAll(_clones.ConvertAll(clone => clone.name));
+        if (_originalMarkers.Remove(name, out var pose) && _markers.TryGetValue(name, out var marker) && marker != null) SetPose(marker, pose);
+        if (_originalPoints.Remove(name, out var was)) RestorePoint(map, name, was);
+
+        _placedFree.Remove(name);
+        _noStand.Remove(name);
     }
 
     /// <summary>The layout of the home that is loaded, or null when it has none or the layouts are off.</summary>
@@ -360,7 +722,7 @@ internal sealed class LiveSpots
 
     private bool HasMarker(string name) => _markers.TryGetValue(name, out var marker) && marker != null;
 
-    private void ApplySpot(Config_Map map, EditedSpot spot)
+    private void ApplySpot(Config_Map map, EditedSpot spot, List<string> made)
     {
         if (!SlotTypes.IsEditable(spot.Type)) return;
 
@@ -394,12 +756,50 @@ internal sealed class LiveSpots
             return;
         }
 
-        var copy = Object.Instantiate(template.Marker.gameObject, _root!);
-
-        copy.name = spot.Name;
-        SetPose(copy.transform, spot.Pose);
-        _clones.Add(copy);
+        Copy(template.Marker, spot.Name, spot.Pose, made);
         MovePoints(map, spot.Name, template.Name, template.Pose, spot.Pose);
+    }
+
+    /// <summary>
+    /// Places a one-piece spot: a marker copied from the nearest game spot of its row's type, the piece's point exactly
+    /// at the spot, tilt and all, and a point to stand on. On the floor the stand point follows the copied spot's; on a
+    /// wall or a ceiling it is worked out from the spot.
+    /// </summary>
+    private void PlaceFree(Config_Map map, string name, FreeSpot spot, List<string> made)
+    {
+        try
+        {
+            if (_root == null) return;
+
+            var type = FreeRows.TypeOf(spot);
+
+            if (Template(map, new EditedSpot(name, true, type, spot.Map, 0, spot.Pose)) is not { } template)
+            {
+                if (_reported.Add("template " + name)) _log($"spot {name} was not placed: no spot in this home to copy its marker from");
+
+                return;
+            }
+
+            if (!WriteFreePoints(map, name, spot, template.Name, template.Pose)) return;
+
+            Copy(template.Marker, name, spot.Pose, made);
+            _placedFree.Add(name);
+            _moved.Add(name);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("placing a spot for one piece", ex);
+        }
+    }
+
+    private void Copy(Transform template, string name, Pose pose, List<string> made)
+    {
+        var copy = Object.Instantiate(template.gameObject, _root!);
+
+        copy.name = name;
+        SetPose(copy.transform, pose);
+        _clones[name] = copy;
+        made.Add(name);
     }
 
     /// <summary>
@@ -459,6 +859,95 @@ internal sealed class LiveSpots
         _touched.Add(name);
     }
 
+    /// <summary>
+    /// Writes a one-piece spot's points. Without a stand point a character could walk round to the far side of a wall
+    /// to use the piece, so one that finds none is logged once and kept in HasStandPoint, and the game picks one itself.
+    /// </summary>
+    private bool WriteFreePoints(Config_Map map, string name, FreeSpot spot, string source, Pose sourceMarker)
+    {
+        var positions = map._BuildingNodeMap_k__BackingField;
+        var rotations = map._BuildingNodeRotationMap_k__BackingField;
+        var actions = map._BuildingNodeActionPosMap_k__BackingField;
+        var actionTurns = map._BuildingNodeActionRotationMap_k__BackingField;
+
+        if (positions == null || rotations == null || actions == null || actionTurns == null) return false;
+
+        var sourcePoints = _originalPoints.TryGetValue(source, out var kept) ? kept : Read(map, source);
+
+        if (!_originalPoints.ContainsKey(name)) _originalPoints[name] = Read(map, name);
+
+        positions[name] = ToVector(spot.Pose);
+        rotations[name] = ToRotation(spot.Pose);
+        _touched.Add(name);
+
+        if (StandFor(spot, sourcePoints, sourceMarker) is { } stand)
+        {
+            actions[name] = ToVector(stand);
+            actionTurns[name] = ToRotation(stand);
+
+            return true;
+        }
+
+        actions.Remove(name);
+        actionTurns.Remove(name);
+        _noStand.Add(name);
+
+        if (_reported.Add("stand " + name)) _log($"spot {name} has no point to stand on in front of it within reach");
+
+        return true;
+    }
+
+    /// <summary>
+    /// Where a character stands to use a one-piece spot. On the floor, the copied spot's stand point carried along. On a
+    /// wall, the first point out from the wall that has walkable ground within 0.5 m on the open side. Under a ceiling,
+    /// the walkable ground below it. The floor's height is the copied spot's stand point, else the lowest floor spot.
+    /// </summary>
+    private Pose? StandFor(FreeSpot spot, MapPoints? source, Pose sourceMarker)
+    {
+        if (spot.Surface == Surface.Floor) return source is { Action: { } action } ? SpotMath.Follow(sourceMarker, spot.Pose, action) : null;
+        if ((source?.Action?.Y ?? FloorYOf(spot.Map)) is not { } floorY) return null;
+
+        if (spot.Surface == Surface.Ceiling)
+        {
+            var below = StandPoint.Below(spot.Pose, floorY);
+
+            return Walkable(below) ?? below;
+        }
+
+        foreach (var point in StandPoint.InFront(spot.Pose, floorY))
+        {
+            if (Walkable(point) is { } found && StandPoint.IsInFront(spot.Pose, found.X, found.Z)) return found;
+        }
+
+        return null;
+    }
+
+    /// <summary>The walkable ground nearest the point within reach, keeping the point's turn, or null when there is none.</summary>
+    private static Pose? Walkable(Pose point)
+    {
+        if (!NavMesh.SamplePosition(ToVector(point), out var hit, StandReach, NavMesh.AllAreas)) return null;
+
+        var at = hit.position;
+
+        return point with { X = at.x, Y = at.y, Z = at.z };
+    }
+
+    /// <summary>The height of a floor of the loaded home: its lowest spot that stands on the floor, or null with none.</summary>
+    private double? FloorYOf(int map)
+    {
+        double? lowest = null;
+
+        foreach (var (name, marker) in _markers)
+        {
+            if (marker == null || OriginalRow(name) is not { } row || row.Map != map || !SlotTypes.StandsOnFloor(row.Type)) continue;
+            if (OriginalMarker(name) is not { } pose) continue;
+
+            lowest = lowest is { } low ? Math.Min(low, pose.Y) : pose.Y;
+        }
+
+        return lowest;
+    }
+
     private static MapPoints? Read(Config_Map map, string name)
     {
         var positions = map._BuildingNodeMap_k__BackingField;
@@ -501,37 +990,7 @@ internal sealed class LiveSpots
 
         try
         {
-            var positions = map._BuildingNodeMap_k__BackingField;
-            var rotations = map._BuildingNodeRotationMap_k__BackingField;
-            var actions = map._BuildingNodeActionPosMap_k__BackingField;
-            var actionTurns = map._BuildingNodeActionRotationMap_k__BackingField;
-
-            foreach (var (name, was) in _originalPoints)
-            {
-                if (was is not { } points)
-                {
-                    positions?.Remove(name);
-                    rotations?.Remove(name);
-                    actions?.Remove(name);
-                    actionTurns?.Remove(name);
-
-                    continue;
-                }
-
-                if (positions != null) positions[name] = ToVector(points.Spot);
-                if (rotations != null) rotations[name] = ToRotation(points.Spot);
-
-                if (points.Action is { } action)
-                {
-                    if (actions != null) actions[name] = ToVector(action);
-                    if (actionTurns != null) actionTurns[name] = ToRotation(action);
-                }
-                else
-                {
-                    actions?.Remove(name);
-                    actionTurns?.Remove(name);
-                }
-            }
+            foreach (var (name, was) in _originalPoints) RestorePoint(map, name, was);
         }
         catch (Exception ex)
         {
@@ -539,6 +998,39 @@ internal sealed class LiveSpots
         }
 
         _originalPoints.Clear();
+    }
+
+    /// <summary>Puts one name's points back as they were, or takes them out when it had none.</summary>
+    private static void RestorePoint(Config_Map map, string name, MapPoints? was)
+    {
+        var positions = map._BuildingNodeMap_k__BackingField;
+        var rotations = map._BuildingNodeRotationMap_k__BackingField;
+        var actions = map._BuildingNodeActionPosMap_k__BackingField;
+        var actionTurns = map._BuildingNodeActionRotationMap_k__BackingField;
+
+        if (was is not { } points)
+        {
+            positions?.Remove(name);
+            rotations?.Remove(name);
+            actions?.Remove(name);
+            actionTurns?.Remove(name);
+
+            return;
+        }
+
+        if (positions != null) positions[name] = ToVector(points.Spot);
+        if (rotations != null) rotations[name] = ToRotation(points.Spot);
+
+        if (points.Action is { } action)
+        {
+            if (actions != null) actions[name] = ToVector(action);
+            if (actionTurns != null) actionTurns[name] = ToRotation(action);
+        }
+        else
+        {
+            actions?.Remove(name);
+            actionTurns?.Remove(name);
+        }
     }
 
     /// <summary>
@@ -586,8 +1078,8 @@ internal sealed class LiveSpots
             var child = _root.GetChild(i);
             var name = child.name;
 
-            // Copies a former game left behind would be found again by name; they are not the game's.
-            if (LiveRows.IsOurs(name))
+            // Copies a former game left behind would be found again by name; they are not the game's. Our own copies stay.
+            if (IsMadeHere(name) && !(_clones.TryGetValue(name, out var mine) && mine == child.gameObject))
             {
                 child.SetParent(null);
                 Object.Destroy(child.gameObject);
@@ -614,7 +1106,7 @@ internal sealed class LiveSpots
 
         try
         {
-            foreach (var clone in _clones)
+            foreach (var clone in _clones.Values)
             {
                 if (clone == null) continue;
 

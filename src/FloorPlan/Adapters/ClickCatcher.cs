@@ -4,6 +4,7 @@ using ExiledToolkit.Game;
 using FloorPlan.Core;
 using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Show;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 
 namespace FloorPlan.Adapters;
@@ -11,10 +12,28 @@ namespace FloorPlan.Adapters;
 /// <summary>What a click on the world landed on while the editor was open: a spot's box, a floor, both or neither.</summary>
 internal sealed record WorldClick(string? Spot, int Floor, Vector3 FloorPoint);
 
+/// <summary>What the left mouse button did this frame, for a press that started on the world and not on a window.</summary>
+internal enum PointerState
+{
+    /// <summary>No press on the world is going on.</summary>
+    None,
+
+    /// <summary>The button went down on the world this frame.</summary>
+    Pressed,
+
+    /// <summary>A press on the world is still held.</summary>
+    Held,
+
+    /// <summary>The button came up this frame after a press on the world.</summary>
+    Released,
+}
+
 /// <summary>
 /// While the editor is open, a click on the world belongs to it: the game's click (CameraManager.OnSelectModel, which
 /// opens a spot's furniture list or picks up a piece) is skipped, and what the click landed on is queued for the next
-/// frame. Static because a Harmony prefix has nowhere else to look.
+/// frame. Presses, holds and releases are read with <see cref="Poll"/>, and while a piece is dragged the camera holds
+/// still (<see cref="IsHoldingCamera"/>). Preview and drop both use the game's camera. Static because a Harmony prefix
+/// has nowhere else to look.
 /// </summary>
 internal static class ClickCatcher
 {
@@ -22,13 +41,38 @@ internal static class ClickCatcher
     private const float Reach = 150f;
 
     private static readonly Queue<WorldClick> Clicks = new();
+
+    /// <summary>Kept and reused, so reading the floor under the mouse every frame makes no garbage.</summary>
+    private static readonly Il2CppStructArray<RaycastHit> FloorHits = new(16);
+
     private static PatchKit? _hooks;
+    private static CameraManager? _cameras;
+    private static bool _isHeld;
+    private static bool _isCatching;
 
     /// <summary>Set by the session while the editor is open on the Layout screen.</summary>
-    public static bool IsCatching { get; set; }
+    public static bool IsCatching
+    {
+        get => _isCatching;
+        set
+        {
+            _isCatching = value;
 
-    /// <summary>The floor the Layout screen shows, for a floor click whose collider is not named after one.</summary>
+            if (value) return;
+
+            _isHeld = false;
+            IsHoldingCamera = false;
+        }
+    }
+
+    /// <summary>The floor the Layout screen shows. Only that floor counts for a click or the mouse.</summary>
     public static int ViewFloor { get; set; }
+
+    /// <summary>
+    /// Set by the session while a piece is dragged: the game's camera does not move with the mouse. It is let go when
+    /// the editor stops catching.
+    /// </summary>
+    public static bool IsHoldingCamera { get; set; }
 
     public static void Apply(PatchKit hooks)
     {
@@ -36,27 +80,135 @@ internal static class ClickCatcher
         hooks.Patch(typeof(ClickCatcher), typeof(CameraManager), "OnSelectModel", new[] { typeof(Vector2) }, prefix: nameof(Catch),
             done: "listening for clicks on the world",
             consequence: "clicks on spots and floors will not reach the editor");
+        hooks.Patch(typeof(ClickCatcher), typeof(CameraManager), "OnTouchCameraChange", new[] { typeof(Vector2) }, prefix: nameof(HoldCamera),
+            done: "holding the camera still while a piece is dragged",
+            consequence: "the camera will move while a piece is dragged");
     }
 
     public static bool TryTake(out WorldClick click) => Clicks.TryDequeue(out click!);
 
     public static void Clear() => Clicks.Clear();
 
-    /// <summary>The floor under the mouse and the point on it, floor 0 when the mouse is over no floor or there is no camera.</summary>
+    /// <summary>
+    /// What the left mouse button did this frame. Call it once a frame while the editor catches clicks. A press over one
+    /// of the game's windows, or over the editor's page, is not a press on the world and gives <see cref="PointerState.None"/>
+    /// until the button is let go.
+    /// </summary>
+    public static PointerState Poll()
+    {
+        if (!_isCatching)
+        {
+            _isHeld = false;
+
+            return PointerState.None;
+        }
+
+        if (_isHeld)
+        {
+            if (Input.GetMouseButton(0)) return PointerState.Held;
+
+            _isHeld = false;
+
+            return PointerState.Released;
+        }
+
+        if (!Input.GetMouseButtonDown(0) || IsOverWindow()) return PointerState.None;
+
+        _isHeld = true;
+
+        return PointerState.Pressed;
+    }
+
+    /// <summary>Whether a press on the world is held now.</summary>
+    public static bool IsHeld => _isHeld;
+
+    /// <summary>The floor under the mouse and the point on it, floor 0 when the mouse is over no floor in view or there is no camera.</summary>
     public static (int Floor, Vector3 Point) Hover(Vector3 mouse)
     {
-        var camera = Camera.main;
+        var camera = GameCamera();
 
         return camera == null ? (0, Vector3.zero) : FloorHit(camera.ScreenPointToRay(mouse));
+    }
+
+    /// <summary>The ray from the game's camera through that screen point, false when there is no camera.</summary>
+    public static bool TryRay(Vector3 mouse, out SurfaceRay ray)
+    {
+        var camera = GameCamera();
+
+        if (camera == null)
+        {
+            ray = default;
+
+            return false;
+        }
+
+        var unity = camera.ScreenPointToRay(mouse);
+        var (o, d) = (unity.origin, unity.direction);
+
+        ray = new SurfaceRay(o.x, o.y, o.z, d.x, d.y, d.z);
+
+        return true;
+    }
+
+    /// <summary>The floor in view under the mouse, as a hit the surface rules can weigh against a wall. Null when there is none.</summary>
+    public static SurfaceHit? FloorUnder(Vector3 mouse)
+    {
+        var camera = GameCamera();
+
+        if (camera == null) return null;
+
+        var ray = camera.ScreenPointToRay(mouse);
+        var (floor, point) = FloorHit(ray);
+
+        if (floor == 0) return null;
+
+        var distance = Vector3.Distance(ray.origin, point);
+
+        return new SurfaceHit(Surface.Floor, floor, (point.x, point.y, point.z), (0, 1, 0), null, distance);
+    }
+
+    /// <summary>
+    /// The camera the game draws the home with, the same one its own clicks use. Camera.main can be another camera, so it
+    /// is only the last resort.
+    /// </summary>
+    private static Camera? GameCamera()
+    {
+        if (_cameras != null && _cameras.main is { } seen && seen != null) return seen;
+
+        if (GameSingleton.IsCreated<BattleShowWorld>() && BaseSingleton<BattleShowWorld>.Instance?.__CameraManager_k__BackingField is { } cameras)
+        {
+            _cameras = cameras;
+
+            if (cameras.main is { } game && game != null) return game;
+        }
+
+        return Camera.main;
+    }
+
+    /// <summary>Whether the mouse is over a window and not the world. This is the game's check, worked out once a frame.</summary>
+    private static bool IsOverWindow()
+    {
+        try
+        {
+            return MouseRaycastService.IsPointerOverUI();
+        }
+        catch (Exception ex)
+        {
+            _hooks?.Fail("checking whether the mouse is over a window, a press counts as on the world", ex);
+
+            return false;
+        }
     }
 
     /// <summary>Never throws into the game: on any failure the click goes on to the game as if the mod were not here.</summary>
     private static bool Catch(CameraManager __instance, Vector2 screenPosition)
     {
-        if (!IsCatching) return true;
+        if (!_isCatching) return true;
 
         try
         {
+            _cameras = __instance;
+
             var camera = __instance.main;
 
             if (camera == null) return true;
@@ -75,6 +227,9 @@ internal static class ClickCatcher
             return true;
         }
     }
+
+    /// <summary>Skips the game's camera move while a piece is dragged. Never throws into the game.</summary>
+    private static bool HoldCamera() => !(_isCatching && IsHoldingCamera);
 
     /// <summary>The nearest spot box under the click: one of the game's, or one of the editor's own boxes.</summary>
     private static string? SpotHit(Ray ray)
@@ -108,20 +263,29 @@ internal static class ClickCatcher
         return null;
     }
 
-    /// <summary>The nearest floor under the click and the floor it belongs to, 0 when the click missed every floor.</summary>
+    /// <summary>
+    /// The nearest floor in view under the ray and the point on it, 0 when the ray missed it. A floor above or below the
+    /// one in view does not count, so the mouse never lands on a floor the player cannot see.
+    /// </summary>
     private static (int Floor, Vector3 Point) FloorHit(Ray ray)
     {
-        var hits = Physics.RaycastAll(ray, Reach, GameLayer.GroundBox_HitLayer);
+        var count = Physics.RaycastNonAlloc(ray, FloorHits, Reach, GameLayer.GroundBox_HitLayer, QueryTriggerInteraction.UseGlobal);
         var best = float.MaxValue;
         var result = (0, Vector3.zero);
+        var view = ViewFloor;
+        var isViewKnown = Floors.IsKnown(view);
 
-        foreach (var hit in hits)
+        for (var i = 0; i < count && i < FloorHits.Length; i++)
         {
-            if (hit.distance >= best || hit.collider == null) continue;
+            var hit = FloorHits[i];
+            var collider = hit.collider;
 
-            var floor = Floors.OfGroundBox(hit.collider.name);
+            if (hit.distance >= best || collider == null) continue;
 
-            if (floor == 0 && Floors.IsKnown(ViewFloor)) floor = ViewFloor;
+            var floor = Floors.OfGroundBox(collider.name);
+
+            if (floor == 0 && isViewKnown) floor = view;
+            if (isViewKnown && floor != view) continue;
 
             best = hit.distance;
             result = (floor, hit.point);

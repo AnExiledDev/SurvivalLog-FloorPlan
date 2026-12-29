@@ -73,6 +73,12 @@ public static class LiveRows
     /// </summary>
     public const string PackageBankPrefix = "PackageBank_Fixture_";
 
-    /// <summary>Whether a spot is one the game made, the kind the editor shows and a layout may change.</summary>
-    public static bool IsGameSpot(string name) => !IsOurs(name) && !name.StartsWith(PackageBankPrefix, StringComparison.Ordinal);
+    /// <summary>
+    /// Whether a spot is one the game made, the kind the editor shows and a layout may change. A one-piece spot
+    /// (FloorPlanPiece_) is Floor Plan's too, though its name does not start with FloorPlan_.
+    /// </summary>
+    public static bool IsGameSpot(string name) =>
+        !IsOurs(name)
+        && !name.StartsWith(FreeSpotName.Marker, StringComparison.Ordinal)
+        && !name.StartsWith(PackageBankPrefix, StringComparison.Ordinal);
 }

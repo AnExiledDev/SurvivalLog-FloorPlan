@@ -31,6 +31,7 @@ internal sealed class Ghosts
     private Boxes? _templates;
     private GameObject? _preview;
     private int _previewType;
+    private int _layer;
 
     public Ghosts(Action<string> log)
     {
@@ -57,6 +58,14 @@ internal sealed class Ghosts
 
             templates = Templates(root, editor);
             _templates = templates;
+
+            foreach (var box in templates.ByType.Values)
+            {
+                _layer = box.gameObject.layer;
+
+                break;
+            }
+
             var spots = new List<EditedSpot>(editor.Layout.Spots);
 
             if (editor.Current is { } current && editor.Layout.Find(current.Name) == null) spots.Add(current);
@@ -156,6 +165,48 @@ internal sealed class Ghosts
         catch (Exception ex)
         {
             ReportOnce("drawing where the spot goes", ex);
+        }
+    }
+
+    /// <summary>
+    /// Outlines a piece of that size standing at that pose, on the floor, a wall or a ceiling, tilted as it stands, and
+    /// red when the place is refused. The outline is kept and only moved while the size stays the same, so call it on
+    /// every move of a drag. It needs the boxes drawn first (Show).
+    /// </summary>
+    public void ShowOutline(Pose pose, PieceSize size, bool isAllowed)
+    {
+        try
+        {
+            if (_holder != null) _grid.DrawOutline(_holder.transform, _layer, pose, size, isAllowed);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("drawing the piece outline", ex);
+        }
+    }
+
+    public void HideOutline()
+    {
+        try
+        {
+            _grid.ClearOutline();
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("hiding the piece outline", ex);
+        }
+    }
+
+    /// <summary>The lines a dragged piece lined up with, at height y, without a spot box. An empty list hides them.</summary>
+    public void ShowGuides(IReadOnlyList<GuideLine> guides, double y)
+    {
+        try
+        {
+            if (_holder != null) _grid.DrawGuides(_holder.transform, _layer, guides, y);
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("drawing the lines a piece lined up with", ex);
         }
     }
 

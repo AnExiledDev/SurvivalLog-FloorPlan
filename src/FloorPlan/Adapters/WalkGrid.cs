@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FloorPlan.Core;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -36,11 +37,28 @@ internal sealed class WalkGrid
     private static readonly Color Guide = new(0.3f, 0.85f, 1f, 0.9f);
 
     private const float GuideWidth = 0.025f;
+    private const float OutlineWidth = 0.02f;
+
+    /// <summary>How far outside the piece the outline sits, so the piece does not hide it.</summary>
+    private const float OutlineGap = 0.01f;
+
+    /// <summary>Twelve edges, two strips each, four corners a strip.</summary>
+    private const int OutlineVertices = 12 * 2 * 4;
 
     private readonly Action<string> _report;
     private readonly Dictionary<Color, Material> _materials = new();
     private readonly List<Mesh> _meshes = new();
-    private readonly List<Mesh> _guideMeshes = new();
+    private GameObject? _outline;
+    private Mesh? _outlineMesh;
+    private Il2CppStructArray<Vector3>? _outlineVertices;
+    private Il2CppStructArray<int>? _outlineTriangles;
+    private Il2CppStructArray<Color>? _outlineColors;
+    private PieceSize? _outlineSize;
+    private Color? _outlineColor;
+    private Mesh? _guideMesh;
+    private Il2CppStructArray<Vector3>? _guideVertices;
+    private Il2CppStructArray<int>? _guideTriangles;
+    private int _guideCapacity;
     private GameObject? _guides;
     private Shader? _shader;
     private bool _isShaderLooked;
@@ -91,45 +109,240 @@ internal sealed class WalkGrid
         }
 
         _meshes.Clear();
-        ClearGuides();
+        ReleaseGuides();
+        ReleaseOutline();
     }
 
     /// <summary>
-    /// The lines a placed spot lined up with, at height y, under their own object so they are drawn again each frame
-    /// without touching the grid.
+    /// The lines a placed spot lined up with, at height y. They keep one object and one mesh, filled again in place on
+    /// each call, so moving the mouse makes nothing new. The mesh only grows when there are more lines than ever before.
     /// </summary>
     public void DrawGuides(Transform parent, int layer, IReadOnlyList<GuideLine> guides, double y)
     {
-        ClearGuides();
-
-        if (guides.Count == 0 || Shader() is null) return;
-
-        _guides = new GameObject("FloorPlan_guides") { layer = layer };
-        _guides.transform.SetParent(parent, false);
-
-        var quads = new List<(FloorRect, double)>();
-        var half = GuideWidth / 2.0;
-
-        foreach (var line in guides)
+        if (guides.Count == 0 || Shader() is null)
         {
-            quads.Add((new FloorRect(Math.Min(line.X1, line.X2) - half, Math.Min(line.Z1, line.Z2) - half, Math.Max(line.X1, line.X2) + half, Math.Max(line.Z1, line.Z2) + half), y));
+            ClearGuides();
+
+            return;
         }
 
-        Make(_guides.transform, layer, "FloorPlan_guide", Guide, quads, Lift * 2.5f, _guideMeshes);
+        if (_guides == null || _guides.transform.parent != parent)
+        {
+            ReleaseGuides();
+            _guides = MakeHolder(parent, layer, "FloorPlan_guides", Guide, out _guideMesh);
+        }
+
+        if (_guideCapacity < guides.Count)
+        {
+            _guideCapacity = Math.Max(4, guides.Count * 2);
+            _guideVertices = new Il2CppStructArray<Vector3>(_guideCapacity * 4);
+            _guideTriangles = new Il2CppStructArray<int>(_guideCapacity * 6);
+
+            var colors = new Il2CppStructArray<Color>(_guideCapacity * 4);
+
+            for (var i = 0; i < colors.Length; i++) colors[i] = Guide;
+
+            _guideMesh!.Clear();
+            _guideMesh.vertices = _guideVertices;
+            _guideMesh.colors = colors;
+        }
+
+        var vertices = _guideVertices!;
+        var triangles = _guideTriangles!;
+        var half = GuideWidth / 2.0;
+        var h = (float)y + Lift * 2.5f;
+
+        for (var i = 0; i < _guideCapacity; i++)
+        {
+            var v = i * 4;
+            var t = i * 6;
+
+            if (i >= guides.Count)
+            {
+                // A line not in use folds to nothing.
+                for (var k = 0; k < 6; k++) triangles[t + k] = 0;
+
+                continue;
+            }
+
+            var line = guides[i];
+            var (minX, minZ) = ((float)(Math.Min(line.X1, line.X2) - half), (float)(Math.Min(line.Z1, line.Z2) - half));
+            var (maxX, maxZ) = ((float)(Math.Max(line.X1, line.X2) + half), (float)(Math.Max(line.Z1, line.Z2) + half));
+
+            vertices[v] = new Vector3(minX, h, minZ);
+            vertices[v + 1] = new Vector3(minX, h, maxZ);
+            vertices[v + 2] = new Vector3(maxX, h, maxZ);
+            vertices[v + 3] = new Vector3(maxX, h, minZ);
+            triangles[t] = v;
+            triangles[t + 1] = v + 1;
+            triangles[t + 2] = v + 2;
+            triangles[t + 3] = v;
+            triangles[t + 4] = v + 2;
+            triangles[t + 5] = v + 3;
+        }
+
+        _guideMesh!.vertices = vertices;
+        _guideMesh.triangles = triangles;
+        _guideMesh.RecalculateBounds();
+        _guides.SetActive(true);
     }
 
+    /// <summary>Hides the lines. Their object is kept for the next ones.</summary>
     public void ClearGuides()
     {
-        foreach (var mesh in _guideMeshes)
+        if (_guides != null) _guides.SetActive(false);
+    }
+
+    /// <summary>
+    /// The outline of a piece of that size standing at that pose, on the floor, a wall or a ceiling, tilt and all: the
+    /// twelve edges of its box. Its mesh is made again only when the size or the look changes; a move only moves it.
+    /// A refused place shows in red.
+    /// </summary>
+    public void DrawOutline(Transform parent, int layer, FloorPlan.Core.Pose pose, PieceSize size, bool isAllowed)
+    {
+        if (Shader() is null) return;
+
+        if (_outline == null || _outline.transform.parent != parent)
         {
-            if (mesh != null) Object.Destroy(mesh);
+            ReleaseOutline();
+            _outline = MakeHolder(parent, layer, "FloorPlan_outline", Guide, out _outlineMesh);
+            _outlineSize = null;
         }
 
-        _guideMeshes.Clear();
+        var color = isAllowed ? Guide : Red;
 
+        if (_outlineSize != size)
+        {
+            FillOutline(_outlineMesh!, size);
+            _outlineSize = size;
+            _outlineColor = null;
+        }
+
+        if (_outlineColor != color)
+        {
+            var colors = _outlineColors ??= new Il2CppStructArray<Color>(OutlineVertices);
+
+            for (var i = 0; i < colors.Length; i++) colors[i] = color;
+
+            _outlineMesh!.colors = colors;
+            _outline.GetComponent<MeshRenderer>().sharedMaterial = Material(color);
+            _outlineColor = color;
+        }
+
+        _outline.transform.SetPositionAndRotation(
+            new Vector3((float)pose.X, (float)pose.Y, (float)pose.Z),
+            Quaternion.Euler((float)pose.Rx, (float)pose.Ry, (float)pose.Rz));
+        _outline.SetActive(true);
+    }
+
+    /// <summary>Hides the outline. Its object is kept for the next one.</summary>
+    public void ClearOutline()
+    {
+        if (_outline != null) _outline.SetActive(false);
+    }
+
+    /// <summary>
+    /// Each edge is two thin strips at right angles, both drawn from either side, so it shows from any angle. The
+    /// strips sit just outside the box so the piece itself does not cover them.
+    /// </summary>
+    private void FillOutline(Mesh mesh, PieceSize size)
+    {
+        var vertices = _outlineVertices ??= new Il2CppStructArray<Vector3>(OutlineVertices);
+        var triangles = _outlineTriangles ??= new Il2CppStructArray<int>(OutlineVertices / 4 * 12);
+        var (x0, y0, z0) = ((float)size.MinX - OutlineGap, (float)size.MinY - OutlineGap, (float)size.MinZ - OutlineGap);
+        var (x1, y1, z1) = ((float)size.MaxX + OutlineGap, (float)size.MaxY + OutlineGap, (float)size.MaxZ + OutlineGap);
+        var half = OutlineWidth / 2f;
+        var quad = 0;
+
+        for (var a = 0; a < 2; a++)
+        {
+            for (var b = 0; b < 2; b++)
+            {
+                var (y, z) = (a == 0 ? y0 : y1, b == 0 ? z0 : z1);
+                var (x, z2) = (a == 0 ? x0 : x1, b == 0 ? z0 : z1);
+                var (x2, y2) = (a == 0 ? x0 : x1, b == 0 ? y0 : y1);
+
+                // Along x at (y, z), along y at (x, z2), along z at (x2, y2).
+                Strip(vertices, triangles, ref quad, new Vector3(x0, y, z), new Vector3(x1, y, z), Vector3.up * half);
+                Strip(vertices, triangles, ref quad, new Vector3(x0, y, z), new Vector3(x1, y, z), Vector3.forward * half);
+                Strip(vertices, triangles, ref quad, new Vector3(x, y0, z2), new Vector3(x, y1, z2), Vector3.right * half);
+                Strip(vertices, triangles, ref quad, new Vector3(x, y0, z2), new Vector3(x, y1, z2), Vector3.forward * half);
+                Strip(vertices, triangles, ref quad, new Vector3(x2, y2, z0), new Vector3(x2, y2, z1), Vector3.right * half);
+                Strip(vertices, triangles, ref quad, new Vector3(x2, y2, z0), new Vector3(x2, y2, z1), Vector3.up * half);
+            }
+        }
+
+        mesh.Clear();
+        mesh.vertices = vertices;
+        mesh.triangles = triangles;
+        mesh.RecalculateBounds();
+    }
+
+    /// <summary>One strip from a to b, as wide as twice the side, with both faces.</summary>
+    private static void Strip(Il2CppStructArray<Vector3> vertices, Il2CppStructArray<int> triangles, ref int quad, Vector3 a, Vector3 b, Vector3 side)
+    {
+        var v = quad * 4;
+        var t = quad * 12;
+
+        vertices[v] = a - side;
+        vertices[v + 1] = a + side;
+        vertices[v + 2] = b + side;
+        vertices[v + 3] = b - side;
+        triangles[t] = v;
+        triangles[t + 1] = v + 1;
+        triangles[t + 2] = v + 2;
+        triangles[t + 3] = v;
+        triangles[t + 4] = v + 2;
+        triangles[t + 5] = v + 3;
+        triangles[t + 6] = v;
+        triangles[t + 7] = v + 2;
+        triangles[t + 8] = v + 1;
+        triangles[t + 9] = v;
+        triangles[t + 10] = v + 3;
+        triangles[t + 11] = v + 2;
+        quad++;
+    }
+
+    /// <summary>An object with an empty mesh of its own, for the parts that are filled again in place.</summary>
+    private GameObject MakeHolder(Transform parent, int layer, string name, Color color, out Mesh mesh)
+    {
+        var holder = new GameObject(name) { layer = layer };
+
+        holder.transform.SetParent(parent, false);
+        mesh = new Mesh { name = name };
+        mesh.MarkDynamic();
+        holder.AddComponent<MeshFilter>().sharedMesh = mesh;
+
+        var renderer = holder.AddComponent<MeshRenderer>();
+
+        renderer.sharedMaterial = Material(color);
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+
+        return holder;
+    }
+
+    private void ReleaseGuides()
+    {
+        if (_guideMesh != null) Object.Destroy(_guideMesh);
         if (_guides != null) Object.Destroy(_guides);
 
         _guides = null;
+        _guideMesh = null;
+        _guideCapacity = 0;
+        _guideVertices = null;
+        _guideTriangles = null;
+    }
+
+    private void ReleaseOutline()
+    {
+        if (_outlineMesh != null) Object.Destroy(_outlineMesh);
+        if (_outline != null) Object.Destroy(_outline);
+
+        _outline = null;
+        _outlineMesh = null;
+        _outlineSize = null;
+        _outlineColor = null;
     }
 
     private void Make(Transform parent, int layer, string name, Color color, List<(FloorRect Area, double Y)> quads, float lift, List<Mesh>? meshes = null)
