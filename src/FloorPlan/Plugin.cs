@@ -9,6 +9,7 @@ using ExiledToolkit.Game;
 using ExiledToolkit.Kit;
 using ExiledToolkit.Web;
 using FloorPlan.Adapters;
+using FloorPlan.Api;
 using FloorPlan.Core;
 using HarmonyLib;
 using UnityEngine;
@@ -21,7 +22,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.8.3";
+    private const string Version = "0.8.4";
 
     public override void Load()
     {
@@ -143,6 +144,7 @@ public sealed class Plugin : BasePlugin
         var placing = new PlacingSession(game, live, bounds, new Ghosts(log.Write), session.IsSnapping, session.IsPlacingFreely, log.Write);
 
         session.UsePlacing(placing);
+        FloorPlanApi.Session = placing;
 
         log.Write($"===== Floor Plan {Version} started");
         ClickCatcher.Apply(hooks);

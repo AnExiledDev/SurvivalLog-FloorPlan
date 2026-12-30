@@ -28,6 +28,39 @@ public class PlacingHandTests
         (new SurfaceRay(x, 5, z, 0, -1, 0), new SurfaceHit(Surface.Floor, Floors.Ground, (x, 0, z), (0, 1, 0), null, 5));
 
     [Fact]
+    public void The_next_piece_starts_with_the_turn_the_last_one_was_placed_with()
+    {
+        var scene = Scene(Lamp);
+        var (ray, floor) = AtFloor(4, -3);
+        var first = Hold(Lamp, SurfaceSet.Floor);
+
+        first.Aim(ray, floor, scene, false);
+        first.SetDown();
+        first.Turn(1);
+
+        var turned = first.Last!.Pose.Ry;
+        var next = new PlacingHand(new AimPiece(SlotTypes.Wall, Lamp, SurfaceSet.Floor), new SnapSettings(0.12, 0.18), start: first.Start);
+
+        Assert.NotEqual(0, turned);
+        Assert.Equal(turned, next.Aim(ray, floor, scene, false)!.Pose.Ry, 6);
+    }
+
+    [Fact]
+    public void The_next_piece_goes_on_the_ceiling_when_the_last_one_did()
+    {
+        var scene = Scene(Lamp);
+        var (ray, floor) = AtFloor(4, -3);
+        var first = Hold(Lamp, SurfaceSet.Floor | SurfaceSet.Ceiling);
+
+        first.SwitchCeiling();
+        first.Aim(ray, floor, scene, false);
+
+        var next = new PlacingHand(new AimPiece(SlotTypes.Wall, Lamp, SurfaceSet.Floor | SurfaceSet.Ceiling), new SnapSettings(0.12, 0.18), start: first.Start);
+
+        Assert.Equal(Surface.Ceiling, next.Aim(ray, floor, scene, false)!.Surface);
+    }
+
+    [Fact]
     public void The_height_key_moves_a_cabinet_exactly_one_step_even_next_to_one_it_lined_up_with()
     {
         var neighbor = new PlacedPiece(new Pose(2, 1.5, -0.155, 0, 0, 0), Cabinet, false);

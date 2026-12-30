@@ -3,6 +3,9 @@ using System.Collections.Generic;
 
 namespace FloorPlan.Core;
 
+/// <summary>How a piece is held when it is picked up: its turn in degrees, and whether it goes on the ceiling.</summary>
+public readonly record struct HandStart(double Turn, bool OnCeiling);
+
 /// <summary>
 /// A piece from a package, or one being moved, held at the mouse until it is placed on a wall, the floor or the ceiling.
 /// The outline and the click both use <see cref="Last"/>, so the piece lands where the outline was.
@@ -29,11 +32,12 @@ public sealed class PlacingHand
     private AimScene? _scene;
     private bool _isPinned;
 
-    public PlacingHand(AimPiece piece, SnapSettings snapping, double lift = 0)
+    public PlacingHand(AimPiece piece, SnapSettings snapping, double lift = 0, HandStart start = default)
     {
         Piece = piece;
         Snapping = snapping;
         Lift = Math.Clamp(lift, -MaxLift, MaxLift);
+        _grip = new AimGrip(0, 0, 0, 0, start.Turn, start.OnCeiling);
     }
 
     public AimPiece Piece { get; }
@@ -51,6 +55,9 @@ public sealed class PlacingHand
 
     /// <summary>Whether the piece is set down: it stays where it is until it is placed or set down somewhere else.</summary>
     public bool IsSet { get; private set; }
+
+    /// <summary>How the piece is held now, to start the next one of its kind the same way.</summary>
+    public HandStart Start => new(IsSet ? TurnNow : _grip.Turn, _grip.OnCeiling);
 
     /// <summary>Whether it can be turned now. On a wall it always faces the room.</summary>
     public bool CanTurn => Last is { Surface: not Surface.Wall };
@@ -100,7 +107,7 @@ public sealed class PlacingHand
 
         IsSet = false;
         _isPinned = false;
-        _grip = _grip with { U = 0, V = 0, X = 0, Z = 0, Turn = Last is { Surface: not Surface.Wall } last ? last.Pose.Ry : _grip.Turn };
+        _grip = _grip with { U = 0, V = 0, X = 0, Z = 0, Turn = TurnNow };
     }
 
     /// <summary>
@@ -246,6 +253,9 @@ public sealed class PlacingHand
 
         return false;
     }
+
+    /// <summary>The turn the piece shows. A wall turns the piece itself, so there it is the turn from before.</summary>
+    private double TurnNow => Last is { Surface: not Surface.Wall } last ? last.Pose.Ry : _grip.Turn;
 
     private bool HasOffset => _grip.U != 0 || _grip.V != 0 || _grip.X != 0 || _grip.Z != 0;
 

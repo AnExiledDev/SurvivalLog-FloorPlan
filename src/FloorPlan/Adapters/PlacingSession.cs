@@ -30,6 +30,8 @@ internal sealed record PlacingKeys(KeyCode Left, KeyCode Right, KeyCode Away, Ke
 /// the mouse over the walls, the floor and the ceiling, and a click sets it down. The panel's buttons and the keys then
 /// move and turn it, and a click on it or the Place here button places the piece. The normal spot boxes still work: over
 /// one of them the outline goes away and the click is the game's. It does nothing until such a piece waits.
+/// Another mod can hand over a piece of its own (<see cref="HandOver"/>). One click places it, and it stays in the hand
+/// for the next one until a right click.
 /// </summary>
 internal sealed class PlacingSession
 {
@@ -42,6 +44,7 @@ internal sealed class PlacingSession
     private readonly Action<string> _log;
     private readonly PreviewWatch _watch = new();
     private readonly KeyRepeats _repeats = new();
+    private readonly Handoff _handoff = new();
 
     /// <summary>How far the height keys moved the ceiling on each floor, for as long as the game runs.</summary>
     private readonly Dictionary<int, double> _lifts = new();
@@ -59,6 +62,12 @@ internal sealed class PlacingSession
     private PlacingKeyNames _names = PlacingKeys.None.Names();
     private Held? _held;
 
+    /// <summary>Where the right button went down, to tell a click from turning the camera.</summary>
+    private Vector3 _rightPress;
+
+    /// <summary>How the last piece from another mod was held, for the next one of its kind.</summary>
+    private (int FurnitureId, HandStart Start) _next;
+
     /// <summary>Raised when what the panel shows of the piece may have changed.</summary>
     public event Action? Changed;
 
@@ -72,13 +81,52 @@ internal sealed class PlacingSession
         _isFine = isFine;
         _log = log;
         PendingPlace.Changed += () => _isDirty = true;
+        PendingPlace.Cleared += EndHanded;
+        _handoff.Changed += () => _isDirty = true;
         ClickCatcher.IsOnPiece = ray => _held?.Hand?.IsHit(ray) == true;
     }
 
-    /// <summary>What the panel shows of the piece being placed, or null when there is none.</summary>
+    /// <summary>Whether a piece from another mod is being placed.</summary>
+    public bool IsHanded => _handoff.Piece != null;
+
+    /// <summary>Whether a piece from another mod could be placed now.</summary>
+    public bool CanTake(int furnitureId) => _isEnabled && WaitingFor(furnitureId) != null;
+
+    /// <summary>Puts a piece from another mod in the hand. False when it can't be placed now.</summary>
+    public bool HandOver(int furnitureId, Func<string, bool> place, Action ended)
+    {
+        if (!CanTake(furnitureId)) return false;
+
+        _handoff.Begin(new HandedPiece(furnitureId, place, ended));
+
+        return true;
+    }
+
+    public void EndHanded()
+    {
+        try
+        {
+            _handoff.End();
+        }
+        catch (Exception ex)
+        {
+            _log("telling the other mod that placing stopped: " + ex);
+        }
+    }
+
+    private static WaitingPiece? WaitingFor(int furnitureId)
+    {
+        if (!HomeCheck.IsHome() || GameSingleton.Existing<ConfigManager>() is not { } config) return null;
+
+        var surfaces = MovePatches.FreeSurfaces(config, furnitureId);
+
+        return surfaces == SurfaceSet.None ? null : new WaitingPiece(furnitureId, 0, false, surfaces);
+    }
+
+    /// <summary>What the panel shows of the piece being placed, or null when there is none. A piece from another mod has that mod's screen.</summary>
     public PlacingView? View()
     {
-        if (_held is not { Hand: { } hand, Scene: { } scene } held) return null;
+        if (_held is not { IsHanded: false, Hand: { } hand, Scene: { } scene } held) return null;
 
         var place = hand.IsSet ? hand.Last : null;
         var bottom = place == null ? 0 : place.Pose.Y + held.Piece.Size.Tilted(place.Pose.Rx, place.Pose.Rz).MinY - scene.Walls.FloorY;
@@ -89,7 +137,7 @@ internal sealed class PlacingSession
     /// <summary>A button of the panel, while the spot editor is closed.</summary>
     public void Handle(PageCommand command)
     {
-        if (_held is not { Hand: { } hand } held) return;
+        if (_held is not { IsHanded: false, Hand: { } hand } held) return;
 
         switch (command)
         {
@@ -173,6 +221,13 @@ internal sealed class PlacingSession
 
         if (_held is not { } held) return;
 
+        if (held.IsHanded && (IsRightClick() || !HomeCheck.IsHome()))
+        {
+            EndHanded();
+
+            return;
+        }
+
         // The spot editor has the mouse while it is open.
         if (ClickCatcher.IsCatching)
         {
@@ -205,7 +260,23 @@ internal sealed class PlacingSession
     {
         End();
 
-        if (!_isEnabled || PendingPlace.Waiting is not { Surfaces: not SurfaceSet.None } waiting) return;
+        // A package or a move the player just started in the game comes first.
+        if (!_isEnabled || PendingPlace.Waiting != null) EndHanded();
+        if (!_isEnabled) return;
+
+        if (_handoff.Piece is { } handed)
+        {
+            if (WaitingFor(handed.FurnitureId) is { } piece) TakeUp(piece, true);
+            if (_held == null) EndHanded();
+        }
+        else if (PendingPlace.Waiting is { Surfaces: not SurfaceSet.None } waiting)
+        {
+            TakeUp(waiting, false);
+        }
+    }
+
+    private void TakeUp(WaitingPiece waiting, bool isHanded)
+    {
         if (Homes.Find(_game.PlayerSelectId()) is not { } home || GameSingleton.Existing<ConfigManager>() is not { } config) return;
         if (MovePatches.Row(config, waiting.FurnitureId) is not { } row || _game.ReadSpots(_live) is not { } spots) return;
 
@@ -213,10 +284,11 @@ internal sealed class PlacingSession
         var size = _bounds.MeasurePrefab(waiting.FurnitureId, type, row._ResName_k__BackingField);
         var aimType = waiting.Surfaces.Has(Surface.Wall) || type == 0 ? SlotTypes.Wall : type;
 
-        _held = new Held(waiting, home.Key, type, row._BagId_k__BackingField > 0, new AimPiece(aimType, size, waiting.Surfaces), new HomeWalls(spots, _log), ReadStanding(config, spots, waiting), StandsOn(waiting));
+        _held = new Held(waiting, home.Key, type, row._BagId_k__BackingField > 0, new AimPiece(aimType, size, waiting.Surfaces), new HomeWalls(spots, _log), ReadStanding(config, spots, waiting), StandsOn(waiting), isHanded);
         ClickCatcher.IsPlacing = true;
+        ClickCatcher.IsTakingSpots = isHanded;
 
-        if (_hasHinted) return;
+        if (_hasHinted || isHanded) return;
 
         _hasHinted = true;
         Toast(string.Format(Text(Texts.Keys.PlaceHint), _names.Line(GameLanguage.IsChinese())), ToastKind.Info);
@@ -225,6 +297,7 @@ internal sealed class PlacingSession
     private void End()
     {
         ClickCatcher.IsPlacing = false;
+        ClickCatcher.IsTakingSpots = false;
         _held = null;
         Hide();
         Changed?.Invoke();
@@ -241,7 +314,7 @@ internal sealed class PlacingSession
 
         ClickCatcher.ViewFloor = floor;
         held.Scene = PlacingScene.Of(floor, held.Walls.SetOf(floor), held.Walls.WallsOf(floor), held.Standing.TryGetValue(floor, out var pieces) ? pieces : new List<PlacedPiece>(), held.Piece.Size, _ceiling);
-        held.Hand = new PlacingHand(held.Piece, _snapping, _lifts.TryGetValue(floor, out var lift) ? lift : 0) { Big = _big };
+        held.Hand = new PlacingHand(held.Piece, _snapping, _lifts.TryGetValue(floor, out var lift) ? lift : 0, StartOf(held)) { Big = _big };
 
         // A piece moved from a spot made for it starts where it stands, ready to be shifted.
         if (held.Now is { } now && now.Map == floor && now.HomeKey == held.HomeKey) held.Hand.SetDownAt(now.Surface, now.Pose, held.Scene);
@@ -250,6 +323,16 @@ internal sealed class PlacingSession
         Changed?.Invoke();
 
         return true;
+    }
+
+    private HandStart StartOf(Held held) => held.IsHanded && _next.FurnitureId == held.Waiting.FurnitureId ? _next.Start : default;
+
+    /// <summary>A right click that didn't move. Holding the right button and moving turns the camera.</summary>
+    private bool IsRightClick()
+    {
+        if (Input.GetMouseButtonDown(1)) _rightPress = Input.mousePosition;
+
+        return Input.GetMouseButtonUp(1) && (Input.mousePosition - _rightPress).sqrMagnitude < 36f && !ClickCatcher.IsOverWindow();
     }
 
     private void Keys(Held held)
@@ -301,7 +384,7 @@ internal sealed class PlacingSession
         if (!_watch.IsDue(new PreviewInput(hasRay ? ray : default, !isSnapping))) return;
 
         // A piece that is set down shows wherever the mouse is, on the panel's buttons most of all.
-        var isHidden = ClickCatcher.IsGameBusy() || (!hand.IsSet && (!hasRay || ClickCatcher.IsOverWindow() || ClickCatcher.SpotUnder(mouse) != null));
+        var isHidden = ClickCatcher.IsGameBusy() || (!hand.IsSet && (!hasRay || ClickCatcher.IsOverWindow() || (!held.IsHanded && ClickCatcher.SpotUnder(mouse) != null)));
 
         if (isHidden || hand.Aim(ray, ClickCatcher.FloorUnder(mouse), scene, isSnapping) is not { } place)
         {
@@ -327,6 +410,13 @@ internal sealed class PlacingSession
             return;
         }
 
+        if (held.IsHanded)
+        {
+            PlaceAt(held, hand, scene, click);
+
+            return;
+        }
+
         var before = hand.IsSet ? hand.Last : null;
 
         hand.PickUp();
@@ -347,6 +437,17 @@ internal sealed class PlacingSession
         Moved(held);
     }
 
+    /// <summary>One click places a piece from another mod. When it can't go there it follows the mouse again.</summary>
+    private void PlaceAt(Held held, PlacingHand hand, AimScene scene, WorldClick click)
+    {
+        hand.PickUp();
+        hand.Aim(click.Ray, click.Floor, scene, _isSnapping());
+        hand.SetDown();
+        Place(held);
+        hand.PickUp();
+        Moved(held);
+    }
+
     /// <summary>Says why it can't go there. False when it can.</summary>
     private bool WarnOf(AimResult place)
     {
@@ -360,9 +461,9 @@ internal sealed class PlacingSession
     /// <summary>Places the piece where it is set down. When it can't go there it stays set down, and a message says why.</summary>
     private void Place(Held held)
     {
-        if (held.Hand is not { IsSet: true } hand || held.Scene is not { } scene) return;
+        if (held.Hand is not { } hand || held.Scene is not { } scene) return;
 
-        if (hand.Last is not { } place || MoveRules.FreeSpotType(held.Type, place.Surface) is not { } type)
+        if (!hand.IsSet || hand.Last is not { } place || MoveRules.FreeSpotType(held.Type, place.Surface) is not { } type)
         {
             Warn(Texts.Keys.CantPlace);
 
@@ -383,7 +484,12 @@ internal sealed class PlacingSession
 
         var isOverlapping = PlacingHand.Overlaps(place.Pose, held.Piece.Size, scene.Around);
 
-        if (PendingPlace.Place(spot, _live.AddFree, _live.RemoveFree) != PlaceResult.Placed)
+        if (held.IsHanded)
+        {
+            // The other mod says why when it refuses.
+            if (!PlaceHanded(held, hand, spot)) return;
+        }
+        else if (PendingPlace.Place(spot, _live.AddFree, _live.RemoveFree) != PlaceResult.Placed)
         {
             Warn(Texts.Keys.CantPlace);
 
@@ -396,6 +502,30 @@ internal sealed class PlacingSession
 
         _hasWarnedOfStanding = true;
         Warn(Texts.Keys.PlacedNoStand);
+    }
+
+    /// <summary>Has the other mod put its piece on the new spot. The room is read again after that, with the new piece in it.</summary>
+    private bool PlaceHanded(Held held, PlacingHand hand, FreeSpot spot)
+    {
+        _next = (held.Waiting.FurnitureId, hand.Start);
+
+        try
+        {
+            var (result, _) = FreePlacing.Place(spot, _live.AddFree, _handoff.Place, _live.RemoveFree);
+
+            if (result == PlaceResult.NoSpot) Warn(Texts.Keys.CantPlace);
+            if (result != PlaceResult.Placed) return false;
+
+            _isDirty = true;
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            _log("another mod failed to place its piece: " + ex);
+
+            return false;
+        }
     }
 
     /// <summary>The spot made for the piece that it stands on now, or null when it stands on a normal spot or is in its package.</summary>
@@ -466,7 +596,7 @@ internal sealed class PlacingSession
     }
 
     /// <summary>The piece in the hand and what it is placed among.</summary>
-    private sealed record Held(WaitingPiece Waiting, string HomeKey, int Type, bool HasStorage, AimPiece Piece, HomeWalls Walls, Dictionary<int, List<PlacedPiece>> Standing, FreeSpot? Now)
+    private sealed record Held(WaitingPiece Waiting, string HomeKey, int Type, bool HasStorage, AimPiece Piece, HomeWalls Walls, Dictionary<int, List<PlacedPiece>> Standing, FreeSpot? Now, bool IsHanded)
     {
         /// <summary>The floor in view, read when it comes into view.</summary>
         public AimScene? Scene { get; set; }

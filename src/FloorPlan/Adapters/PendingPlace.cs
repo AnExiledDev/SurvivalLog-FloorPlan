@@ -36,6 +36,9 @@ internal static class PendingPlace
     /// <summary>Raised on the main thread when a piece starts or stops waiting.</summary>
     public static event Action? Changed;
 
+    /// <summary>Raised when a save loads, before its furniture is built.</summary>
+    public static event Action? Cleared;
+
     public static void Apply(PatchKit hooks)
     {
         _hooks = hooks;
@@ -75,6 +78,8 @@ internal static class PendingPlace
     /// <summary>Forgets the waiting piece. Called when a save loads.</summary>
     public static void Clear()
     {
+        Cleared?.Invoke();
+
         if (_waiting == null) return;
 
         _waiting = null;

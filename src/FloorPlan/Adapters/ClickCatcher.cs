@@ -84,6 +84,9 @@ internal static class ClickCatcher
         }
     }
 
+    /// <summary>Set while the piece being placed came from another mod. The game doesn't know about it, so a click on a normal spot box is for the piece too.</summary>
+    public static bool IsTakingSpots { get; set; }
+
     /// <summary>
     /// Whether a ray meets the piece that is set down and not placed yet. Such a click is for the piece, even with one of
     /// the game's spot boxes in the same place.
@@ -255,7 +258,7 @@ internal static class ClickCatcher
             {
                 if (IsGameBusy(__instance)) return true;
                 if (IsOnPiece?.Invoke(RayOf(ray)) == true) spot = null;
-                if (spot != null) return true;
+                if (spot != null && !IsTakingSpots) return true;
             }
 
             (_isCatching ? Clicks : PlacingClicks).Enqueue(new WorldClick(spot, RayOf(ray), FloorUnder(ray)));
