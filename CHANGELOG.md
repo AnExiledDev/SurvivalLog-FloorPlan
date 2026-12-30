@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.2
+
+- **Check floor** only looks at spots you added, moved or changed. Before, it also listed the home's default spots, dozens of them in some homes. A door or stairs that get cut off are still found.
+- **Move and turn a piece before you place it**: when you place furniture without a spot, your first click now sets it down. The panel on the Layout screen then has buttons to move it by 1 cm, 10 cm or 1 m and turn it by 1, 15 or 90 degrees. Click the piece again, or click **Place here**, to place it. You don't have to open the spot editor.
+- When you move a piece you placed without a spot, it starts where it stands, so you can shift it a little without lining it up again.
+- Fixed: the spot that is made when you place furniture without one could stay behind after you moved the furniture, packed it up or called off the placing. It is now always removed, and leftover ones go away when you load your save.
+
 ## 0.8.1
 
 - Has both changes from 0.7.3: the **Reset all** button, and the message for spots that Floor Plan can't change.

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FloorPlan.Core;
@@ -62,57 +63,71 @@ public class OneSpotsTests
         Assert.Equal(PlaceResult.NoSpot, result);
     }
 
+    private static List<string> Sweep(EmptySpots empty, FakeHome home, double now, IEnumerable<string>? used = null, SpotAims? aims = null) =>
+        empty.Sweep(home.Spots.ToList(), now, (used ?? Enumerable.Empty<string>()).Contains, (aims ?? Nothing).Has, home.Remove);
+
+    private static readonly SpotAims Nothing = new(false, null, null, Array.Empty<string>());
+
     [Fact]
-    public void A_spot_is_removed_when_its_piece_leaves_but_not_while_something_is_on_its_way()
+    public void A_spot_goes_away_when_its_piece_is_gone_and_stays_while_one_is_there_or_on_its_way()
     {
         var home = new FakeHome();
-        var left = new LeftSpots();
-        var empty = home.Add(Wall(1))!;
+        var empty = new EmptySpots();
+        var left = home.Add(Wall(1))!;
         var aimed = home.Add(Wall(2))!;
-        var refilled = home.Add(Wall(3))!;
-        var aimedAt = new HashSet<string> { aimed };
-        var standing = new Dictionary<string, long> { [refilled] = 9 };
+        var used = home.Add(Wall(3))!;
+        var aims = new SpotAims(false, null, null, new[] { aimed });
 
-        left.Left(empty, 5);
-        left.Left(aimed, 6);
-        left.Left(refilled, 7);
-
-        var removed = left.Settle((name, leaver) => standing.TryGetValue(name, out var id) && id != leaver, aimedAt.Contains, home.Remove);
-
-        Assert.Equal(new[] { empty }, removed);
-        Assert.Equal(new[] { aimed, refilled }.OrderBy(name => name), home.Spots.OrderBy(name => name));
-        Assert.True(left.Contains(aimed));
-        Assert.False(left.Contains(refilled));
-
-        aimedAt.Clear();
-
-        Assert.Equal(new[] { aimed }, left.Settle((_, _) => false, aimedAt.Contains, home.Remove));
-        Assert.Equal(new[] { refilled }, home.Spots);
+        Assert.Empty(Sweep(empty, home, 0, new[] { used }, aims));
+        Assert.Equal(new[] { left }, Sweep(empty, home, EmptySpots.Wait, new[] { used }, aims));
+        Assert.Equal(new[] { aimed, used }.OrderBy(name => name), home.Spots.OrderBy(name => name));
+        Assert.Null(empty.NextLook);
     }
 
     [Fact]
-    public void The_piece_that_left_does_not_keep_its_old_spot()
+    public void A_spot_for_an_install_that_was_called_off_goes_away()
     {
         var home = new FakeHome();
-        var left = new LeftSpots();
+        var empty = new EmptySpots();
         var name = home.Add(Wall(1))!;
 
-        left.Left(name, 5);
+        // While the player picks, the picked name is all the game has. After Cancel it still has the name.
+        var choosing = new SpotAims(true, name, null, Array.Empty<string>());
+        var calledOff = choosing with { IsChoosing = false };
 
-        // During a move the game may still list the piece on its old spot.
-        left.Settle((_, leaver) => leaver != 5, _ => false, home.Remove);
+        Sweep(empty, home, 0, aims: choosing);
+        Assert.Empty(Sweep(empty, home, 10, aims: choosing));
 
-        Assert.Empty(home.Spots);
+        Sweep(empty, home, 11, aims: calledOff);
+        Assert.Equal(new[] { name }, Sweep(empty, home, 11 + EmptySpots.Wait, aims: calledOff));
+    }
+
+    [Fact]
+    public void A_spot_empty_only_for_a_moment_stays()
+    {
+        var home = new FakeHome();
+        var empty = new EmptySpots();
+        var name = home.Add(Wall(1))!;
+
+        Sweep(empty, home, 0);
+        Assert.Equal(EmptySpots.Wait, empty.NextLook);
+        Sweep(empty, home, 0.5, new[] { name });
+
+        // Empty again later: the wait starts over.
+        Assert.Empty(Sweep(empty, home, 5));
+        Assert.Equal(new[] { name }, home.Spots);
     }
 
     [Fact]
     public void Only_spots_made_for_one_piece_are_ever_removed()
     {
-        var left = new LeftSpots();
+        var empty = new EmptySpots();
+        var names = new[] { "HomeBuildingPos12" };
 
-        Assert.False(left.Left("HomeBuildingPos12", 5));
-        Assert.False(left.Left(null, 5));
-        Assert.Equal(0, left.Count);
+        empty.Sweep(names, 0, _ => false, _ => false, _ => true);
+
+        Assert.Empty(empty.Sweep(names, 100, _ => false, _ => false, _ => true));
+        Assert.Null(empty.NextLook);
     }
 
     [Fact]

@@ -27,7 +27,7 @@ Every home comes with a fixed set of furniture spots. Floor Plan adds a spot edi
 [*][b]Furniture on any spot:[/b] put furniture on a spot made for another size or room.[/*]
 [*][b]Place it anywhere:[/b] lamps, wall cabinets and decorations made for it go on any wall, floor or ceiling, without a spot.[/*]
 [*][b]Move things that have no Move button:[/b] lamps and wall lights from the start. Junk piles, oil barrels, crates and more with a setting.[/*]
-[*][b]Check floor:[/b] finds spots that overlap, block a doorway or can't be reached.[/*]
+[*][b]Check floor:[/b] finds spots you added or changed that overlap, block a doorway or can't be reached.[/*]
 [*][b]A layout for each home:[/b] with presets, undo and reset.[/*]
 [*][b]Six languages:[/b] English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in Exiled's Toolkit's Language setting.[/*]
 [/list]

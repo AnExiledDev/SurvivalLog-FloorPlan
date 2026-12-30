@@ -163,6 +163,9 @@ public sealed class Editor
 
     public bool IsGameSpot(string name) => _gameSpots.ContainsKey(name);
 
+    /// <summary>Whether that is one of the game's spots, just as the game has it.</summary>
+    public bool IsUntouched(string name) => _gameSpots.ContainsKey(name) && Layout.Find(name) == null;
+
     /// <summary>Whether the spot is one of the game's that is still locked.</summary>
     public bool IsLocked(string name) => _gameSpots.ContainsKey(name) && _isLocked(name);
 

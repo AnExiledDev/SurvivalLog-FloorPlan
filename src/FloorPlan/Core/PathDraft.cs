@@ -97,12 +97,12 @@ public static class PathDraft
     public static bool ShowsPaths(PathReport? report, PathFloor? floor, int viewFloor) =>
         report is { Available: true } && floor != null && floor.Map == viewFloor;
 
-    /// <summary>The boxes of the spots nobody can walk up to, to draw in red.</summary>
-    public static List<TurnedBox> UnusableBodies(PathReport report, PathFloor floor)
+    /// <summary>The boxes of the spots nobody can walk up to, to draw in red, without the ones left out.</summary>
+    public static List<TurnedBox> UnusableBodies(PathReport report, PathFloor floor, Func<string, bool> isLeftOut)
     {
         var unusable = new HashSet<string>(report.Unusable);
 
-        return floor.Pieces.Where(piece => unusable.Contains(piece.Spot)).Select(piece => piece.Body).ToList();
+        return floor.Pieces.Where(piece => unusable.Contains(piece.Spot) && !isLeftOut(piece.Spot)).Select(piece => piece.Body).ToList();
     }
 
     private static PathPiece PieceOf(DraftSpot spot, IReadOnlyDictionary<string, HomePiece> standing, IReadOnlyDictionary<string, Point3> standPoints)

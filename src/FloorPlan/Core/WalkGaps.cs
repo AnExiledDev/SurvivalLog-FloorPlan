@@ -85,8 +85,11 @@ public static class WalkGaps
         return boxes;
     }
 
-    /// <summary>Every gap between two boxes that is wider than touching and narrower than minGap.</summary>
-    public static List<NarrowGap> Narrow(IReadOnlyList<WalkBox> boxes, double minGap)
+    /// <summary>
+    /// Every gap between two boxes that is wider than touching and narrower than minGap. A gap between two spots that
+    /// are both left out by <paramref name="isLeftOut"/> is not one: the game puts some of its spots that close together.
+    /// </summary>
+    public static List<NarrowGap> Narrow(IReadOnlyList<WalkBox> boxes, double minGap, Func<string, bool>? isLeftOut = null)
     {
         var gaps = new List<NarrowGap>();
 
@@ -97,6 +100,7 @@ public static class WalkGaps
                 var a = boxes[i];
                 var b = boxes[j];
 
+                if (isLeftOut != null && isLeftOut(a.Name) && isLeftOut(b.Name)) continue;
                 if (Between(a.Area, b.Area, minGap) is { } area) gaps.Add(new NarrowGap(area, Math.Min(a.Y, b.Y)));
             }
         }

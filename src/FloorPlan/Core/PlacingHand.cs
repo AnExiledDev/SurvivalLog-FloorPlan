@@ -8,8 +8,9 @@ namespace FloorPlan.Core;
 /// The outline and the click both use <see cref="Last"/>, so the piece lands where the outline was.
 /// </summary>
 /// <remarks>
-/// A key press moves the piece exactly one step and nothing lines up again until the mouse really moves, because lining up
-/// would pull it straight back.
+/// Once it is set down (<see cref="IsSet"/>) it no longer follows the mouse, and the buttons and keys move it from where
+/// it is. Before that, a key press moves the piece exactly one step and nothing lines up again until the mouse really
+/// moves, because lining up would pull it straight back.
 /// </remarks>
 public sealed class PlacingHand
 {
@@ -25,6 +26,7 @@ public sealed class PlacingHand
     private AimGrip _grip;
     private AimHold _hold;
     private Aimed? _aimed;
+    private AimScene? _scene;
     private bool _isPinned;
 
     public PlacingHand(AimPiece piece, SnapSettings snapping, double lift = 0)
@@ -44,9 +46,109 @@ public sealed class PlacingHand
     /// <summary>How far the height keys moved the ceiling up or down, to keep for the next piece on this floor.</summary>
     public double Lift { get; private set; }
 
+    /// <summary>Whether the piece is set down: it stays where it is until it is placed or set down somewhere else.</summary>
+    public bool IsSet { get; private set; }
+
+    /// <summary>Whether it can be turned now. On a wall it always faces the room.</summary>
+    public bool CanTurn => Last is { Surface: not Surface.Wall };
+
+    /// <summary>Whether it can go up and down now. On the floor it stays on the floor.</summary>
+    public bool CanRaise => Last is { Surface: not Surface.Floor };
+
+    /// <summary>Sets the piece down where the outline is. False when there is no outline.</summary>
+    public bool SetDown()
+    {
+        if (Last == null) return false;
+
+        return IsSet = true;
+    }
+
+    /// <summary>
+    /// Sets the piece down where it stands already, for moving one that was placed before. False when the wall it hung
+    /// on is gone; it then follows the mouse.
+    /// </summary>
+    public bool SetDownAt(Surface surface, Pose pose, AimScene scene)
+    {
+        WallFace? face = null;
+
+        if (surface == Surface.Wall)
+        {
+            face = SurfaceAim.FaceBehind(pose, Piece.Size, scene.Walls);
+
+            if (face == null) return false;
+        }
+
+        if (surface == Surface.Ceiling && scene.CeilingY is { } ceiling)
+        {
+            Lift = Math.Clamp(pose.Y - Ceiling.PoseAt(pose.X, pose.Z, ceiling, Piece.Size, pose.Ry, pose.Rx).Y, -MaxLift, MaxLift);
+        }
+
+        _scene = scene;
+        _grip = new AimGrip(0, 0, 0, 0, surface == Surface.Wall ? 0 : pose.Ry, surface == Surface.Ceiling);
+        Last = new AimResult(surface, scene.Map, pose, Array.Empty<SurfaceGuide>(), AimProblem.None, new AimHold(face, SnapHold.None, FloorHold.None));
+
+        return IsSet = true;
+    }
+
+    /// <summary>Lets the piece follow the mouse again.</summary>
+    public void PickUp()
+    {
+        if (!IsSet) return;
+
+        IsSet = false;
+        _isPinned = false;
+        _grip = _grip with { U = 0, V = 0, X = 0, Z = 0, Turn = Last is { Surface: not Surface.Wall } last ? last.Pose.Ry : _grip.Turn };
+    }
+
+    /// <summary>
+    /// Moves a piece that is set down one step, the way the camera sees it. On a wall it stays on the wall, so forward
+    /// and back go up and down. False when it isn't set down or can't go that way.
+    /// </summary>
+    public bool Move(NudgeDirection direction, int step, double cameraForwardX, double cameraForwardZ)
+    {
+        if (!IsSet || Last is not { } last || _scene is not { } scene) return false;
+
+        if (last.Surface == Surface.Wall)
+        {
+            if (last.Hold.Face is not { } face) return false;
+
+            var (wx, wy, wz) = Nudge.OnWall(direction, step, last.Pose.Ry, cameraForwardX, cameraForwardZ);
+            var (alongX, alongZ) = face.Along;
+
+            return Change(SurfaceAim.AlongWall(last, face, Piece, scene, wx * alongX + wz * alongZ, wy));
+        }
+
+        var (dx, dy, dz) = Nudge.Delta(direction, step, cameraForwardX, cameraForwardZ);
+
+        if (dy != 0)
+        {
+            if (last.Surface == Surface.Floor) return false;
+
+            var before = Lift;
+
+            Lift = Math.Clamp(Lift + dy, -MaxLift, MaxLift);
+            dy = Lift - before;
+        }
+
+        return Change(last with { Pose = last.Pose with { X = last.Pose.X + dx, Y = last.Pose.Y + dy, Z = last.Pose.Z + dz }, Guides = Array.Empty<SurfaceGuide>() });
+    }
+
+    /// <summary>Whether the ray meets the piece where it is set down. A small piece is easier to hit than it looks.</summary>
+    public bool IsHit(SurfaceRay ray) => IsSet && Last is { } last && SurfaceAim.Meets(ray, last.Pose, Piece.Size);
+
+    private bool Change(AimResult to)
+    {
+        if (to.Pose == Last?.Pose) return false;
+
+        Last = to;
+
+        return true;
+    }
+
     /// <summary>Points the piece with the mouse. A piece just moved with a key stays put until the mouse moves.</summary>
     public AimResult? Aim(SurfaceRay ray, SurfaceHit? floor, AimScene scene, bool snap)
     {
+        if (IsSet) return Last;
         if (_isPinned && _aimed is { } before && before.Scene.Map == scene.Map && IsStill(before.Ray, ray)) return Last;
 
         _isPinned = false;
@@ -67,6 +169,7 @@ public sealed class PlacingHand
     /// <summary>Moves a piece on a wall or ceiling one step up (1) or down (-1). False when it can't: a piece on the floor stays on it.</summary>
     public bool Raise(int direction, int step = Nudge.DefaultStep)
     {
+        if (IsSet) return Move(direction > 0 ? NudgeDirection.Up : NudgeDirection.Down, step, 0, 1);
         if (Last is not { Surface: not Surface.Floor } last || _aimed is not { } aimed) return false;
 
         var distance = Math.Sign(direction) * Nudge.Distances[Nudge.ClampStep(step)];
@@ -90,9 +193,12 @@ public sealed class PlacingHand
     /// <summary>Turns a piece on the floor or ceiling one step right (1) or left (-1). False on a wall, where it always faces the room.</summary>
     public bool Turn(int direction, int step = Nudge.DefaultStep)
     {
-        if (Last is not { Surface: not Surface.Wall } last || _aimed is not { } aimed) return false;
+        if (Last is not { Surface: not Surface.Wall } last) return false;
 
         var turned = Pose.Angle(last.Pose.Ry + Math.Sign(direction) * Nudge.Turns[Nudge.ClampStep(step)]);
+
+        if (IsSet) return Change(last with { Pose = last.Pose with { Ry = turned }, Guides = Array.Empty<SurfaceGuide>() });
+        if (_aimed is not { } aimed) return false;
 
         return HoldAt(last with { Pose = last.Pose with { Ry = turned } }, aimed);
     }
@@ -105,6 +211,7 @@ public sealed class PlacingHand
         _grip = new AimGrip(0, 0, 0, 0, _grip.Turn, !_grip.OnCeiling);
         _hold = AimHold.None;
         _isPinned = false;
+        IsSet = false;
         Last = null;
 
         return true;
@@ -169,6 +276,7 @@ public sealed class PlacingHand
     private AimResult? Keep(Aimed aimed, AimResult? result)
     {
         _aimed = aimed;
+        _scene = aimed.Scene;
         _hold = result?.Hold ?? AimHold.None;
 
         return Last = result;

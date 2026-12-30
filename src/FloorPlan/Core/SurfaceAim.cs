@@ -118,6 +118,89 @@ public static class SurfaceAim
         return (u + (size.MinX + size.MaxX) / 2 - mouseU, pose.Y + (size.MinY + size.MaxY) / 2 - hit.Point.Y);
     }
 
+    /// <summary>
+    /// The same piece moved along the wall it is on, u to the right and v up. It stops at the floor, at the top of the
+    /// wall and with its middle at either end.
+    /// </summary>
+    public static AimResult AlongWall(AimResult placed, WallFace face, AimPiece piece, AimScene scene, double du, double dv)
+    {
+        var floorY = scene.Walls.FloorY;
+        var (u, _) = face.ToFlat(placed.Pose.X, placed.Pose.Z);
+        var middle = Math.Clamp(u + (piece.Size.MinX + piece.Size.MaxX) / 2 + du, -face.HalfWidth, face.HalfWidth);
+        var raw = SnapRect.Centered(middle, placed.Pose.Y + (piece.Size.MinY + piece.Size.MaxY) / 2 + dv, piece.Size.Width, piece.Size.Height);
+        var fitted = WallFaces.Fit(face, raw, floorY);
+        var rect = fitted ?? raw;
+        var problem = fitted == null ? AimProblem.TooTall
+            : CoversWindow(face, rect, floorY, scene.Walls.Openings) ? AimProblem.CoversWindow
+            : AimProblem.None;
+
+        return placed with { Pose = WallFaces.PoseOn(face, rect, piece.Size), Guides = Array.Empty<SurfaceGuide>(), Problem = problem };
+    }
+
+    /// <summary>Whether the ray meets the piece's box at that pose, with a few centimeters to spare on every side.</summary>
+    public static bool Meets(SurfaceRay ray, Pose pose, PieceSize size)
+    {
+        const double Spare = 0.05;
+
+        var (ox, oy, oz) = Local(ray.X - pose.X, ray.Y - pose.Y, ray.Z - pose.Z, pose);
+        var (dx, dy, dz) = Local(ray.DX, ray.DY, ray.DZ, pose);
+        var (near, far) = (0.0, double.MaxValue);
+
+        return Slab(ox, dx, size.MinX - Spare, size.MaxX + Spare, ref near, ref far)
+            && Slab(oy, dy, size.MinY - Spare, size.MaxY + Spare, ref near, ref far)
+            && Slab(oz, dz, size.MinZ - Spare, size.MaxZ + Spare, ref near, ref far);
+    }
+
+    /// <summary>A direction in the world as the piece sees it. Placed pieces turn about y and tip about x, never about z.</summary>
+    private static (double X, double Y, double Z) Local(double x, double y, double z, Pose pose)
+    {
+        var (sinY, cosY) = Math.SinCos(pose.Ry * Math.PI / 180.0);
+        var (sinX, cosX) = Math.SinCos(pose.Rx * Math.PI / 180.0);
+        var (ax, az) = (x * cosY - z * sinY, x * sinY + z * cosY);
+
+        return (ax, y * cosX + az * sinX, az * cosX - y * sinX);
+    }
+
+    private static bool Slab(double origin, double direction, double min, double max, ref double near, ref double far)
+    {
+        if (Math.Abs(direction) < 1e-12) return origin >= min && origin <= max;
+
+        var (a, b) = ((min - origin) / direction, (max - origin) / direction);
+
+        near = Math.Max(near, Math.Min(a, b));
+        far = Math.Min(far, Math.Max(a, b));
+
+        return near <= far;
+    }
+
+    /// <summary>The wall face a piece already hanging at that pose has its back to, or null when there is none.</summary>
+    public static WallFace? FaceBehind(Pose pose, PieceSize size, WallSet walls)
+    {
+        WallFace? best = null;
+        var bestGap = 0.1;
+
+        foreach (var box in walls.Usable)
+        {
+            if (!WallFaces.IsInView(box, walls.FloorY)) continue;
+
+            for (var side = 0; side < 4; side++)
+            {
+                var face = new WallFace(box, side);
+
+                if (Math.Abs(Pose.Angle(pose.Ry - face.Ry + 180) - 180) > 5) continue;
+
+                var (u, depth) = face.ToFlat(pose.X, pose.Z);
+                var gap = Math.Abs(depth - WallFaces.Standoff - size.MaxZ);
+
+                if (Math.Abs(u) > face.HalfWidth + 0.01 || gap >= bestGap) continue;
+
+                (best, bestGap) = (face, gap);
+            }
+        }
+
+        return best;
+    }
+
     private static AimResult OnWall(SurfaceHit hit, WallFace face, AimPiece piece, AimScene scene, AimGrip grip, bool snap, SnapSettings settings, AimHold hold)
     {
         var floorY = scene.Walls.FloorY;

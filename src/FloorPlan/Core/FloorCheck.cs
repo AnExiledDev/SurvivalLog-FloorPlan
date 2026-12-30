@@ -44,7 +44,9 @@ public sealed record Surroundings(Func<int, Footprint> FootprintOf, Func<int, IR
 }
 
 /// <summary>
-/// The Check floor button: every problem on one floor, worst first. Overlaps, boxes in a wall and spots in a doorway
+/// The Check floor button: every problem on one floor that the player's own changes are part of, worst first. The game's
+/// spots overlap, stand in walls and leave narrow gaps all over its homes, so one the player hasn't changed is never
+/// called a problem. Overlaps, boxes in a wall and spots in a doorway
 /// come from the boxes alone. A spot's front is unreachable when no walkable floor touches it from the floor's
 /// doors, or, on a floor with no door, from its largest open area: the floor is walked in 10 cm squares, keeping half
 /// the walk gap clear of every box and wall.
@@ -69,7 +71,7 @@ public static class FloorCheck
     public const double MinBody = 0.3;
 
     /// <summary>
-    /// Every problem on that floor. With <paramref name="paths"/>, what the path check found stands in for the guesses
+    /// Every problem on that floor with a spot the player added or changed. With <paramref name="paths"/>, what the path check found stands in for the guesses
     /// about walking made from the boxes: doorways, fronts and narrow gaps.
     /// </summary>
     public static List<Problem> Find(Editor editor, int map, double minGap, IReadOnlyList<Problem>? paths = null)
@@ -88,36 +90,42 @@ public static class FloorCheck
             if (named.Add((kind, spot.Name))) problems.Add(new Problem(kind, spot.Name, spot.Type));
         }
 
+        // Of two spots in each other's way, the one the player changed is named.
+        EditedSpot? Named(EditedSpot a, EditedSpot b) => !editor.IsUntouched(a.Name) ? a : !editor.IsUntouched(b.Name) ? b : null;
+
         for (var i = 0; i < standing.Count; i++)
         {
             for (var j = i + 1; j < standing.Count; j++)
             {
-                if (IsInto(standing[i].Box, standing[j].Box) && Math.Abs(standing[i].Spot.Pose.Y - standing[j].Spot.Pose.Y) < 0.5) Add(ProblemKind.Overlap, standing[i].Spot);
+                if (Named(standing[i].Spot, standing[j].Spot) is not { } spot) continue;
+                if (IsInto(standing[i].Box, standing[j].Box) && Math.Abs(standing[i].Spot.Pose.Y - standing[j].Spot.Pose.Y) < 0.5) Add(ProblemKind.Overlap, spot);
             }
         }
 
         foreach (var (spot, box) in standing)
         {
-            if (walls.Any(w => IsInto(box, w))) Add(ProblemKind.InWall, spot);
+            if (!editor.IsUntouched(spot.Name) && walls.Any(w => IsInto(box, w))) Add(ProblemKind.InWall, spot);
         }
 
         if (paths != null)
         {
-            problems.AddRange(paths);
+            problems.AddRange(paths.Where(p => p.Kind == ProblemKind.CutOff || !editor.IsUntouched(p.Spot)));
 
             return problems;
         }
 
         foreach (var (spot, box) in standing)
         {
-            if (doors.Any(d => IsInto(box, d))) Add(ProblemKind.Doorway, spot);
+            if (!editor.IsUntouched(spot.Name) && doors.Any(d => IsInto(box, d))) Add(ProblemKind.Doorway, spot);
         }
 
-        if (standing.Count > 0)
+        var changed = editable.Where(s => !editor.IsUntouched(s.Name)).ToList();
+
+        if (standing.Count > 0 && changed.Count > 0)
         {
             var body = minGap > 0 ? minGap : Math.Max(MinBody, WalkGaps.DefaultMinGap);
 
-            foreach (var spot in Unreachable(editable, standing.Select(s => s.Box).ToList(), walls, doors, body, around)) Add(ProblemKind.Unreachable, spot);
+            foreach (var spot in Unreachable(changed, standing.Select(s => s.Box).ToList(), walls, doors, body, around)) Add(ProblemKind.Unreachable, spot);
         }
 
         if (minGap > 0)
@@ -128,7 +136,7 @@ public static class FloorCheck
             {
                 for (var j = i + 1; j < boxes.Count; j++)
                 {
-                    if (WalkGaps.Between(boxes[i].Area, boxes[j].Area, minGap) != null) Add(ProblemKind.Narrow, standing[i].Spot);
+                    if (Named(standing[i].Spot, standing[j].Spot) is { } spot && WalkGaps.Between(boxes[i].Area, boxes[j].Area, minGap) != null) Add(ProblemKind.Narrow, spot);
                 }
             }
         }

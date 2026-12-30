@@ -446,9 +446,9 @@
       "text": "Не удалось сохранить пресет. См. BepInEx/floor-plan.log."
     },
     "FloorPlan.Texts.Notes.placeHint": {
-      "en": "Click a wall, the floor or the ceiling to place it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.",
-      "zh": "点击墙面、地面或天花板即可放置。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。",
-      "text": "Щёлкните стену, пол или потолок, чтобы поставить предмет. {0} и {1} меняют высоту, {2} и {3} поворачивают, {4} переключает на потолок. Не всё можно поставить куда угодно."
+      "en": "Click a wall, the floor or the ceiling to set it down, then click it again to place it. The panel has buttons to move and turn it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.",
+      "zh": "点击墙面、地面或天花板放下它，再点一次即可放置。面板上有移动和旋转按钮。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。",
+      "text": "Щёлкните стену, пол или потолок, чтобы выбрать место, затем щёлкните предмет ещё раз, чтобы поставить его. На панели есть кнопки, чтобы двигать и поворачивать его. {0} и {1} меняют высоту, {2} и {3} поворачивают, {4} переключает на потолок. Не всё можно поставить куда угодно."
     },
     "FloorPlan.Texts.Notes.placedOverlapping": {
       "en": "It overlaps other furniture.",
@@ -761,6 +761,26 @@
       "zh": "微调",
       "text": "Точная настройка"
     },
+    "FloorPlan.Texts.PieceTitle": {
+      "en": "Placing furniture",
+      "zh": "放置家具",
+      "text": "Установка мебели"
+    },
+    "FloorPlan.Texts.PlaceHere": {
+      "en": "Place here",
+      "zh": "放在这里",
+      "text": "Поставить здесь"
+    },
+    "FloorPlan.Texts.PieceFollows": {
+      "en": "Click where you want it. You can then move and turn it here before you place it.",
+      "zh": "点击想放的位置。放置前可以在这里移动和旋转它。",
+      "text": "Щёлкните там, где хотите поставить предмет. Потом его можно сдвинуть и повернуть здесь, прежде чем поставить."
+    },
+    "FloorPlan.Texts.PieceIsSet": {
+      "en": "Click it again or press Place here to place it. Click somewhere else to move it there.",
+      "zh": "再次点击它，或点「放在这里」即可放置。点击其他位置可把它移到那里。",
+      "text": "Щёлкните предмет ещё раз или нажмите «Поставить здесь», чтобы поставить его. Щёлкните в другом месте, чтобы перенести его туда."
+    },
     "FloorPlan.Texts.Locked": {
       "en": "Locked",
       "zh": "未解锁",
@@ -1048,9 +1068,9 @@
       "text": "Включите это перед удалением «Плана дома», затем загрузите сохранение. В домах вернутся исходные места для мебели. Мебель с передвинутого места вернётся вместе с ним, а мебель на месте, которое добавил «План дома» или к которому она больше не подходит, будет упакована и убрана, как при удалении места. Вещи, передвинутые с MoveFixtures, вернутся туда, где стояли сначала, как и лампы, раковины и другие вещи без своего типа места. Пока это включено, редактор мест скрыт, а AnySpot выключен. Затем сохраните игру. Сделайте так для каждого сохранения, в которое хотите играть дальше, потом выйдите из игры и удалите FloorPlan.dll. Если снова выключить, ваши планировки вернутся, но мебель останется там, куда попала. Что было передвинуто, записано в floor-plan.log."
     },
     "FloorPlan.config.Placing.PlaceAnywhere": {
-      "en": "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click puts it there. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.",
-      "zh": "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击即可放下。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。",
-      "text": "Лампы, навесные шкафы и украшения с поддержкой этой функции можно ставить на любую стену, пол или потолок в доме без места для мебели. Пока вы ставите или переносите предмет, контур следует за мышью, а щелчок ставит его туда. Обычные места тоже работают. При значении false доступны только места для мебели. То, что уже стоит, останется."
+      "en": "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click sets it down. Click it again to place it. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.",
+      "zh": "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击放下，再点一次即可放置。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。",
+      "text": "Лампы, навесные шкафы и украшения с поддержкой этой функции можно ставить на любую стену, пол или потолок в доме без места для мебели. Пока вы ставите или переносите предмет, контур следует за мышью, а щелчок выбирает место. Щёлкните предмет ещё раз, чтобы поставить его. Обычные места тоже работают. При значении false доступны только места для мебели. То, что уже стоит, останется."
     },
     "FloorPlan.config.Placing.CeilingHeight": {
       "en": "How high above the floor a piece hangs when you place it on the ceiling, in meters. The height keys change it for one floor until you quit the game.",

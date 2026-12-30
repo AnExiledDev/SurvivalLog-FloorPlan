@@ -446,9 +446,9 @@
       "text": "프리셋을 저장하지 못했습니다. BepInEx/floor-plan.log를 확인하세요."
     },
     "FloorPlan.Texts.Notes.placeHint": {
-      "en": "Click a wall, the floor or the ceiling to place it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.",
-      "zh": "点击墙面、地面或天花板即可放置。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。",
-      "text": "벽, 바닥, 천장을 클릭하면 놓입니다. {0}, {1} 키로 높이를 바꾸고 {2}, {3} 키로 돌리며 {4} 키로 천장으로 바꿉니다. 모든 물건을 어디에나 놓을 수 있는 것은 아닙니다."
+      "en": "Click a wall, the floor or the ceiling to set it down, then click it again to place it. The panel has buttons to move and turn it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.",
+      "zh": "点击墙面、地面或天花板放下它，再点一次即可放置。面板上有移动和旋转按钮。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。",
+      "text": "벽, 바닥, 천장을 클릭해 자리를 정한 뒤 다시 클릭하면 놓입니다. 패널의 버튼으로 옮기고 돌릴 수 있습니다. {0}, {1} 키로 높이를 바꾸고 {2}, {3} 키로 돌리며 {4} 키로 천장으로 바꿉니다. 모든 물건을 어디에나 놓을 수 있는 것은 아닙니다."
     },
     "FloorPlan.Texts.Notes.placedOverlapping": {
       "en": "It overlaps other furniture.",
@@ -758,6 +758,26 @@
       "zh": "微调",
       "text": "미세 조정"
     },
+    "FloorPlan.Texts.PieceTitle": {
+      "en": "Placing furniture",
+      "zh": "放置家具",
+      "text": "가구 놓기"
+    },
+    "FloorPlan.Texts.PlaceHere": {
+      "en": "Place here",
+      "zh": "放在这里",
+      "text": "여기에 놓기"
+    },
+    "FloorPlan.Texts.PieceFollows": {
+      "en": "Click where you want it. You can then move and turn it here before you place it.",
+      "zh": "点击想放的位置。放置前可以在这里移动和旋转它。",
+      "text": "놓고 싶은 곳을 클릭하세요. 놓기 전에 여기서 옮기고 돌릴 수 있습니다."
+    },
+    "FloorPlan.Texts.PieceIsSet": {
+      "en": "Click it again or press Place here to place it. Click somewhere else to move it there.",
+      "zh": "再次点击它，或点「放在这里」即可放置。点击其他位置可把它移到那里。",
+      "text": "다시 클릭하거나 여기에 놓기를 누르면 놓입니다. 다른 곳을 클릭하면 그곳으로 옮겨집니다."
+    },
     "FloorPlan.Texts.Locked": {
       "en": "Locked",
       "zh": "未解锁",
@@ -1042,9 +1062,9 @@
       "text": "평면도를 제거하기 전에 이것을 켜고 세이브를 불러오세요. 집이 기본 가구 자리로 돌아갑니다. 옮긴 자리의 가구는 자리와 함께 돌아가고, 평면도가 추가한 자리나 더 이상 맞지 않는 자리의 가구는 자리를 삭제할 때처럼 포장되어 치워집니다. MoveFixtures로 옮긴 물건은 처음 있던 곳으로 돌아가며, 정해진 자리 종류가 없는 램프, 싱크대 등도 마찬가지입니다. 이것이 켜져 있는 동안 자리 편집기는 숨겨지고 AnySpot은 꺼집니다. 그다음 게임을 저장하세요. 계속 플레이할 세이브마다 이렇게 한 뒤 게임을 끄고 FloorPlan.dll을 삭제하세요. 다시 끄면 배치는 돌아오지만 가구는 옮겨진 곳에 남습니다. 옮긴 것은 floor-plan.log에 나옵니다."
     },
     "FloorPlan.config.Placing.PlaceAnywhere": {
-      "en": "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click puts it there. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.",
-      "zh": "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击即可放下。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。",
-      "text": "램프, 벽 수납장, 이 기능을 지원하는 장식을 가구 슬롯 없이 집 안의 벽, 바닥, 천장 어디에나 놓을 수 있습니다. 놓거나 옮기는 동안 윤곽선이 마우스를 따라다니고, 클릭하면 그 자리에 놓입니다. 기본 슬롯도 그대로 쓸 수 있습니다. false로 하면 가구 슬롯만 사용합니다. 이미 놓은 것은 그대로 있습니다."
+      "en": "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click sets it down. Click it again to place it. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.",
+      "zh": "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击放下，再点一次即可放置。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。",
+      "text": "램프, 벽 수납장, 이 기능을 지원하는 장식을 가구 슬롯 없이 집 안의 벽, 바닥, 천장 어디에나 놓을 수 있습니다. 놓거나 옮기는 동안 윤곽선이 마우스를 따라다니고, 클릭하면 자리가 정해지고 다시 클릭하면 놓입니다. 기본 슬롯도 그대로 쓸 수 있습니다. false로 하면 가구 슬롯만 사용합니다. 이미 놓은 것은 그대로 있습니다."
     },
     "FloorPlan.config.Placing.CeilingHeight": {
       "en": "How high above the floor a piece hangs when you place it on the ceiling, in meters. The height keys change it for one floor until you quit the game.",

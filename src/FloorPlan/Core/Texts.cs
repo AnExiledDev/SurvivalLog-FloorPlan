@@ -151,7 +151,7 @@ public static class Texts
         [Keys.CantPlace] = new("You can't place it there.", "不能放在那里。"),
         [Keys.CoversWindow] = new("A piece can't cover a window.", "家具不能挡住窗户。"),
         [Keys.TooTall] = new("It's too tall for this wall.", "它太高，这面墙放不下。"),
-        [Keys.PlaceHint] = new("Click a wall, the floor or the ceiling to place it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.", "点击墙面、地面或天花板即可放置。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。"),
+        [Keys.PlaceHint] = new("Click a wall, the floor or the ceiling to set it down, then click it again to place it. The panel has buttons to move and turn it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.", "点击墙面、地面或天花板放下它，再点一次即可放置。面板上有移动和旋转按钮。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。"),
         [Keys.PlacedOverlapping] = new("It overlaps other furniture.", "它与其他家具重叠。"),
         [Keys.PlacedNoStand] = new("There's nowhere to stand in front of it, so you may not be able to use it.", "它前面没有可以站的地方，可能无法使用。"),
         [Keys.CantReach] = new("You couldn't open it there. There's nowhere to stand in front of it.", "放在那里就打不开了，它前面没有可以站的地方。"),
@@ -234,6 +234,10 @@ public static class Texts
     };
 
     public static readonly Phrase FineTune = new("Fine tune", "微调");
+    public static readonly Phrase PieceTitle = new("Placing furniture", "放置家具");
+    public static readonly Phrase PlaceHere = new("Place here", "放在这里");
+    public static readonly Phrase PieceFollows = new("Click where you want it. You can then move and turn it here before you place it.", "点击想放的位置。放置前可以在这里移动和旋转它。");
+    public static readonly Phrase PieceIsSet = new("Click it again or press Place here to place it. Click somewhere else to move it there.", "再次点击它，或点「放在这里」即可放置。点击其他位置可把它移到那里。");
     public static readonly Phrase Locked = new("Locked", "未解锁");
     public static readonly Phrase LockedNotForSale = new("Locked. No talent opens this spot. If the Layout screen shows a price on it, you can buy it there with Survival Points. If not, it opens when this part of your home opens up.", "未解锁。没有天赋可以解锁这个家具槽位。如果「布局」界面上显示了它的价格，可以在那里用生存点购买；否则它会随家中这一部分开放而解锁。");
     public static readonly Phrase LockedShownOnly = new("Locked. The talent {0} ({1} Planning Points) opens it. That talent is no longer on the talent screen, but with the BuyInEditor setting on you can learn it here.", "未解锁。天赋「{0}」（{1} 信念点）可以解锁它。天赋界面上已经没有这个天赋，打开 BuyInEditor 设置后可以在这里学会。");

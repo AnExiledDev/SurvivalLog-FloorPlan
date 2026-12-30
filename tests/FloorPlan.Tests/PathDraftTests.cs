@@ -187,10 +187,10 @@ public class PathDraftTests
     }
 
     [Fact]
-    public void The_boxes_drawn_red_are_the_unreachable_spots()
+    public void The_boxes_drawn_red_are_the_unreachable_spots_that_are_not_left_out()
     {
-        var floor = Build(new[] { Spot("A", SlotTypes.Small, 2, 0, 2), Spot("B", SlotTypes.Small, 5, 0, 5) });
-        var red = PathDraft.UnusableBodies(Report(new[] { "B" }, Array.Empty<string>()), floor);
+        var floor = Build(new[] { Spot("A", SlotTypes.Small, 2, 0, 2), Spot("B", SlotTypes.Small, 5, 0, 5), Spot("C", SlotTypes.Small, 8, 0, 8) });
+        var red = PathDraft.UnusableBodies(Report(new[] { "B", "C" }, Array.Empty<string>()), floor, name => name == "C");
 
         Assert.Equal(new[] { 5.0 }, red.Select(box => box.X));
     }

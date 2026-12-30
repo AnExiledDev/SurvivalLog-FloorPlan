@@ -322,12 +322,20 @@ public class FloorCheckTests
 {
     private static GameSpot SmallAt(string name, double x, double z, double ry = 0) => new(name, SlotTypes.Small, Floors.Ground, 1, new Pose(x, 0, z, 0, ry, 0));
 
+    /// <summary>The problems with every spot changed by the player.</summary>
     private static List<Problem> Find(IEnumerable<GameSpot> spots, params FloorRect[] walls)
     {
-        IReadOnlyList<FloorRect> known = walls;
-        var editor = new Editor(new FloorLayout(Homes.WageSlave), spots, new Surroundings(FloorDump.FootprintOf, _ => known));
+        var all = spots.ToArray();
 
-        return FloorCheck.Find(editor, Floors.Ground, 0.5);
+        return FloorCheck.Find(EditorOn(all, all.Select(s => s.Name), walls), Floors.Ground, 0.5);
+    }
+
+    /// <summary>A floor with those of its spots changed by the player, and the rest as the game has them.</summary>
+    private static Editor EditorOn(GameSpot[] spots, IEnumerable<string> changed, params FloorRect[] walls)
+    {
+        var layout = new FloorLayout(Homes.WageSlave, spots.Where(s => changed.Contains(s.Name)).Select(EditedSpot.From));
+
+        return new Editor(layout, spots, new Surroundings(FloorDump.FootprintOf, _ => walls));
     }
 
     private static bool Has(List<Problem> problems, ProblemKind kind, string spot) => problems.Any(p => p.Kind == kind && p.Spot == spot);
@@ -369,8 +377,7 @@ public class FloorCheckTests
     [Fact]
     public void A_gap_between_spots_too_narrow_to_walk_through_is_called_out_only_while_the_red_gaps_are_on()
     {
-        var spots = new[] { SmallAt("a", 0, 0), SmallAt("b", 1.3, 0) };
-        var editor = new Editor(new FloorLayout(Homes.WageSlave), spots);
+        var editor = EditorOn(new[] { SmallAt("a", 0, 0), SmallAt("b", 1.3, 0) }, new[] { "a" });
 
         Assert.True(Has(FloorCheck.Find(editor, Floors.Ground, 0.5), ProblemKind.Narrow, "a"));
         Assert.DoesNotContain(FloorCheck.Find(editor, Floors.Ground, 0), p => p.Kind == ProblemKind.Narrow);
@@ -381,7 +388,7 @@ public class FloorCheckTests
     {
         // b overlaps a, and c is a narrow gap away from b.
         var spots = new[] { SmallAt("a", 0, 0), SmallAt("b", 0.5, 0), SmallAt("c", 1.8, 0) };
-        var editor = new Editor(new FloorLayout(Homes.WageSlave), spots);
+        var editor = EditorOn(spots, new[] { "a", "b" });
         var cutOff = new Problem(ProblemKind.CutOff, "stairs", SlotTypes.Door);
 
         var problems = FloorCheck.Find(editor, Floors.Ground, 0.5, new[] { cutOff });
@@ -394,10 +401,45 @@ public class FloorCheckTests
     [Fact]
     public void A_path_check_that_found_nothing_clears_the_guesses_about_walking()
     {
-        var editor = new Editor(new FloorLayout(Homes.WageSlave), new[] { SmallAt("a", 0, 0), SmallAt("b", 1.3, 0) });
+        var editor = EditorOn(new[] { SmallAt("a", 0, 0), SmallAt("b", 1.3, 0) }, new[] { "a" });
 
         Assert.NotEmpty(FloorCheck.Find(editor, Floors.Ground, 0.5));
         Assert.Empty(FloorCheck.Find(editor, Floors.Ground, 0.5, new List<Problem>()));
+    }
+
+    [Fact]
+    public void Spots_the_player_has_not_changed_are_never_a_problem()
+    {
+        // One floor with every kind of problem: a and b overlap, b is in a doorway, c is in a wall and a narrow gap from b.
+        var door = new GameSpot("door", SlotTypes.Door, Floors.Ground, 0, new Pose(0.5, 0, 0, 0, 0, 0));
+        var spots = new[] { door, SmallAt("a", 0, 0), SmallAt("b", 0.5, 0), SmallAt("c", 1.8, 0) };
+        var wall = new FloorRect(2.1, -1, 2.4, 1);
+        var paths = new[] { new Problem(ProblemKind.Unreachable, "c", SlotTypes.Small) };
+
+        Assert.Equal(4, Find(spots, wall).Select(p => p.Kind).Distinct().Count(k => k is ProblemKind.Overlap or ProblemKind.InWall or ProblemKind.Doorway or ProblemKind.Narrow));
+        Assert.Empty(FloorCheck.Find(EditorOn(spots, Array.Empty<string>(), wall), Floors.Ground, 0.5));
+        Assert.Empty(FloorCheck.Find(EditorOn(spots, Array.Empty<string>(), wall), Floors.Ground, 0.5, paths));
+        Assert.Contains(paths[0], FloorCheck.Find(EditorOn(spots, new[] { "c" }, wall), Floors.Ground, 0.5, paths));
+    }
+
+    [Fact]
+    public void A_changed_spot_in_the_way_of_an_unchanged_one_is_the_one_named()
+    {
+        var editor = EditorOn(new[] { SmallAt("a", 0, 0), SmallAt("b", 0.5, 0) }, new[] { "b" });
+        var problems = FloorCheck.Find(editor, Floors.Ground, 0.5);
+
+        Assert.True(Has(problems, ProblemKind.Overlap, "b"));
+        Assert.All(problems, p => Assert.Equal("b", p.Spot));
+    }
+
+    [Fact]
+    public void Cut_off_stairs_are_a_problem_though_the_player_never_changes_stairs()
+    {
+        var stairs = new GameSpot("stairs", SlotTypes.Door, Floors.Ground, 0, new Pose(0, 0, 3, 0, 0, 0));
+        var cutOff = new Problem(ProblemKind.CutOff, "stairs", SlotTypes.Door);
+        var editor = EditorOn(new[] { stairs, SmallAt("a", 0, 0) }, Array.Empty<string>());
+
+        Assert.Equal(new[] { cutOff }, FloorCheck.Find(editor, Floors.Ground, 0.5, new[] { cutOff }));
     }
 
     [Fact]
@@ -598,7 +640,8 @@ public class AlignEditorTests
     [Fact]
     public void Check_floor_selects_each_problem_spot_in_turn_and_next_goes_round()
     {
-        var editor = EditorWith(SmallAt("Map1_Small_1", 0, 0), SmallAt("Map1_Small_2", 0.5, 0));
+        var spot = SmallAt("Map1_Small_1", 0, 0);
+        var editor = new Editor(new FloorLayout(Homes.WageSlave, new[] { EditedSpot.From(spot) }), new[] { spot, SmallAt("Map1_Small_2", 0.5, 0) });
 
         Assert.Equal(Outcome.Unchanged(Texts.Keys.CheckFirst), editor.NextProblem());
         Assert.Equal(Outcome.Unchanged(Texts.Keys.ProblemShown), editor.Check(Floors.Ground, 0.5));
@@ -705,6 +748,7 @@ public class AlignPanelTests
 
         Assert.False(before.Is("panelButton('next')"));
 
+        editor.Turn(1);
         editor.Check(Floors.Ground, 0.5);
 
         var after = OnLayout(ViewOf(editor));

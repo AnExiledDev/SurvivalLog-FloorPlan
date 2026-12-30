@@ -120,10 +120,11 @@ internal sealed class WalkGrid
 
     /// <summary>
     /// What the path check found on a floor: the floor a character can walk on, faint; the floor the draft cuts off, in
-    /// red; and the spots nobody can walk up to, in red. They keep their own objects and meshes, apart from the spot
-    /// boxes, and are filled again only for a new report; showing the same report again only shows them.
+    /// red; and the spots nobody can walk up to, in red. The ones left out are not
+    /// drawn. They keep their own objects and meshes, apart from the spot boxes, and are filled again only for a new report;
+    /// showing the same report again only shows them.
     /// </summary>
-    public void DrawPaths(int layer, PathReport report, PathFloor floor)
+    public void DrawPaths(int layer, PathReport report, PathFloor floor, Func<string, bool> isLeftOut)
     {
         if (Shader() is null) return;
 
@@ -144,7 +145,7 @@ internal sealed class WalkGrid
 
             _joined!.Fill(Squares(report.Joined, half), Lift, Minor);
             _cutOff!.Fill(Squares(report.CutOff, half), Lift * 1.5f, Red);
-            _unusable!.Fill(Bodies(PathDraft.UnusableBodies(report, floor), (float)floor.FloorY), Lift * 2f, Red);
+            _unusable!.Fill(Bodies(PathDraft.UnusableBodies(report, floor, isLeftOut), (float)floor.FloorY), Lift * 2f, Red);
             _drawnReport = report;
         }
 

@@ -446,9 +446,9 @@
       "text": "プリセットを保存できませんでした。BepInEx/floor-plan.logを見てください。"
     },
     "FloorPlan.Texts.Notes.placeHint": {
-      "en": "Click a wall, the floor or the ceiling to place it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.",
-      "zh": "点击墙面、地面或天花板即可放置。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。",
-      "text": "壁、床、天井をクリックすると置けます。{0}と{1}で高さを変え、{2}と{3}で回し、{4}で天井に切り替えます。どこにでも置けるとは限りません。"
+      "en": "Click a wall, the floor or the ceiling to set it down, then click it again to place it. The panel has buttons to move and turn it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.",
+      "zh": "点击墙面、地面或天花板放下它，再点一次即可放置。面板上有移动和旋转按钮。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。",
+      "text": "壁、床、天井をクリックして場所を決め、もう一度クリックすると置けます。パネルのボタンで動かしたり回したりできます。{0}と{1}で高さを変え、{2}と{3}で回し、{4}で天井に切り替えます。どこにでも置けるとは限りません。"
     },
     "FloorPlan.Texts.Notes.placedOverlapping": {
       "en": "It overlaps other furniture.",
@@ -758,6 +758,26 @@
       "zh": "微调",
       "text": "微調整"
     },
+    "FloorPlan.Texts.PieceTitle": {
+      "en": "Placing furniture",
+      "zh": "放置家具",
+      "text": "家具の配置"
+    },
+    "FloorPlan.Texts.PlaceHere": {
+      "en": "Place here",
+      "zh": "放在这里",
+      "text": "ここに置く"
+    },
+    "FloorPlan.Texts.PieceFollows": {
+      "en": "Click where you want it. You can then move and turn it here before you place it.",
+      "zh": "点击想放的位置。放置前可以在这里移动和旋转它。",
+      "text": "置きたい場所をクリックしてください。置く前に、ここで動かしたり回したりできます。"
+    },
+    "FloorPlan.Texts.PieceIsSet": {
+      "en": "Click it again or press Place here to place it. Click somewhere else to move it there.",
+      "zh": "再次点击它，或点「放在这里」即可放置。点击其他位置可把它移到那里。",
+      "text": "もう一度クリックするか「ここに置く」を押すと置けます。別の場所をクリックするとそこへ移ります。"
+    },
     "FloorPlan.Texts.Locked": {
       "en": "Locked",
       "zh": "未解锁",
@@ -1042,9 +1062,9 @@
       "text": "「間取り」を削除する前にこれをオンにして、セーブを読み込んでください。家がデフォルトの家具スポットに戻ります。動かしたスポットの家具はスポットと一緒に戻り、「間取り」で追加したスポットや、もう合わないスポットの家具は、スポットを削除したときと同じように梱包されて取り出されます。MoveFixturesで動かしたものは最初の場所に戻ります。決まった種類のスポットがないランプや流し台なども同じです。オンの間はスポットエディターが隠れ、AnySpotはオフになります。そのあとゲームをセーブしてください。続けて遊びたいセーブすべてで行い、ゲームを終了してFloorPlan.dllを削除します。またオフにすると配置は戻りますが、家具は移った先に残ります。動かしたものはfloor-plan.logに書かれます。"
     },
     "FloorPlan.config.Placing.PlaceAnywhere": {
-      "en": "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click puts it there. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.",
-      "zh": "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击即可放下。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。",
-      "text": "ランプ、吊り戸棚、対応している飾りを、家具スロットなしで家の壁、床、天井のどこにでも置けます。置くときや動かすときは枠がマウスについてきて、クリックした場所に置かれます。通常のスロットも使えます。falseにすると家具スロットだけを使います。すでに置いたものはそのままです。"
+      "en": "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click sets it down. Click it again to place it. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.",
+      "zh": "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击放下，再点一次即可放置。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。",
+      "text": "ランプ、吊り戸棚、対応している飾りを、家具スロットなしで家の壁、床、天井のどこにでも置けます。置くときや動かすときは枠がマウスについてきて、クリックで場所が決まり、もう一度クリックすると置けます。通常のスロットも使えます。falseにすると家具スロットだけを使います。すでに置いたものはそのままです。"
     },
     "FloorPlan.config.Placing.CeilingHeight": {
       "en": "How high above the floor a piece hangs when you place it on the ceiling, in meters. The height keys change it for one floor until you quit the game.",

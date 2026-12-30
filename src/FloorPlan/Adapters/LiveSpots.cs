@@ -112,6 +112,9 @@ internal sealed class LiveSpots
     /// <summary>The one-piece spots in use, by name.</summary>
     public IReadOnlyDictionary<string, FreeSpot> FreeSpots => _freeSpots;
 
+    /// <summary>The one-piece spots placed in the loaded home. A copy, so spots can be removed while going through it.</summary>
+    public IReadOnlyList<string> FreeSpotsHere() => new List<string>(_placedFree);
+
     /// <summary>
     /// Whether a one-piece spot in the loaded home got a point a character can walk to. Without one the game picks the
     /// nearest walkable point itself, which can be behind the wall. False for a spot not placed in the loaded home.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ExiledToolkit.Game;
 using FloorPlan.Core;
 using GameCore.HotUpdate;
@@ -57,9 +58,7 @@ internal static class PendingPlace
             if (Waiting is not { } waiting || !waiting.Surfaces.Has(spot.Surface)) return PlaceResult.Refused;
             if (GameSingleton.Existing<BattleLogicWorld>()?._InstallPlanManager is not { } plans) return PlaceResult.Refused;
 
-            var (result, name) = FreePlacing.Place(spot, add, made => Select(plans, waiting, made, spot), remove);
-
-            if (name != null) FurnitureFixer.Active?.Made(name);
+            var (result, _) = FreePlacing.Place(spot, add, made => Select(plans, waiting, made, spot), remove);
 
             Refresh(plans);
 
@@ -82,17 +81,30 @@ internal static class PendingPlace
         Changed?.Invoke();
     }
 
-    /// <summary>Whether an install or a move is on its way to the spot.</summary>
-    public static bool IsAimedAt(string name)
+    /// <summary>What is on its way to a spot now, or null while the game has no install plan.</summary>
+    public static SpotAims? Aims()
     {
-        if (GameSingleton.Existing<BattleLogicWorld>()?._InstallPlanManager is not { } plans) return false;
-        if (plans._InstallNodeName_k__BackingField == name || plans._MoveTargetNodeName_k__BackingField == name) return true;
+        if (GameSingleton.Existing<BattleLogicWorld>()?._InstallPlanManager is not { } plans) return null;
 
         // The game keeps an install or move it has started until its action ends, and drops the ones that ended here.
         plans.SweepStaleInstallTargets();
         plans.SweepStaleMoveTargets();
 
-        return plans.PendingInstallTargets?.ContainsValue(name) == true || plans.PendingMoveTargets?.ContainsValue(name) == true;
+        var targets = new HashSet<string>(StringComparer.Ordinal);
+
+        if (plans.PendingInstallTargets is { } installs)
+        {
+            foreach (var target in installs) targets.Add(target.Value);
+        }
+
+        if (plans.PendingMoveTargets is { } moves)
+        {
+            foreach (var target in moves) targets.Add(target.Value);
+        }
+
+        var isChoosing = plans._PendingBagFurnitureId_k__BackingField > 0 || plans._PendingMoveFurnitureId_k__BackingField > 0;
+
+        return new SpotAims(isChoosing, plans._InstallNodeName_k__BackingField, plans._MoveTargetNodeName_k__BackingField, targets);
     }
 
     private static void AfterPending(InstallPlanManager __instance)
@@ -109,13 +121,13 @@ internal static class PendingPlace
 
     /// <summary>
     /// Reads what waits after the game is done: an install already in progress makes the game drop the package. A spot
-    /// made for a placing the player then called off goes away here.
+    /// made for a placing the player then called off is looked for from here.
     /// </summary>
     private static void Refresh(InstallPlanManager plans)
     {
         var waiting = Read(plans);
 
-        FurnitureFixer.Active?.SettleSpots();
+        FurnitureFixer.Active?.LookForEmptySpots();
 
         if (waiting == _waiting) return;
 

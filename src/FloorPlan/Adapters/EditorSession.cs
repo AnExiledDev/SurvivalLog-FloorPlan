@@ -178,6 +178,15 @@ internal sealed class EditorSession
     /// <summary>Writes every layout save that waits. For quitting the game.</summary>
     public void Flush() => _store.Flush();
 
+    /// <summary>The piece being placed anywhere. Its buttons are on this session's panel while the editor is closed.</summary>
+    public PlacingSession? Placing { get; private set; }
+
+    public void UsePlacing(PlacingSession placing)
+    {
+        Placing = placing;
+        placing.Changed += () => _isViewDirty = true;
+    }
+
     public void Update()
     {
         while (_inbox.TryTake(out var message)) Handle(PageCommand.Parse(message));
@@ -341,7 +350,12 @@ internal sealed class EditorSession
             return;
         }
 
-        if (_editor is not { } editor) return;
+        if (_editor is not { } editor)
+        {
+            Placing?.Handle(command);
+
+            return;
+        }
 
         var (x, z) = GameHome.CameraForward();
 
@@ -762,7 +776,7 @@ internal sealed class EditorSession
         var path = LayoutStore.ShownPath(home);
         var presets = new PresetList(_presetNames, _pickedPreset, PresetStore.ShownFolder(home));
 
-        Show(EditorView.Json(new EditorScreen(home, _editor, _note, path, GameLanguage.IsChinese(), _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets, CanPutBack())));
+        Show(EditorView.Json(new EditorScreen(home, _editor, _note, path, GameLanguage.IsChinese(), _narrowGaps, _walk.MinGap, _snap, SelectedLock(), presets, CanPutBack(), Placing?.View())));
     }
 
     /// <summary>Where the selected spot stands on being unlocked, or null when nothing of the game's is selected.</summary>

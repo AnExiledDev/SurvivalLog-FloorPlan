@@ -242,6 +242,7 @@
 
     if (view.unknown) panel.appendChild(row('fp-body', el('div', 'fp-note', view.unknown)));
     if (view.open) drawEditor(panel, w, el, button, row);
+    else if (view.piece) drawPiece(panel, view.piece, w, el, button, row);
 
     panel.addEventListener('click', onClick);
     panel.addEventListener('mousedown', function (e) { e.stopPropagation(); });
@@ -378,21 +379,21 @@
     body.appendChild(card);
   }
 
-  // Laid out as the camera sees it: away is up on the screen and near is down, with the turns in the top corners.
-  function drawFineTune(card, sel, w, el, button, row) {
-    var steps = row('fp-grid');
+  // The furniture being placed anywhere, moved and turned with the same buttons a spot has.
+  function drawPiece(panel, piece, w, el, button, row) {
+    var card = row('fp-card', el('div', 'fp-sect', w.piece), el('div', 'fp-small', piece.hint));
 
-    (view.steps || []).forEach(function (step, i) { steps.appendChild(button(step.label, 'step|' + i, true, step.on ? 'fp-on' : '')); });
+    if (piece.set) card.appendChild(el('div', 'fp-small', piece.pos + '  ' + piece.turn));
+
+    drawMoves(card, !!piece.set, !!piece.canTurn, !!piece.canRaise, w, el, button, row);
+    card.appendChild(button(w.place, 'place', !!piece.set, 'fp-go'));
+    panel.appendChild(row('fp-body', card));
+  }
+
+  function drawFineTune(card, sel, w, el, button, row) {
     card.appendChild(el('div', 'fp-small', sel.name));
     card.appendChild(el('div', 'fp-small', sel.pos + '  ' + sel.turn));
-    card.appendChild(el('div', 'fp-sect', w.step));
-    card.appendChild(steps);
-    if (view.stepHint) card.appendChild(el('div', 'fp-small', view.stepHint));
-    card.appendChild(row('fp-grid',
-      button(w.turnLeft, 'turn|-1', true, '', 'turnLeft'), button(w.forward, 'nudge|forward', true, '', 'away'), button(w.turnRight, 'turn|1', true, '', 'turnRight'),
-      button(w.left, 'nudge|left', true, '', 'left'), button(w.back, 'nudge|back', true, '', 'near'), button(w.right, 'nudge|right', true, '', 'right')));
-    card.appendChild(row('fp-pair',
-      button(w.down, 'nudge|down', true, '', 'down'), button(w.up, 'nudge|up', true, '', 'up')));
+    drawMoves(card, true, true, true, w, el, button, row);
     card.appendChild(el('div', 'fp-sect', w.slide));
     card.appendChild(row('fp-pair',
       button(w.forward, 'slide|forward', true, '', 'away'), button(w.back, 'slide|back', true, '', 'near'),
@@ -400,6 +401,21 @@
     card.appendChild(el('div', 'fp-sect', w.beside));
     card.appendChild(row('fp-row', button(w.left, 'beside|left', true, ''), button(w.inFront, 'beside|front', true, ''), button(w.right, 'beside|right', true, '')));
     card.appendChild(button(w.lineUp, 'align', true, view.aligning ? 'fp-on' : ''));
+  }
+
+  // Laid out as the camera sees it: away is up on the screen and near is down, with the turns in the top corners.
+  function drawMoves(card, canMove, canTurn, canRaise, w, el, button, row) {
+    var steps = row('fp-grid');
+
+    (view.steps || []).forEach(function (step, i) { steps.appendChild(button(step.label, 'step|' + i, true, step.on ? 'fp-on' : '')); });
+    card.appendChild(el('div', 'fp-sect', w.step));
+    card.appendChild(steps);
+    if (view.stepHint) card.appendChild(el('div', 'fp-small', view.stepHint));
+    card.appendChild(row('fp-grid',
+      button(w.turnLeft, 'turn|-1', canTurn, '', 'turnLeft'), button(w.forward, 'nudge|forward', canMove, '', 'away'), button(w.turnRight, 'turn|1', canTurn, '', 'turnRight'),
+      button(w.left, 'nudge|left', canMove, '', 'left'), button(w.back, 'nudge|back', canMove, '', 'near'), button(w.right, 'nudge|right', canMove, '', 'right')));
+    card.appendChild(row('fp-pair',
+      button(w.down, 'nudge|down', canRaise, '', 'down'), button(w.up, 'nudge|up', canRaise, '', 'up')));
   }
 
   function isPlacingNew() {

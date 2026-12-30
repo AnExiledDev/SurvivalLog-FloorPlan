@@ -40,6 +40,38 @@ public class PageScriptTests
         Assert.IsType<PageCommand.Toggle>(Assert.Single(page.Sent));
     }
 
+    private static string PlacingViewOf(PlacingView piece) =>
+        EditorView.Json(new EditorScreen(Homes.Student, null, Texts.Keys.ClickToSelect, "x", false, Placing: piece));
+
+    [Fact]
+    public void A_piece_that_is_set_down_is_moved_turned_and_placed_from_the_closed_panel()
+    {
+        var page = OnLayout(PlacingViewOf(new PlacingView(new Pose(1, 0, 2, 0, 30, 0), 0, true, false, 1)));
+
+        page.Click("panelButton('nudge|left')");
+        page.Click("panelButton('turn|1')");
+        page.Click("panelButton('step|0')");
+        page.Click("panelButton('nudge|up')");
+        page.Click("panelButton('place')");
+
+        Assert.Equal(new PageCommand[] { new PageCommand.Nudge(NudgeDirection.Left), new PageCommand.Turn(1), new PageCommand.Step(0), new PageCommand.Place() }, page.Sent);
+        Assert.False(page.Is("panelButton('slide|left')"));
+    }
+
+    [Fact]
+    public void The_move_buttons_do_nothing_while_the_piece_still_follows_the_mouse()
+    {
+        var page = OnLayout(PlacingViewOf(new PlacingView(null, 0, true, true, 1)));
+
+        page.Click("panelButton('nudge|left')");
+        page.Click("panelButton('turn|1')");
+        page.Click("panelButton('nudge|up')");
+        page.Click("panelButton('place')");
+
+        Assert.Empty(page.Sent);
+        Assert.Contains("Click where you want it.", page.Text("panel().textContent"));
+    }
+
     [Fact]
     public void The_panel_says_what_a_step_is_in_grid_squares_and_warns_about_red_floor()
     {

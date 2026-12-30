@@ -281,7 +281,7 @@ internal sealed class Ghosts
         if (!Floors.IsKnown(floor)) return 0;
 
         var boxes = WalkGaps.Boxes(editor, floor, type => FootprintOf(templates, type));
-        var gaps = walk.MinGap > 0 && !showsPaths ? WalkGaps.Narrow(boxes, walk.MinGap) : new List<NarrowGap>();
+        var gaps = walk.MinGap > 0 && !showsPaths ? WalkGaps.Narrow(boxes, walk.MinGap, editor.IsUntouched) : new List<NarrowGap>();
         var center = walk.ShowGrid && current != null && current.Map == floor ? current : null;
         var floorY = FloorHeight(center, boxes);
         var layer = templates.ByType.Count > 0 ? new List<Transform>(templates.ByType.Values)[0].gameObject.layer : 0;
@@ -294,7 +294,7 @@ internal sealed class Ghosts
 
         _grid.Draw(_holder!.transform, layer, center, floorY ?? 0, gaps, arrow, facing?.Pose.Y ?? 0);
 
-        if (showsPaths) _grid.DrawPaths(layer, path!, pathFloor!);
+        if (showsPaths) _grid.DrawPaths(layer, path!, pathFloor!, editor.IsUntouched);
 
         return gaps.Count;
     }

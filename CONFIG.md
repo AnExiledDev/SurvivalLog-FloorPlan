@@ -33,7 +33,7 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `PlaceAnywhere` | `true` | Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click puts it there. The normal spots still work. `false` uses only furniture spots. What you already placed stays. |
+| `PlaceAnywhere` | `true` | Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click sets it down. Click it again to place it. The normal spots still work. `false` uses only furniture spots. What you already placed stays. |
 | `CeilingHeight` | `3` | How high above the floor a piece hangs when you place it on the ceiling, in meters, from 1.5 to 4. The height keys change it for one floor until you quit the game. |
 | `StandDistance` | `0.6` | How far from the wall your character stands to use something you hung there, in meters, from 0.3 to 1.5. If that place is blocked, a spot farther out or to the side is used. |
 

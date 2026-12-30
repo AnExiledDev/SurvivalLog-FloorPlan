@@ -21,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.8.1";
+    private const string Version = "0.8.2";
 
     public override void Load()
     {
@@ -93,8 +93,8 @@ public sealed class Plugin : BasePlugin
                 "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。",
                 new AcceptableValueRange<double>(0.0, 30.0)));
         var placeAnywhere = Config.Bind("Placing", "PlaceAnywhere", true,
-            "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click puts it there. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.\n" +
-            "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击即可放下。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。");
+            "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click sets it down. Click it again to place it. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.\n" +
+            "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击放下，再点一次即可放置。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。");
         var ceilingHeight = Config.Bind("Placing", "CeilingHeight", 3.0,
             new ConfigDescription(
                 "How high above the floor a piece hangs when you place it on the ceiling, in meters. The height keys change it for one floor until you quit the game.\n" +
@@ -127,6 +127,8 @@ public sealed class Plugin : BasePlugin
         var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, fixer, new SpotLocks(game.PlayerSelectId, log.Write), bounds, paths, log.Write);
 
         var placing = new PlacingSession(game, live, bounds, new Ghosts(log.Write), session.IsSnapping, log.Write);
+
+        session.UsePlacing(placing);
 
         log.Write($"===== Floor Plan {Version} started");
         ClickCatcher.Apply(hooks);

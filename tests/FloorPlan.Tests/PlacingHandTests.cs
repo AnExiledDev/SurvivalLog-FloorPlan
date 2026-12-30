@@ -154,6 +154,189 @@ public class PlacingHandTests
         Assert.False(hand.Raise(1));
     }
 
+    private static PlacingHand SetOnWall(double x, double y)
+    {
+        var hand = Hold(Cabinet, SurfaceSet.Any);
+
+        hand.Aim(AtWall(x, y), null, Scene(Cabinet), true);
+        hand.SetDown();
+
+        return hand;
+    }
+
+    private static PlacingHand SetOnFloor(double x, double z)
+    {
+        var hand = Hold(Cabinet, SurfaceSet.Any);
+        var (ray, floor) = AtFloor(x, z);
+
+        hand.Aim(ray, floor, Scene(Cabinet), true);
+        hand.SetDown();
+
+        return hand;
+    }
+
+    [Fact]
+    public void A_piece_that_is_set_down_stays_there_when_the_mouse_goes_to_the_panel()
+    {
+        var hand = SetOnFloor(3, -3);
+        var (ray, floor) = AtFloor(6, -4);
+
+        Assert.Equal(3, hand.Aim(ray, floor, Scene(Cabinet), true)!.Pose.X, 6);
+        Assert.Equal(3, hand.Aim(new SurfaceRay(3, 2, -5, 0, 1, 0), null, Scene(Cabinet), true)!.Pose.X, 6);
+    }
+
+    [Theory]
+    [InlineData(NudgeDirection.Right, 0, 3.01, -3)]
+    [InlineData(NudgeDirection.Left, 1, 2.9, -3)]
+    [InlineData(NudgeDirection.Forward, 2, 3, -2)]
+    public void The_buttons_move_a_piece_on_the_floor_by_the_step_picked(NudgeDirection direction, int step, double x, double z)
+    {
+        var hand = SetOnFloor(3, -3);
+
+        Assert.True(hand.Move(direction, step, 0, 1));
+        Assert.Equal((x, z), (Math.Round(hand.Last!.Pose.X, 6), Math.Round(hand.Last.Pose.Z, 6)));
+    }
+
+    [Fact]
+    public void A_piece_set_down_on_the_floor_turns_in_place_and_does_not_rise()
+    {
+        var hand = SetOnFloor(3, -3);
+
+        Assert.True(hand.Turn(1, 0));
+        Assert.Equal(1, hand.Last!.Pose.Ry, 6);
+        Assert.Equal((3.0, -3.0), (Math.Round(hand.Last.Pose.X, 6), Math.Round(hand.Last.Pose.Z, 6)));
+        Assert.False(hand.CanRaise);
+        Assert.False(hand.Move(NudgeDirection.Up, 1, 0, 1));
+        Assert.False(hand.Raise(1));
+    }
+
+    [Fact]
+    public void A_piece_set_down_on_a_wall_slides_along_it_and_keeps_its_back_to_it()
+    {
+        var hand = SetOnWall(3, 1.8);
+        var before = hand.Last!.Pose;
+
+        Assert.True(hand.Move(NudgeDirection.Right, 1, 0, 1));
+        Assert.Equal(before.X + 0.1, hand.Last.Pose.X, 6);
+        Assert.Equal(before.Z, hand.Last.Pose.Z, 6);
+
+        Assert.True(hand.Move(NudgeDirection.Up, 0, 0, 1));
+        Assert.Equal(before.Y + 0.01, hand.Last.Pose.Y, 6);
+        Assert.False(hand.CanTurn);
+        Assert.False(hand.Turn(1));
+    }
+
+    [Fact]
+    public void A_piece_on_a_wall_stops_at_the_end_of_the_wall_and_over_the_floor()
+    {
+        var hand = SetOnWall(3, 1.8);
+
+        for (var i = 0; i < 12; i++) hand.Move(NudgeDirection.Right, 2, 0, 1);
+        for (var i = 0; i < 12; i++) hand.Move(NudgeDirection.Down, 2, 0, 1);
+
+        Assert.Equal(8, hand.Last!.Pose.X, 6);
+        Assert.Equal(WallFaces.FloorClearance, hand.Last.Pose.Y, 6);
+    }
+
+    [Fact]
+    public void Moving_a_piece_over_a_window_is_a_problem_until_it_is_moved_off_again()
+    {
+        var window = new PlacedPiece(new Pose(5, 1.0, 0, 0, 0, 0), new PieceSize(-0.5, 0, -0.1, 0.5, 1, 0.1), true);
+        var walls = WallSet.Of(new[] { new ReadWall(WallBox.From(new WallPiece((0, 0), (8, 0), (8, 0.2), 0, 1.0)), false) }, 0, new[] { window });
+        var hand = Hold(Cabinet, SurfaceSet.Wall);
+
+        hand.Aim(AtWall(3, 1.5), null, PlacingScene.Of(Floors.Ground, walls, Array.Empty<FloorRect>(), Array.Empty<PlacedPiece>(), Cabinet, 3.0), false);
+        hand.SetDown();
+        Assert.True(hand.Last!.IsAllowed);
+
+        hand.Move(NudgeDirection.Right, 2, 0, 1);
+        hand.Move(NudgeDirection.Right, 2, 0, 1);
+        Assert.Equal(AimProblem.CoversWindow, hand.Last.Problem);
+
+        hand.Move(NudgeDirection.Left, 2, 0, 1);
+        hand.Move(NudgeDirection.Left, 2, 0, 1);
+        Assert.True(hand.Last.IsAllowed);
+    }
+
+    [Fact]
+    public void A_lamp_set_down_on_the_ceiling_moves_sideways_and_its_height_is_kept_for_the_next_one()
+    {
+        var hand = Hold(Lamp, SurfaceSet.Ceiling);
+        var (ray, floor) = AtFloor(3, -3);
+
+        hand.Aim(ray, floor, Scene(Lamp), true);
+        hand.SetDown();
+
+        var y = hand.Last!.Pose.Y;
+
+        hand.Move(NudgeDirection.Down, 1, 0, 1);
+        hand.Move(NudgeDirection.Right, 1, 0, 1);
+
+        Assert.Equal((3.1, Math.Round(y - 0.1, 6)), (Math.Round(hand.Last.Pose.X, 6), Math.Round(hand.Last.Pose.Y, 6)));
+        Assert.Equal(-0.1, hand.Lift, 6);
+    }
+
+    [Fact]
+    public void A_piece_placed_before_starts_where_it_stands_and_moves_from_there()
+    {
+        var placed = SetOnWall(3, 1.8).Last!.Pose;
+        var onWall = Hold(Cabinet, SurfaceSet.Any);
+
+        Assert.True(onWall.SetDownAt(Surface.Wall, placed, Scene(Cabinet)));
+        Assert.True(onWall.Move(NudgeDirection.Left, 1, 0, 1));
+        Assert.Equal(placed.X - 0.1, onWall.Last!.Pose.X, 6);
+        Assert.Equal(placed.Z, onWall.Last.Pose.Z, 6);
+
+        var onFloor = Hold(Cabinet, SurfaceSet.Any);
+
+        Assert.True(onFloor.SetDownAt(Surface.Floor, new Pose(2, 0, -4, 0, 37, 0), Scene(Cabinet)));
+        Assert.True(onFloor.Turn(1, 0));
+        Assert.Equal(new Pose(2, 0, -4, 0, 38, 0), onFloor.Last!.Pose);
+    }
+
+    [Fact]
+    public void A_piece_whose_wall_is_gone_follows_the_mouse()
+    {
+        var hand = Hold(Cabinet, SurfaceSet.Any);
+
+        Assert.False(hand.SetDownAt(Surface.Wall, new Pose(3, 1.5, -2, 0, 0, 0), Scene(Cabinet)));
+        Assert.False(hand.IsSet);
+    }
+
+    [Fact]
+    public void A_click_on_the_piece_counts_as_one_only_once_it_is_set_down_and_follows_its_turn()
+    {
+        var hand = Hold(Cabinet, SurfaceSet.Any);
+        var (ray, floor) = AtFloor(3, -3);
+
+        hand.Aim(ray, floor, Scene(Cabinet), true);
+        Assert.False(hand.IsHit(ray));
+
+        hand.SetDown();
+        Assert.True(hand.IsHit(ray));
+        Assert.True(hand.IsHit(AtFloor(3.45, -3).Ray));
+        Assert.False(hand.IsHit(AtFloor(3, -3.45).Ray));
+
+        hand.Turn(1, 2);
+        Assert.False(hand.IsHit(AtFloor(3.45, -3).Ray));
+        Assert.True(hand.IsHit(AtFloor(3, -3.45).Ray));
+    }
+
+    [Fact]
+    public void Picking_it_up_again_keeps_its_turn_and_follows_the_mouse()
+    {
+        var hand = SetOnFloor(3, -3);
+
+        hand.Turn(1, 1);
+        hand.Move(NudgeDirection.Right, 2, 0, 1);
+        hand.PickUp();
+
+        var (ray, floor) = AtFloor(6, -4);
+        var place = hand.Aim(ray, floor, Scene(Cabinet), false)!;
+
+        Assert.Equal((6.0, -4.0, 15.0), (Math.Round(place.Pose.X, 6), Math.Round(place.Pose.Z, 6), Math.Round(place.Pose.Ry, 6)));
+    }
+
     [Fact]
     public void Cabinets_that_touch_do_not_overlap_and_ones_pushed_together_do()
     {

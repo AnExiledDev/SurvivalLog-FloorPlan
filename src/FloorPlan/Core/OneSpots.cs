@@ -5,62 +5,64 @@ using System.Linq;
 namespace FloorPlan.Core;
 
 /// <summary>
-/// The spots made for one piece that may have to go: the piece on one left it, or a spot was made for an install that
-/// has not happened yet. A spot goes away once nobody stands on it and no install or move is aimed at it.
+/// Clears out the spots made for one piece that have none: the piece moved away or was packed up, or the install or move
+/// it was made for never happened. Every one of them is looked at, however it came to be empty, so none is left behind.
 /// </summary>
-public sealed class LeftSpots
+/// <remarks>
+/// A spot goes only once it was empty for <see cref="Wait"/> seconds. The game needs a moment between taking a click and
+/// starting the install, and between taking one piece away and putting the next one there.
+/// </remarks>
+public sealed class EmptySpots
 {
-    /// <summary>No piece left it: it was made for an install.</summary>
-    public const long NoPiece = -1;
+    public const double Wait = 1.0;
 
-    private readonly Dictionary<string, long> _spots = new();
+    private readonly Dictionary<string, double> _emptySince = new();
 
-    public int Count => _spots.Count;
+    /// <summary>When to look again, or null when no spot is empty.</summary>
+    public double? NextLook => _emptySince.Count == 0 ? null : _emptySince.Values.Min() + Wait;
 
-    public bool Contains(string name) => _spots.ContainsKey(name);
-
-    /// <summary>A piece left a spot. Only spots made for one piece are kept track of. False for any other name.</summary>
-    public bool Left(string? name, long pieceId)
-    {
-        if (name == null || !FreeSpotName.IsFree(name)) return false;
-
-        _spots[name] = pieceId;
-
-        return true;
-    }
-
-    /// <summary>A spot made for an install that has not happened yet.</summary>
-    public bool Made(string name) => Left(name, NoPiece);
-
-    public void Clear() => _spots.Clear();
+    public void Clear() => _emptySince.Clear();
 
     /// <summary>
-    /// Removes every spot nobody stands on and nothing is aimed at, and stops tracking the ones somebody stands on.
-    /// <paramref name="isUsed"/> is asked with the name and the piece that left it, which does not count. Returns the
-    /// names removed.
+    /// Removes the spots that were empty long enough and returns their names. <paramref name="isUsed"/> says whether a
+    /// piece stands on a spot, <paramref name="isAimedAt"/> whether one is on its way there.
     /// </summary>
-    public List<string> Settle(Func<string, long, bool> isUsed, Func<string, bool> isAimedAt, Func<string, bool> remove)
+    public List<string> Sweep(IEnumerable<string> spots, double now, Func<string, bool> isUsed, Func<string, bool> isAimedAt, Func<string, bool> remove)
     {
         var removed = new List<string>();
+        var empty = spots.Where(name => FreeSpotName.IsFree(name) && !isUsed(name) && !isAimedAt(name)).ToHashSet();
 
-        foreach (var (name, leaver) in _spots.ToList())
+        foreach (var name in _emptySince.Keys.Where(name => !empty.Contains(name)).ToList()) _emptySince.Remove(name);
+
+        foreach (var name in empty)
         {
-            if (isUsed(name, leaver))
+            if (!_emptySince.TryGetValue(name, out var since))
             {
-                _spots.Remove(name);
+                _emptySince[name] = now;
 
                 continue;
             }
 
-            if (isAimedAt(name)) continue;
+            if (now - since < Wait) continue;
 
-            _spots.Remove(name);
+            _emptySince.Remove(name);
 
             if (remove(name)) removed.Add(name);
         }
 
         return removed;
     }
+}
+
+/// <summary>What the game says is on its way to a spot.</summary>
+/// <param name="IsChoosing">Whether a package or a move still waits for the player to pick a spot.</param>
+/// <param name="InstallSpot">The spot picked last for an install. The game keeps the name after an install is called off.</param>
+/// <param name="MoveSpot">The spot picked last for a move.</param>
+/// <param name="Targets">The spots that installs and moves in progress go to.</param>
+public sealed record SpotAims(bool IsChoosing, string? InstallSpot, string? MoveSpot, IReadOnlyCollection<string> Targets)
+{
+    /// <summary>Whether a piece is on its way there. A picked name counts only while the player is still choosing.</summary>
+    public bool Has(string name) => Targets.Contains(name) || (IsChoosing && (InstallSpot == name || MoveSpot == name));
 }
 
 public enum PlaceResult

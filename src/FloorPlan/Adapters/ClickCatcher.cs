@@ -84,6 +84,12 @@ internal static class ClickCatcher
         }
     }
 
+    /// <summary>
+    /// Whether a ray meets the piece that is set down and not placed yet. Such a click is for the piece, even with one of
+    /// the game's spot boxes in the same place.
+    /// </summary>
+    public static Func<SurfaceRay, bool>? IsOnPiece { get; set; }
+
     /// <summary>The floor the Layout screen shows. Only that floor counts for a click or the mouse.</summary>
     public static int ViewFloor { get; set; }
 
@@ -245,7 +251,12 @@ internal static class ClickCatcher
 
             var spot = SpotHit(ray);
 
-            if (!_isCatching && (spot != null || IsGameBusy(__instance))) return true;
+            if (!_isCatching)
+            {
+                if (IsGameBusy(__instance)) return true;
+                if (IsOnPiece?.Invoke(RayOf(ray)) == true) spot = null;
+                if (spot != null) return true;
+            }
 
             (_isCatching ? Clicks : PlacingClicks).Enqueue(new WorldClick(spot, RayOf(ray), FloorUnder(ray)));
 

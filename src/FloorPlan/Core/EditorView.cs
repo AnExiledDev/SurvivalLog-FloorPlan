@@ -14,8 +14,15 @@ namespace FloorPlan.Core;
 /// floor in view shows, each narrower than MinGap meters. Snap is whether spots placed with a click line up. Lock is
 /// where the selected spot stands on being unlocked. Presets are the home's saved presets, null while there are none to show.
 /// CanPutBack is whether the furniture on the selected spot has a first place the Put back button can send it to.
+/// Placing is the piece being placed anywhere, null when there is none.
 /// </summary>
-public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true, LockState? Lock = null, PresetList? Presets = null, bool CanPutBack = false);
+public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, string FilePath, bool IsChinese, int NarrowGaps = 0, double MinGap = WalkGaps.DefaultMinGap, bool Snap = true, LockState? Lock = null, PresetList? Presets = null, bool CanPutBack = false, PlacingView? Placing = null);
+
+/// <summary>
+/// The piece being placed, for the panel while the editor is closed. Pose is where it is set down, null while it still
+/// follows the mouse. HeightOver is how far over the floor that is.
+/// </summary>
+public sealed record PlacingView(Pose? Pose, double HeightOver, bool CanTurn, bool CanRaise, int Step);
 
 /// <summary>A home's presets by name, the one picked for Load and Update (null when none is), and the folder they are saved in.</summary>
 public sealed record PresetList(IReadOnlyList<string> Names, string? Picked, string Folder);
@@ -42,6 +49,7 @@ public static class EditorView
             json.WriteBoolean("open", screen.Editor != null);
 
             if (screen.Editor is { } editor) Open(json, editor, screen, zh);
+            else if (screen is { Home: not null, Placing: { } piece }) Piece(json, piece, zh);
 
             json.WriteEndObject();
         }
@@ -79,18 +87,7 @@ public static class EditorView
 
         json.WriteEndArray();
         Selection(json, editor, screen, zh);
-        json.WriteStartArray("steps");
-
-        for (var i = 0; i < Texts.StepLabels.Length; i++)
-        {
-            json.WriteStartObject();
-            json.WriteString("label", Texts.StepLabels[i]);
-            json.WriteBoolean("on", editor.Step == i);
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-        json.WriteString("stepHint", Texts.StepHints[Nudge.ClampStep(editor.Step)].Pick(zh));
+        Steps(json, editor.Step, zh);
 
         if (screen.NarrowGaps > 0) json.WriteString("gapHint", Texts.GapHint.SayAmount(zh, screen.MinGap / FloorGrid.Cell, 0));
 
@@ -100,6 +97,40 @@ public static class EditorView
         json.WriteString("summary", Texts.Summary.Say(zh, editor.Layout.NewCount, editor.Layout.ChangedCount, screen.FilePath));
         json.WriteString("notLive", Texts.NotLive.Pick(zh));
         PresetSection(json, screen.Presets ?? new PresetList(Array.Empty<string>(), null, ""), zh);
+    }
+
+    private static void Steps(Utf8JsonWriter json, int step, bool zh)
+    {
+        json.WriteStartArray("steps");
+
+        for (var i = 0; i < Texts.StepLabels.Length; i++)
+        {
+            json.WriteStartObject();
+            json.WriteString("label", Texts.StepLabels[i]);
+            json.WriteBoolean("on", step == i);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteString("stepHint", Texts.StepHints[Nudge.ClampStep(step)].Pick(zh));
+    }
+
+    private static void Piece(Utf8JsonWriter json, PlacingView piece, bool zh)
+    {
+        json.WriteStartObject("piece");
+        json.WriteBoolean("set", piece.Pose != null);
+        json.WriteString("hint", (piece.Pose == null ? Texts.PieceFollows : Texts.PieceIsSet).Pick(zh));
+
+        if (piece.Pose is { } pose)
+        {
+            json.WriteString("pos", Texts.Position.Say(zh, Number(pose.X, 2), Number(piece.HeightOver, 2), Number(pose.Z, 2)));
+            json.WriteString("turn", Texts.Turn.SayAmount(zh, pose.Ry, 0));
+        }
+
+        json.WriteBoolean("canTurn", piece.Pose != null && piece.CanTurn);
+        json.WriteBoolean("canRaise", piece.Pose != null && piece.CanRaise);
+        json.WriteEndObject();
+        Steps(json, piece.Step, zh);
     }
 
     private static void PresetSection(Utf8JsonWriter json, PresetList presets, bool zh)
@@ -244,6 +275,8 @@ public static class EditorView
         Word(json, "next", Texts.NextProblem, zh);
         Word(json, "fineTune", Texts.FineTune, zh);
         Word(json, "locked", Texts.Locked, zh);
+        Word(json, "piece", Texts.PieceTitle, zh);
+        Word(json, "place", Texts.PlaceHere, zh);
         Word(json, "presets", Texts.PresetsTitle, zh);
         Word(json, "loadPreset", Texts.LoadPreset, zh);
         Word(json, "updatePreset", Texts.UpdatePreset, zh);

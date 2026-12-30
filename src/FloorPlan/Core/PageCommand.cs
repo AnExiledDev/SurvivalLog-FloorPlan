@@ -27,6 +27,9 @@ public abstract record PageCommand
 
     public sealed record Cancel : PageCommand;
 
+    /// <summary>Place the piece that is set down where it is.</summary>
+    public sealed record Place : PageCommand;
+
     public sealed record Step(int Index) : PageCommand;
 
     public sealed record Nudge(NudgeDirection Direction) : PageCommand;
@@ -108,6 +111,7 @@ public abstract record PageCommand
             ("add", 2) when TryNumber(parts[1], out var type) && SlotTypes.IsEditable(type) => new Add(type),
             ("move", 1) => new Move(),
             ("cancel", 1) => new Cancel(),
+            ("place", 1) => new Place(),
             ("step", 2) when TryNumber(parts[1], out var index) && index < Core.Nudge.Distances.Length => new Step(index),
             ("nudge", 2) when Core.Nudge.Parse(parts[1]) is { } direction => new Nudge(direction),
             ("turn", 2) when parts[1] is "1" or "-1" => new Turn(parts[1] == "1" ? 1 : -1),
