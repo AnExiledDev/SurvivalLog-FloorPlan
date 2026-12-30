@@ -20,9 +20,9 @@ public sealed record EditorScreen(Home? Home, Editor? Editor, string Note, strin
 
 /// <summary>
 /// The piece being placed, for the panel while the editor is closed. Pose is where it is set down, null while it still
-/// follows the mouse. HeightOver is how far over the floor that is.
+/// follows the mouse. HeightOver is how far over the floor that is. Big is what the last of the three steps does.
 /// </summary>
-public sealed record PlacingView(Pose? Pose, double HeightOver, bool CanTurn, bool CanRaise, int Step);
+public sealed record PlacingView(Pose? Pose, double HeightOver, bool CanTurn, bool CanRaise, int Step, BigStep Big, PlacingKeyNames Keys);
 
 /// <summary>A home's presets by name, the one picked for Load and Update (null when none is), and the folder they are saved in.</summary>
 public sealed record PresetList(IReadOnlyList<string> Names, string? Picked, string Folder);
@@ -99,27 +99,33 @@ public static class EditorView
         PresetSection(json, screen.Presets ?? new PresetList(Array.Empty<string>(), null, ""), zh);
     }
 
-    private static void Steps(Utf8JsonWriter json, int step, bool zh)
+    private static void Steps(Utf8JsonWriter json, int step, bool zh, BigStep? big = null)
     {
         json.WriteStartArray("steps");
 
         for (var i = 0; i < Texts.StepLabels.Length; i++)
         {
             json.WriteStartObject();
-            json.WriteString("label", Texts.StepLabels[i]);
+            json.WriteString("label", big != null && i == BigStep.Index ? Amount(big.Move * 100) + " cm" : Texts.StepLabels[i]);
             json.WriteBoolean("on", step == i);
             json.WriteEndObject();
         }
 
         json.WriteEndArray();
-        json.WriteString("stepHint", Texts.StepHints[Nudge.ClampStep(step)].Pick(zh));
+        json.WriteString("stepHint", big != null && Nudge.ClampStep(step) == BigStep.Index
+            ? Texts.PlacingStep.Say(zh, Amount(big.Move * 100), Amount(big.Turn))
+            : Texts.StepHints[Nudge.ClampStep(step)].Pick(zh));
     }
+
+    /// <summary>A number with one decimal, or none when it is whole.</summary>
+    private static string Amount(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 
     private static void Piece(Utf8JsonWriter json, PlacingView piece, bool zh)
     {
         json.WriteStartObject("piece");
         json.WriteBoolean("set", piece.Pose != null);
         json.WriteString("hint", (piece.Pose == null ? Texts.PieceFollows : Texts.PieceIsSet).Pick(zh));
+        json.WriteString("keys", piece.Keys.Line(zh));
 
         if (piece.Pose is { } pose)
         {
@@ -130,7 +136,7 @@ public static class EditorView
         json.WriteBoolean("canTurn", piece.Pose != null && piece.CanTurn);
         json.WriteBoolean("canRaise", piece.Pose != null && piece.CanRaise);
         json.WriteEndObject();
-        Steps(json, piece.Step, zh);
+        Steps(json, piece.Step, zh, piece.Big);
     }
 
     private static void PresetSection(Utf8JsonWriter json, PresetList presets, bool zh)

@@ -639,9 +639,15 @@ internal sealed class EditorSession
     /// <summary>Snapping is on unless the Place freely key is held (and the player is not typing).</summary>
     public bool IsSnapping()
     {
+        return _snap && !IsPlacingFreely();
+    }
+
+    /// <summary>Whether the Place freely key is held (and the player is not typing).</summary>
+    public bool IsPlacingFreely()
+    {
         var key = _keys.PlaceFreely;
 
-        return _snap && !(key != KeyCode.None && Input.GetKey(key) && !IsTyping());
+        return key != KeyCode.None && Input.GetKey(key) && !IsTyping();
     }
 
     /// <summary>

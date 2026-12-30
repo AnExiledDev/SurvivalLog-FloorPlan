@@ -40,13 +40,36 @@ public class PageScriptTests
         Assert.IsType<PageCommand.Toggle>(Assert.Single(page.Sent));
     }
 
+    private static readonly BigStep Big = new(0.25, 45);
+
+    private static readonly PlacingKeyNames Keys = PlacingKeyNames.Of(new[] { "LeftArrow", "RightArrow", "UpArrow", "DownArrow" }, new[] { "Q", "R" }, new[] { "LeftBracket", "RightBracket" }, "Backslash");
+
+    [Fact]
+    public void The_panel_names_the_keys_and_the_big_step_while_a_piece_is_placed()
+    {
+        var page = OnLayout(PlacingViewOf(new PlacingView(new Pose(1, 0, 2, 0, 30, 0), 0, true, false, BigStep.Index, Big, Keys)));
+        var text = page.Text("panel().textContent");
+
+        Assert.Contains("Move: arrow keys. Turn: Q / R. Height: [ / ]. Ceiling: \\.", text);
+        Assert.Contains("One press moves 25 cm or turns 45 degrees.", text);
+        Assert.Equal("25 cm", page.Text("panelButton('step|2').textContent"));
+    }
+
+    [Fact]
+    public void Changed_keys_are_named_and_unbound_ones_left_out()
+    {
+        var names = PlacingKeyNames.Of(new[] { "J", "L", "I", "K" }, new[] { "None", "R" }, new[] { "None", "None" }, "None");
+
+        Assert.Equal("Move: J / L / I / K. Turn: R. Height: -. Ceiling: -.", names.Line(false));
+    }
+
     private static string PlacingViewOf(PlacingView piece) =>
         EditorView.Json(new EditorScreen(Homes.Student, null, Texts.Keys.ClickToSelect, "x", false, Placing: piece));
 
     [Fact]
     public void A_piece_that_is_set_down_is_moved_turned_and_placed_from_the_closed_panel()
     {
-        var page = OnLayout(PlacingViewOf(new PlacingView(new Pose(1, 0, 2, 0, 30, 0), 0, true, false, 1)));
+        var page = OnLayout(PlacingViewOf(new PlacingView(new Pose(1, 0, 2, 0, 30, 0), 0, true, false, 1, Big, Keys)));
 
         page.Click("panelButton('nudge|left')");
         page.Click("panelButton('turn|1')");
@@ -61,7 +84,7 @@ public class PageScriptTests
     [Fact]
     public void The_move_buttons_do_nothing_while_the_piece_still_follows_the_mouse()
     {
-        var page = OnLayout(PlacingViewOf(new PlacingView(null, 0, true, true, 1)));
+        var page = OnLayout(PlacingViewOf(new PlacingView(null, 0, true, true, 1, Big, Keys)));
 
         page.Click("panelButton('nudge|left')");
         page.Click("panelButton('turn|1')");

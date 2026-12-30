@@ -59,11 +59,12 @@ These keys work while you place a piece that can go anywhere. They work before a
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `PlaceUp`, `PlaceDown` | Page Up, Page Down | Move the piece up or down on a wall. On the ceiling they change how high it hangs. |
-| `PlaceTurnLeft`, `PlaceTurnRight` | `[`, `]` | Turn the piece on the floor or ceiling. On a wall it always faces the room. |
+| `PlaceTurnLeft`, `PlaceTurnRight` | Q, R | Turn the piece on the floor or ceiling. On a wall it always faces the room. |
+| `PlaceLeft`, `PlaceRight`, `PlaceAway`, `PlaceNear` | Arrow keys | Move the piece, as seen from the camera. On a wall, up and down change its height. |
+| `PlaceDown`, `PlaceUp` | `[`, `]` | Move the piece down or up on a wall. On the ceiling they change how high it hangs. |
 | `PlaceOnCeiling` | `\` | Switch between the ceiling and the walls and floor. |
 
-One press moves or turns by the step picked on the panel, 10 cm and 15 degrees by default. With snapping off, or while you hold `PlaceFreely`, it moves 1 cm or turns 1 degree.
+One press moves the piece 25 cm (`MoveStep`) or turns it 45 degrees (`TurnStep`). For smaller steps, pick 10 cm or 1 cm on the panel. If you set a `PlaceFreely` key, holding it gives you the 1 cm step. The keys are listed on the panel too.
 
 Every editor action has a button on the panel, so the editor's keys are unbound by default. Set them in the config to nudge, turn and undo from the keyboard while the editor is open. Hold a nudge or turn key and it repeats (`RepeatSpeed`). A key does nothing while you type in a text box.
 

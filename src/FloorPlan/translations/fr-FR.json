@@ -446,9 +446,9 @@
       "text": "Impossible d'enregistrer le préréglage. Voir BepInEx/floor-plan.log."
     },
     "FloorPlan.Texts.Notes.placeHint": {
-      "en": "Click a wall, the floor or the ceiling to set it down, then click it again to place it. The panel has buttons to move and turn it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.",
-      "zh": "点击墙面、地面或天花板放下它，再点一次即可放置。面板上有移动和旋转按钮。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。",
-      "text": "Cliquez sur un mur, le sol ou le plafond pour y mettre l'objet, puis cliquez encore dessus pour le poser. Le panneau a des boutons pour le déplacer et le tourner. {0} et {1} changent la hauteur, {2} et {3} le tournent, et {4} passe au plafond. Tous les objets ne vont pas partout."
+      "en": "Click a wall, the floor or the ceiling to set it down, then click it again to place it. {0} Not every piece can go everywhere.",
+      "zh": "点击墙面、地面或天花板放下它，再点一次即可放置。{0}并非每件家具都能放在所有地方。",
+      "text": "Cliquez sur un mur, le sol ou le plafond pour y mettre l'objet, puis cliquez encore dessus pour le poser. {0} Tous les objets ne vont pas partout."
     },
     "FloorPlan.Texts.Notes.placedOverlapping": {
       "en": "It overlaps other furniture.",
@@ -770,9 +770,24 @@
       "text": "Poser ici"
     },
     "FloorPlan.Texts.PieceFollows": {
-      "en": "Click where you want it. You can then move and turn it here before you place it.",
-      "zh": "点击想放的位置。放置前可以在这里移动和旋转它。",
-      "text": "Cliquez à l'endroit voulu. Vous pourrez ensuite le déplacer et le tourner ici avant de le poser."
+      "en": "Click where you want it. Before you place it, you can move and turn it with the keys or the buttons here.",
+      "zh": "点击想放的位置。放置前可以用按键或这里的按钮移动和旋转它。",
+      "text": "Cliquez à l'endroit voulu. Avant de le poser, vous pouvez le déplacer et le tourner avec les touches ou les boutons ici."
+    },
+    "FloorPlan.Texts.PlacingKeys": {
+      "en": "Move: {0}. Turn: {1}. Height: {2}. Ceiling: {3}.",
+      "zh": "移动：{0}。旋转：{1}。高度：{2}。天花板：{3}。",
+      "text": "Déplacer : {0}. Tourner : {1}. Hauteur : {2}. Plafond : {3}."
+    },
+    "FloorPlan.Texts.ArrowKeys": {
+      "en": "arrow keys",
+      "zh": "方向键",
+      "text": "touches fléchées"
+    },
+    "FloorPlan.Texts.PlacingStep": {
+      "en": "One press moves {0} cm or turns {1} degrees.",
+      "zh": "每按一次移动 {0} 厘米，或旋转 {1} 度。",
+      "text": "Un appui déplace de {0} cm ou tourne de {1} degrés."
     },
     "FloorPlan.Texts.PieceIsSet": {
       "en": "Click it again or press Place here to place it. Click somewhere else to move it there.",
@@ -1009,9 +1024,29 @@
       "text": "Maintenez cette touche en cliquant pour ajouter ou déplacer un emplacement, et il va exactement là où vous cliquez, sans aimantation. Fonctionne quand l'éditeur d'emplacements est ouvert sur l'écran Agencement. Non assignée par défaut : le bouton Aimantation du panneau désactive l'aimantation. Ignorée pendant la saisie de texte."
     },
     "FloorPlan.config.Keys.RepeatSpeed": {
-      "en": "How many times a second a move, turn or height key acts while you hold it. Set to 0 to act once per press.",
-      "zh": "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。",
-      "text": "Nombre d'actions par seconde quand vous gardez enfoncée une touche de déplacement, de rotation ou de hauteur. À 0, une seule action par appui."
+      "en": "How many times a second a move, turn or height key acts while you hold it. Set to 0 to act once per press. The TurnStep turn is always once per press.",
+      "zh": "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。按 TurnStep 旋转时始终每按一次只转一步。",
+      "text": "Nombre d'actions par seconde quand vous gardez enfoncée une touche de déplacement, de rotation ou de hauteur. À 0, une seule action par appui. La rotation de TurnStep se fait toujours une fois par appui."
+    },
+    "FloorPlan.config.Keys.PlaceLeft": {
+      "en": "Moves the piece you're placing left, as seen from the camera. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向左移动（以镜头方向为准）。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Déplace vers la gauche l'objet que vous posez, vu de la caméra. Fonctionne quand vous posez un objet qui peut aller partout. Ignoré pendant la saisie de texte."
+    },
+    "FloorPlan.config.Keys.PlaceRight": {
+      "en": "Moves the piece you're placing right, as seen from the camera. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向右移动（以镜头方向为准）。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Déplace vers la droite l'objet que vous posez, vu de la caméra. Fonctionne quand vous posez un objet qui peut aller partout. Ignoré pendant la saisie de texte."
+    },
+    "FloorPlan.config.Keys.PlaceAway": {
+      "en": "Moves the piece you're placing away from the camera. On a wall it goes up. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向远离镜头的方向移动。在墙上则向上移动。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Éloigne de la caméra l'objet que vous posez. Sur un mur, il monte. Fonctionne quand vous posez un objet qui peut aller partout. Ignoré pendant la saisie de texte."
+    },
+    "FloorPlan.config.Keys.PlaceNear": {
+      "en": "Moves the piece you're placing toward the camera. On a wall it goes down. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向靠近镜头的方向移动。在墙上则向下移动。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Rapproche de la caméra l'objet que vous posez. Sur un mur, il descend. Fonctionne quand vous posez un objet qui peut aller partout. Ignoré pendant la saisie de texte."
     },
     "FloorPlan.config.Keys.PlaceUp": {
       "en": "Moves the piece you're placing up. Works while you place something that can go anywhere. Ignored while typing.",
@@ -1077,6 +1112,16 @@
       "en": "How far from the wall your character stands to use something you hung there, in meters. If that place is blocked, a spot farther out or to the side is used.",
       "zh": "使用挂在墙上的家具时，角色站在离墙多远的位置（米）。如果那里被挡住，就站得更远一点或靠旁边一点。",
       "text": "Distance entre le mur et votre personnage quand il utilise un objet que vous y avez accroché, en mètres. Si la place est prise, il se met plus loin ou sur le côté."
+    },
+    "FloorPlan.config.Placing.MoveStep": {
+      "en": "How far one press moves the piece you're placing, in meters. The panel also has two smaller steps, 1 cm and 10 cm.",
+      "zh": "每按一次，正在放置的家具移动多远（米）。面板上还有 1 厘米和 10 厘米两种更小的步长。",
+      "text": "Distance dont un appui déplace l'objet que vous posez, en mètres. Le panneau a aussi deux pas plus petits, 1 cm et 10 cm."
+    },
+    "FloorPlan.config.Placing.TurnStep": {
+      "en": "How far one press turns the piece you're placing, in degrees. The smaller steps on the panel turn it 1 or 15 degrees.",
+      "zh": "每按一次，正在放置的家具旋转多少度。面板上较小的步长旋转 1 度或 15 度。",
+      "text": "Angle dont un appui tourne l'objet que vous posez, en degrés. Les pas plus petits du panneau le tournent de 1 ou 15 degrés."
     }
   }
 }

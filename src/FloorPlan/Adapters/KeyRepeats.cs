@@ -13,11 +13,11 @@ internal sealed class KeyRepeats
     public double PerSecond { get; set; }
 
     /// <summary>Whether the key acts this frame. Call it every frame for every key in use, typing or not.</summary>
-    public bool Fires(KeyCode key, bool isTyping)
+    public bool Fires(KeyCode key, bool isTyping, bool isRepeating = true)
     {
         if (key == KeyCode.None) return false;
         if (!_keys.TryGetValue(key, out var repeat)) _keys[key] = repeat = new KeyRepeat();
 
-        return repeat.Fires(!isTyping && Input.GetKeyDown(key), !isTyping && Input.GetKey(key), Time.unscaledTimeAsDouble, PerSecond);
+        return repeat.Fires(!isTyping && Input.GetKeyDown(key), !isTyping && Input.GetKey(key), Time.unscaledTimeAsDouble, isRepeating ? PerSecond : 0);
     }
 }

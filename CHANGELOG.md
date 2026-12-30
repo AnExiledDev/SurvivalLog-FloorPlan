@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.3
+
+- **Keys for turning and moving a piece while you place it**: Q and R turn it, and the arrow keys move it. They work right away, before you click to set it down. The panel lists the keys.
+- One press now turns a piece 45 degrees or moves it 25 cm. The new `TurnStep` and `MoveStep` settings change that. The panel still has the 10 cm and 1 cm steps.
+- The height keys are now `[` and `]`. Page Up and Page Down also move the camera if you use the Camera mod.
+- If you already ran 0.8.0 to 0.8.2, your config keeps the old turn and height keys. Change `PlaceTurnLeft`, `PlaceTurnRight`, `PlaceDown` and `PlaceUp` to get the new ones.
+
 ## 0.8.2
 
 - **Check floor** only looks at spots you added, moved or changed. Before, it also listed the home's default spots, dozens of them in some homes. A door or stairs that get cut off are still found.

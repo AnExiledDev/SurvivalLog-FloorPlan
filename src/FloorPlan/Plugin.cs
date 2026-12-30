@@ -21,7 +21,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.8.2";
+    private const string Version = "0.8.3";
 
     public override void Load()
     {
@@ -89,8 +89,8 @@ public sealed class Plugin : BasePlugin
             "移除户型规划模组之前请先打开此项，然后读取存档。家里会恢复成游戏原本的家具槽位。被移动过的家具槽位上的家具会跟着回到原位；放在户型规划新增的家具槽位上、或已放不下的家具，会像删除家具槽位时一样被打包拿走。用 MoveFixtures 移动过的物件会回到最初的位置，没有对应槽位类型的灯具、水槽等也一样。此项打开期间家具槽位编辑器会隐藏，AnySpot 也不起作用。然后存档。每个还要继续玩的存档都要这样做一次，之后退出游戏，再删除 FloorPlan.dll。再关掉此项会恢复你的布局，但家具不会搬回来。移动了哪些家具写在 floor-plan.log 里。");
         var keyRepeat = Config.Bind("Keys", "RepeatSpeed", 8.0,
             new ConfigDescription(
-                "How many times a second a move, turn or height key acts while you hold it. Set to 0 to act once per press.\n" +
-                "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。",
+                "How many times a second a move, turn or height key acts while you hold it. Set to 0 to act once per press. The TurnStep turn is always once per press.\n" +
+                "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。按 TurnStep 旋转时始终每按一次只转一步。",
                 new AcceptableValueRange<double>(0.0, 30.0)));
         var placeAnywhere = Config.Bind("Placing", "PlaceAnywhere", true,
             "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click sets it down. Click it again to place it. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.\n" +
@@ -105,10 +105,24 @@ public sealed class Plugin : BasePlugin
                 "How far from the wall your character stands to use something you hung there, in meters. If that place is blocked, a spot farther out or to the side is used.\n" +
                 "使用挂在墙上的家具时，角色站在离墙多远的位置（米）。如果那里被挡住，就站得更远一点或靠旁边一点。",
                 new AcceptableValueRange<double>(0.3, 1.5)));
-        var placeUp = PlacingKey("PlaceUp", KeyCode.PageUp, "Moves the piece you're placing up.", "将正在放置的家具向上移动。");
-        var placeDown = PlacingKey("PlaceDown", KeyCode.PageDown, "Moves the piece you're placing down.", "将正在放置的家具向下移动。");
-        var placeTurnLeft = PlacingKey("PlaceTurnLeft", KeyCode.LeftBracket, "Turns the piece you're placing to the left.", "将正在放置的家具向左旋转。");
-        var placeTurnRight = PlacingKey("PlaceTurnRight", KeyCode.RightBracket, "Turns the piece you're placing to the right.", "将正在放置的家具向右旋转。");
+        var moveStep = Config.Bind("Placing", "MoveStep", BigStep.Default.Move,
+            new ConfigDescription(
+                "How far one press moves the piece you're placing, in meters. The panel also has two smaller steps, 1 cm and 10 cm.\n" +
+                "每按一次，正在放置的家具移动多远（米）。面板上还有 1 厘米和 10 厘米两种更小的步长。",
+                new AcceptableValueRange<double>(0.05, 2.0)));
+        var turnStep = Config.Bind("Placing", "TurnStep", BigStep.Default.Turn,
+            new ConfigDescription(
+                "How far one press turns the piece you're placing, in degrees. The smaller steps on the panel turn it 1 or 15 degrees.\n" +
+                "每按一次，正在放置的家具旋转多少度。面板上较小的步长旋转 1 度或 15 度。",
+                new AcceptableValueRange<double>(5.0, 180.0)));
+        var placeLeft = PlacingKey("PlaceLeft", KeyCode.LeftArrow, "Moves the piece you're placing left, as seen from the camera.", "将正在放置的家具向左移动（以镜头方向为准）。");
+        var placeRight = PlacingKey("PlaceRight", KeyCode.RightArrow, "Moves the piece you're placing right, as seen from the camera.", "将正在放置的家具向右移动（以镜头方向为准）。");
+        var placeAway = PlacingKey("PlaceAway", KeyCode.UpArrow, "Moves the piece you're placing away from the camera. On a wall it goes up.", "将正在放置的家具向远离镜头的方向移动。在墙上则向上移动。");
+        var placeNear = PlacingKey("PlaceNear", KeyCode.DownArrow, "Moves the piece you're placing toward the camera. On a wall it goes down.", "将正在放置的家具向靠近镜头的方向移动。在墙上则向下移动。");
+        var placeUp = PlacingKey("PlaceUp", KeyCode.RightBracket, "Moves the piece you're placing up.", "将正在放置的家具向上移动。");
+        var placeDown = PlacingKey("PlaceDown", KeyCode.LeftBracket, "Moves the piece you're placing down.", "将正在放置的家具向下移动。");
+        var placeTurnLeft = PlacingKey("PlaceTurnLeft", KeyCode.Q, "Turns the piece you're placing to the left.", "将正在放置的家具向左旋转。");
+        var placeTurnRight = PlacingKey("PlaceTurnRight", KeyCode.R, "Turns the piece you're placing to the right.", "将正在放置的家具向右旋转。");
         var placeCeiling = PlacingKey("PlaceOnCeiling", KeyCode.Backslash, "Switches the piece you're placing between the ceiling and the walls and floor.", "让正在放置的家具在天花板与墙面、地面之间切换。");
         var log = new ModLog(Log, "floor-plan.log");
         var hooks = new PatchKit(new Harmony(Guid), log.Write);
@@ -126,7 +140,7 @@ public sealed class Plugin : BasePlugin
         var page = new WebPage(typeof(Plugin).Assembly, "FloorPlan.page.js", "window.__slfloorplan", PageCommand.Prefix + "noscript", log.Write);
         var session = new EditorSession(game, page, PageInbox.Listen(PageCommand.Prefix), store, presets, new Ghosts(log.Write), layouts, live, fixer, new SpotLocks(game.PlayerSelectId, log.Write), bounds, paths, log.Write);
 
-        var placing = new PlacingSession(game, live, bounds, new Ghosts(log.Write), session.IsSnapping, log.Write);
+        var placing = new PlacingSession(game, live, bounds, new Ghosts(log.Write), session.IsSnapping, session.IsPlacingFreely, log.Write);
 
         session.UsePlacing(placing);
 
@@ -174,8 +188,9 @@ public sealed class Plugin : BasePlugin
         LiveSettings.Watch(ceilingHeight, placing.UseCeiling);
         LiveSettings.Watch(standDistance, meters => live.StandDistance = meters);
         LiveSettings.Watch(
-            () => placing.UseKeys(new PlacingKeys(placeUp.Value, placeDown.Value, placeTurnLeft.Value, placeTurnRight.Value, placeCeiling.Value)),
-            placeUp, placeDown, placeTurnLeft, placeTurnRight, placeCeiling);
+            () => placing.UseKeys(new PlacingKeys(placeLeft.Value, placeRight.Value, placeAway.Value, placeNear.Value, placeUp.Value, placeDown.Value, placeTurnLeft.Value, placeTurnRight.Value, placeCeiling.Value)),
+            placeLeft, placeRight, placeAway, placeNear, placeUp, placeDown, placeTurnLeft, placeTurnRight, placeCeiling);
+        LiveSettings.Watch(() => placing.UseBigStep(new BigStep(moveStep.Value, turnStep.Value)), moveStep, turnStep);
         session.SaveSnap = value => snap.Value = value;
         LiveSettings.Watch(snap, session.UseSnap);
         LiveSettings.Watch(() => session.UseWalk(new WalkSettings(showGrid.Value, minGap.Value)), showGrid, minGap);

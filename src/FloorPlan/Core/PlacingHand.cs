@@ -40,6 +40,9 @@ public sealed class PlacingHand
 
     public SnapSettings Snapping { get; set; }
 
+    /// <summary>What the biggest step moves and turns.</summary>
+    public BigStep Big { get; set; } = BigStep.Default;
+
     /// <summary>Where the piece would go now, or null when the mouse is on nothing it may go on.</summary>
     public AimResult? Last { get; private set; }
 
@@ -101,24 +104,26 @@ public sealed class PlacingHand
     }
 
     /// <summary>
-    /// Moves a piece that is set down one step, the way the camera sees it. On a wall it stays on the wall, so forward
-    /// and back go up and down. False when it isn't set down or can't go that way.
+    /// Moves the piece one step, the way the camera sees it. One that still follows the mouse is set down first. On a
+    /// wall it stays on the wall, so forward and back go up and down. False when it is nowhere or can't go that way.
     /// </summary>
     public bool Move(NudgeDirection direction, int step, double cameraForwardX, double cameraForwardZ)
     {
-        if (!IsSet || Last is not { } last || _scene is not { } scene) return false;
+        if ((!IsSet && !SetDown()) || Last is not { } last || _scene is not { } scene) return false;
+
+        var distance = Big.MoveFor(step);
 
         if (last.Surface == Surface.Wall)
         {
             if (last.Hold.Face is not { } face) return false;
 
-            var (wx, wy, wz) = Nudge.OnWall(direction, step, last.Pose.Ry, cameraForwardX, cameraForwardZ);
+            var (wx, wy, wz) = Nudge.OnWallBy(direction, distance, last.Pose.Ry, cameraForwardX, cameraForwardZ);
             var (alongX, alongZ) = face.Along;
 
             return Change(SurfaceAim.AlongWall(last, face, Piece, scene, wx * alongX + wz * alongZ, wy));
         }
 
-        var (dx, dy, dz) = Nudge.Delta(direction, step, cameraForwardX, cameraForwardZ);
+        var (dx, dy, dz) = Nudge.DeltaBy(direction, distance, cameraForwardX, cameraForwardZ);
 
         if (dy != 0)
         {
@@ -172,7 +177,7 @@ public sealed class PlacingHand
         if (IsSet) return Move(direction > 0 ? NudgeDirection.Up : NudgeDirection.Down, step, 0, 1);
         if (Last is not { Surface: not Surface.Floor } last || _aimed is not { } aimed) return false;
 
-        var distance = Math.Sign(direction) * Nudge.Distances[Nudge.ClampStep(step)];
+        var distance = Math.Sign(direction) * Big.MoveFor(step);
 
         if (last.Surface == Surface.Ceiling)
         {
@@ -195,7 +200,7 @@ public sealed class PlacingHand
     {
         if (Last is not { Surface: not Surface.Wall } last) return false;
 
-        var turned = Pose.Angle(last.Pose.Ry + Math.Sign(direction) * Nudge.Turns[Nudge.ClampStep(step)]);
+        var turned = Big.TurnFrom(last.Pose.Ry, direction, step);
 
         if (IsSet) return Change(last with { Pose = last.Pose with { Ry = turned }, Guides = Array.Empty<SurfaceGuide>() });
         if (_aimed is not { } aimed) return false;

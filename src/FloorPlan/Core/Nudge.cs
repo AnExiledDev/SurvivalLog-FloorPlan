@@ -29,9 +29,12 @@ public static class Nudge
     public static int ClampStep(int step) => Math.Clamp(step, 0, Distances.Length - 1);
 
     /// <summary>The move for one press, given the camera's facing on the ground (x and z of its forward vector).</summary>
-    public static (double Dx, double Dy, double Dz) Delta(NudgeDirection direction, int step, double cameraForwardX, double cameraForwardZ)
+    public static (double Dx, double Dy, double Dz) Delta(NudgeDirection direction, int step, double cameraForwardX, double cameraForwardZ) =>
+        DeltaBy(direction, Distances[ClampStep(step)], cameraForwardX, cameraForwardZ);
+
+    /// <summary>The same for a distance in meters.</summary>
+    public static (double Dx, double Dy, double Dz) DeltaBy(NudgeDirection direction, double distance, double cameraForwardX, double cameraForwardZ)
     {
-        var distance = Distances[ClampStep(step)];
         var (fx, fz) = SnapToAxis(cameraForwardX, cameraForwardZ);
 
         // Unity's world is left-handed: with forward (fx, fz) on the ground, right is (fz, -fx).
@@ -51,9 +54,12 @@ public static class Nudge
     /// The move for one press of a piece on a wall facing the turn ry. Left and right go along the wall, the way they
     /// look from the camera; forward and up go up the wall, back and down go down it. A piece never leaves its wall.
     /// </summary>
-    public static (double Dx, double Dy, double Dz) OnWall(NudgeDirection direction, int step, double ry, double cameraForwardX, double cameraForwardZ)
+    public static (double Dx, double Dy, double Dz) OnWall(NudgeDirection direction, int step, double ry, double cameraForwardX, double cameraForwardZ) =>
+        OnWallBy(direction, Distances[ClampStep(step)], ry, cameraForwardX, cameraForwardZ);
+
+    /// <summary>The same for a distance in meters.</summary>
+    public static (double Dx, double Dy, double Dz) OnWallBy(NudgeDirection direction, double distance, double ry, double cameraForwardX, double cameraForwardZ)
     {
-        var distance = Distances[ClampStep(step)];
         var radians = ry * Math.PI / 180.0;
 
         // The piece's right on the floor is the camera's right while the camera looks at the wall. Seen from behind the

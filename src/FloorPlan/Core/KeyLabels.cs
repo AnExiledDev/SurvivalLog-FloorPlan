@@ -10,6 +10,10 @@ public static class KeyLabels
         "Backslash" => "\\",
         "PageUp" => "Page Up",
         "PageDown" => "Page Down",
+        "LeftArrow" => "Left",
+        "RightArrow" => "Right",
+        "UpArrow" => "Up",
+        "DownArrow" => "Down",
         "None" => "-",
         _ => keyCode,
     };

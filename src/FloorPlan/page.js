@@ -383,6 +383,8 @@
   function drawPiece(panel, piece, w, el, button, row) {
     var card = row('fp-card', el('div', 'fp-sect', w.piece), el('div', 'fp-small', piece.hint));
 
+    if (piece.keys) card.appendChild(el('div', 'fp-small', piece.keys));
+
     if (piece.set) card.appendChild(el('div', 'fp-small', piece.pos + '  ' + piece.turn));
 
     drawMoves(card, !!piece.set, !!piece.canTurn, !!piece.canRaise, w, el, button, row);

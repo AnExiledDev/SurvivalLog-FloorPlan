@@ -36,6 +36,8 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `PlaceAnywhere` | `true` | Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click sets it down. Click it again to place it. The normal spots still work. `false` uses only furniture spots. What you already placed stays. |
 | `CeilingHeight` | `3` | How high above the floor a piece hangs when you place it on the ceiling, in meters, from 1.5 to 4. The height keys change it for one floor until you quit the game. |
 | `StandDistance` | `0.6` | How far from the wall your character stands to use something you hung there, in meters, from 0.3 to 1.5. If that place is blocked, a spot farther out or to the side is used. |
+| `MoveStep` | `0.25` | How far one press moves the piece you're placing, in meters, from 0.05 to 2. The panel also has two smaller steps, 1 cm and 10 cm. |
+| `TurnStep` | `45` | How far one press turns the piece you're placing, in degrees, from 5 to 180. The smaller steps on the panel turn it 1 or 15 degrees. |
 
 ## Uninstall
 
@@ -62,14 +64,18 @@ Settings live in `BepInEx\config\com.dev.survivallog.floorplan.cfg`, created the
 | `SlideAway` | `None` | Slides the selected spot away from the camera until it touches a wall or another spot. |
 | `SlideNear` | `None` | Slides the selected spot toward the camera until it touches a wall or another spot. |
 | `PlaceFreely` | `None` | Hold this key while you click to add or move a spot, and the spot goes exactly where you click, without snapping. |
-| `RepeatSpeed` | `8` | How many times a second a move, turn or height key acts while you hold it, up to 30. `0` acts once per press. |
-| `PlaceUp` | `PageUp` | Moves the piece you're placing up. |
-| `PlaceDown` | `PageDown` | Moves the piece you're placing down. |
-| `PlaceTurnLeft` | `LeftBracket` | Turns the piece you're placing to the left. |
-| `PlaceTurnRight` | `RightBracket` | Turns the piece you're placing to the right. |
+| `RepeatSpeed` | `8` | How many times a second a move, turn or height key acts while you hold it, up to 30. `0` acts once per press. The `TurnStep` turn is always once per press. |
+| `PlaceLeft` | `LeftArrow` | Moves the piece you're placing left, as seen from the camera. |
+| `PlaceRight` | `RightArrow` | Moves the piece you're placing right, as seen from the camera. |
+| `PlaceAway` | `UpArrow` | Moves the piece you're placing away from the camera. On a wall it goes up. |
+| `PlaceNear` | `DownArrow` | Moves the piece you're placing toward the camera. On a wall it goes down. |
+| `PlaceUp` | `RightBracket` | Moves the piece you're placing up. |
+| `PlaceDown` | `LeftBracket` | Moves the piece you're placing down. |
+| `PlaceTurnLeft` | `Q` | Turns the piece you're placing to the left. |
+| `PlaceTurnRight` | `R` | Turns the piece you're placing to the right. |
 | `PlaceOnCeiling` | `Backslash` | Switches the piece you're placing between the ceiling and the walls and floor. |
 
-Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypad4`. `None` leaves the key unbound. The editor's keys are unbound by default because the panel has a button for every action, and they work only while the spot editor is open on the Layout screen. The five `Place` keys work while you place a piece that can go anywhere. No key does anything while you type in a text box. A nudge or turn moves by the step picked on the panel. While you add, move or drag a spot, the nudge and turn keys act on that spot. Escape lets go of a spot you are dragging and puts it back.
+Each value is a Unity key name, for example `LeftArrow`, `PageUp`, `Z` or `Keypad4`. `None` leaves the key unbound. The editor's keys are unbound by default because the panel has a button for every action, and they work only while the spot editor is open on the Layout screen. The keys from `PlaceLeft` to `PlaceOnCeiling` work while you place a piece that can go anywhere. No key does anything while you type in a text box. A nudge or turn moves by the step picked on the panel. While you add, move or drag a spot, the nudge and turn keys act on that spot. Escape lets go of a spot you are dragging and puts it back.
 
 ## Layout files
 

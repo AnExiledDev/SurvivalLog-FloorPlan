@@ -20,7 +20,7 @@ public class PlacingHandTests
     private static AimScene Scene(PieceSize held, params PlacedPiece[] pieces) =>
         PlacingScene.Of(Floors.Ground, Walls, Array.Empty<FloorRect>(), pieces, held, 3.0);
 
-    private static PlacingHand Hold(PieceSize size, SurfaceSet surfaces) => new(new AimPiece(SlotTypes.Wall, size, surfaces), new SnapSettings(0.12, 0.18));
+    private static PlacingHand Hold(PieceSize size, SurfaceSet surfaces) => new(new AimPiece(SlotTypes.Wall, size, surfaces), new SnapSettings(0.12, 0.18)) { Big = new BigStep(1, 90) };
 
     private static SurfaceRay AtWall(double x, double y) => new(x, y, -5, 0, 0, 1);
 
@@ -320,6 +320,59 @@ public class PlacingHandTests
         hand.Turn(1, 2);
         Assert.False(hand.IsHit(AtFloor(3.45, -3).Ray));
         Assert.True(hand.IsHit(AtFloor(3, -3.45).Ray));
+    }
+
+    [Fact]
+    public void The_big_step_turns_and_moves_by_the_settings()
+    {
+        var hand = SetOnFloor(3, -3);
+
+        hand.Big = new BigStep(0.25, 45);
+
+        Assert.True(hand.Turn(1, BigStep.Index));
+        Assert.True(hand.Move(NudgeDirection.Right, BigStep.Index, 0, 1));
+        Assert.Equal((3.25, -3.0, 45.0), (Math.Round(hand.Last!.Pose.X, 6), Math.Round(hand.Last.Pose.Z, 6), Math.Round(hand.Last.Pose.Ry, 6)));
+    }
+
+    [Theory]
+    [InlineData(37, 1, 45)]
+    [InlineData(37, -1, 0)]
+    [InlineData(45, 1, 90)]
+    [InlineData(45, -1, 0)]
+    [InlineData(89.9999999, 1, 135)]
+    [InlineData(90.0000001, -1, 45)]
+    public void A_big_turn_stops_at_whole_steps(double from, int direction, double to) =>
+        Assert.Equal(to, new BigStep(0.25, 45).TurnFrom(from, direction, BigStep.Index), 6);
+
+    [Fact]
+    public void Eight_big_turns_either_way_come_back_to_the_start()
+    {
+        foreach (var direction in new[] { 1, -1 })
+        {
+            var hand = SetOnFloor(3, -3);
+
+            hand.Big = new BigStep(0.25, 45);
+
+            for (var i = 0; i < 8; i++) Assert.True(hand.Turn(direction, BigStep.Index));
+
+            Assert.Equal(1, Math.Cos(hand.Last!.Pose.Ry * Math.PI / 180), 6);
+        }
+    }
+
+    [Fact]
+    public void A_move_key_sets_down_a_piece_that_follows_the_mouse_and_moves_it_from_there()
+    {
+        var hand = Hold(Cabinet, SurfaceSet.Any);
+        var (ray, floor) = AtFloor(3, -3);
+
+        Assert.False(hand.Move(NudgeDirection.Right, 1, 0, 1));
+
+        hand.Aim(ray, floor, Scene(Cabinet), true);
+
+        Assert.True(hand.Move(NudgeDirection.Right, 1, 0, 1));
+        Assert.True(hand.IsSet);
+        Assert.Equal(3.1, hand.Last!.Pose.X, 6);
+        Assert.Equal(-3, hand.Last.Pose.Z, 6);
     }
 
     [Fact]

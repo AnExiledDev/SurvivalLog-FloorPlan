@@ -446,9 +446,9 @@
       "text": "프리셋을 저장하지 못했습니다. BepInEx/floor-plan.log를 확인하세요."
     },
     "FloorPlan.Texts.Notes.placeHint": {
-      "en": "Click a wall, the floor or the ceiling to set it down, then click it again to place it. The panel has buttons to move and turn it. {0} and {1} change the height, {2} and {3} turn it, and {4} switches to the ceiling. Not every piece can go everywhere.",
-      "zh": "点击墙面、地面或天花板放下它，再点一次即可放置。面板上有移动和旋转按钮。{0} 和 {1} 调整高度，{2} 和 {3} 旋转，{4} 切换到天花板。并非每件家具都能放在所有地方。",
-      "text": "벽, 바닥, 천장을 클릭해 자리를 정한 뒤 다시 클릭하면 놓입니다. 패널의 버튼으로 옮기고 돌릴 수 있습니다. {0}, {1} 키로 높이를 바꾸고 {2}, {3} 키로 돌리며 {4} 키로 천장으로 바꿉니다. 모든 물건을 어디에나 놓을 수 있는 것은 아닙니다."
+      "en": "Click a wall, the floor or the ceiling to set it down, then click it again to place it. {0} Not every piece can go everywhere.",
+      "zh": "点击墙面、地面或天花板放下它，再点一次即可放置。{0}并非每件家具都能放在所有地方。",
+      "text": "벽, 바닥, 천장을 클릭해 자리를 정한 뒤 다시 클릭하면 놓입니다. {0} 모든 물건을 어디에나 놓을 수 있는 것은 아닙니다."
     },
     "FloorPlan.Texts.Notes.placedOverlapping": {
       "en": "It overlaps other furniture.",
@@ -769,9 +769,24 @@
       "text": "여기에 놓기"
     },
     "FloorPlan.Texts.PieceFollows": {
-      "en": "Click where you want it. You can then move and turn it here before you place it.",
-      "zh": "点击想放的位置。放置前可以在这里移动和旋转它。",
-      "text": "놓고 싶은 곳을 클릭하세요. 놓기 전에 여기서 옮기고 돌릴 수 있습니다."
+      "en": "Click where you want it. Before you place it, you can move and turn it with the keys or the buttons here.",
+      "zh": "点击想放的位置。放置前可以用按键或这里的按钮移动和旋转它。",
+      "text": "놓고 싶은 곳을 클릭하세요. 놓기 전에 키나 여기 있는 버튼으로 옮기고 돌릴 수 있습니다."
+    },
+    "FloorPlan.Texts.PlacingKeys": {
+      "en": "Move: {0}. Turn: {1}. Height: {2}. Ceiling: {3}.",
+      "zh": "移动：{0}。旋转：{1}。高度：{2}。天花板：{3}。",
+      "text": "이동: {0}. 회전: {1}. 높이: {2}. 천장: {3}."
+    },
+    "FloorPlan.Texts.ArrowKeys": {
+      "en": "arrow keys",
+      "zh": "方向键",
+      "text": "방향키"
+    },
+    "FloorPlan.Texts.PlacingStep": {
+      "en": "One press moves {0} cm or turns {1} degrees.",
+      "zh": "每按一次移动 {0} 厘米，或旋转 {1} 度。",
+      "text": "한 번 누르면 {0}cm 움직이거나 {1}도 돌아갑니다."
     },
     "FloorPlan.Texts.PieceIsSet": {
       "en": "Click it again or press Place here to place it. Click somewhere else to move it there.",
@@ -1007,9 +1022,29 @@
       "text": "이 키를 누른 채 클릭해 자리를 추가하거나 옮기면, 맞춤 없이 클릭한 곳에 그대로 놓입니다. 배치 화면에서 자리 편집기가 열려 있을 때 작동합니다. 기본값은 지정 안 됨: 패널의 맞춤 버튼으로 맞춤을 끌 수 있습니다. 글을 입력하는 동안에는 무시됩니다."
     },
     "FloorPlan.config.Keys.RepeatSpeed": {
-      "en": "How many times a second a move, turn or height key acts while you hold it. Set to 0 to act once per press.",
-      "zh": "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。",
-      "text": "누르고 있을 때 이동, 회전, 높이 키가 1초에 몇 번 작동하는지 정합니다. 0으로 하면 한 번 누를 때 한 번만 작동합니다."
+      "en": "How many times a second a move, turn or height key acts while you hold it. Set to 0 to act once per press. The TurnStep turn is always once per press.",
+      "zh": "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。按 TurnStep 旋转时始终每按一次只转一步。",
+      "text": "누르고 있을 때 이동, 회전, 높이 키가 1초에 몇 번 작동하는지 정합니다. 0으로 하면 한 번 누를 때 한 번만 작동합니다. TurnStep 회전은 항상 한 번 누를 때 한 번만 작동합니다."
+    },
+    "FloorPlan.config.Keys.PlaceLeft": {
+      "en": "Moves the piece you're placing left, as seen from the camera. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向左移动（以镜头方向为准）。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "놓고 있는 물건을 카메라 기준으로 왼쪽으로 옮깁니다. 어디에나 놓을 수 있는 물건을 놓는 동안 작동합니다. 글자를 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.PlaceRight": {
+      "en": "Moves the piece you're placing right, as seen from the camera. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向右移动（以镜头方向为准）。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "놓고 있는 물건을 카메라 기준으로 오른쪽으로 옮깁니다. 어디에나 놓을 수 있는 물건을 놓는 동안 작동합니다. 글자를 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.PlaceAway": {
+      "en": "Moves the piece you're placing away from the camera. On a wall it goes up. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向远离镜头的方向移动。在墙上则向上移动。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "놓고 있는 물건을 카메라에서 멀어지게 옮깁니다. 벽에서는 위로 올라갑니다. 어디에나 놓을 수 있는 물건을 놓는 동안 작동합니다. 글자를 입력하는 동안에는 무시됩니다."
+    },
+    "FloorPlan.config.Keys.PlaceNear": {
+      "en": "Moves the piece you're placing toward the camera. On a wall it goes down. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向靠近镜头的方向移动。在墙上则向下移动。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "놓고 있는 물건을 카메라 쪽으로 옮깁니다. 벽에서는 아래로 내려갑니다. 어디에나 놓을 수 있는 물건을 놓는 동안 작동합니다. 글자를 입력하는 동안에는 무시됩니다."
     },
     "FloorPlan.config.Keys.PlaceUp": {
       "en": "Moves the piece you're placing up. Works while you place something that can go anywhere. Ignored while typing.",
@@ -1075,6 +1110,16 @@
       "en": "How far from the wall your character stands to use something you hung there, in meters. If that place is blocked, a spot farther out or to the side is used.",
       "zh": "使用挂在墙上的家具时，角色站在离墙多远的位置（米）。如果那里被挡住，就站得更远一点或靠旁边一点。",
       "text": "벽에 건 물건을 사용할 때 캐릭터가 벽에서 얼마나 떨어져 서는지 정합니다(미터). 그 자리가 막혀 있으면 더 멀리 또는 옆에 섭니다."
+    },
+    "FloorPlan.config.Placing.MoveStep": {
+      "en": "How far one press moves the piece you're placing, in meters. The panel also has two smaller steps, 1 cm and 10 cm.",
+      "zh": "每按一次，正在放置的家具移动多远（米）。面板上还有 1 厘米和 10 厘米两种更小的步长。",
+      "text": "한 번 누를 때 놓고 있는 물건이 얼마나 움직이는지 정합니다(미터). 패널에는 더 작은 1cm와 10cm 단위도 있습니다."
+    },
+    "FloorPlan.config.Placing.TurnStep": {
+      "en": "How far one press turns the piece you're placing, in degrees. The smaller steps on the panel turn it 1 or 15 degrees.",
+      "zh": "每按一次，正在放置的家具旋转多少度。面板上较小的步长旋转 1 度或 15 度。",
+      "text": "한 번 누를 때 놓고 있는 물건이 몇 도 도는지 정합니다. 패널의 더 작은 단위로는 1도 또는 15도 돕니다."
     }
   }
 }

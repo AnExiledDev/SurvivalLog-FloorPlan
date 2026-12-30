@@ -14,9 +14,15 @@ using Pose = FloorPlan.Core.Pose;
 namespace FloorPlan.Adapters;
 
 /// <summary>The keys that work while a piece is being placed.</summary>
-internal sealed record PlacingKeys(KeyCode Up, KeyCode Down, KeyCode TurnLeft, KeyCode TurnRight, KeyCode Ceiling)
+internal sealed record PlacingKeys(KeyCode Left, KeyCode Right, KeyCode Away, KeyCode Near, KeyCode Up, KeyCode Down, KeyCode TurnLeft, KeyCode TurnRight, KeyCode Ceiling)
 {
-    public static readonly PlacingKeys None = new(KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None);
+    public static readonly PlacingKeys None = new(KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None, KeyCode.None);
+
+    public PlacingKeyNames Names() => PlacingKeyNames.Of(
+        new[] { Left.ToString(), Right.ToString(), Away.ToString(), Near.ToString() },
+        new[] { TurnLeft.ToString(), TurnRight.ToString() },
+        new[] { Down.ToString(), Up.ToString() },
+        Ceiling.ToString());
 }
 
 /// <summary>
@@ -32,6 +38,7 @@ internal sealed class PlacingSession
     private readonly PieceBounds _bounds;
     private readonly Ghosts _ghosts;
     private readonly Func<bool> _isSnapping;
+    private readonly Func<bool> _isFine;
     private readonly Action<string> _log;
     private readonly PreviewWatch _watch = new();
     private readonly KeyRepeats _repeats = new();
@@ -47,19 +54,22 @@ internal sealed class PlacingSession
     private bool _hasHinted;
     private bool _isOutlined;
     private bool _hasWarnedOfStanding;
-    private int _step = Nudge.DefaultStep;
+    private int _step = BigStep.Index;
+    private BigStep _big = BigStep.Default;
+    private PlacingKeyNames _names = PlacingKeys.None.Names();
     private Held? _held;
 
     /// <summary>Raised when what the panel shows of the piece may have changed.</summary>
     public event Action? Changed;
 
-    public PlacingSession(GameHome game, LiveSpots live, PieceBounds bounds, Ghosts ghosts, Func<bool> isSnapping, Action<string> log)
+    public PlacingSession(GameHome game, LiveSpots live, PieceBounds bounds, Ghosts ghosts, Func<bool> isSnapping, Func<bool> isFine, Action<string> log)
     {
         _game = game;
         _live = live;
         _bounds = bounds;
         _ghosts = ghosts;
         _isSnapping = isSnapping;
+        _isFine = isFine;
         _log = log;
         PendingPlace.Changed += () => _isDirty = true;
         ClickCatcher.IsOnPiece = ray => _held?.Hand?.IsHit(ray) == true;
@@ -73,7 +83,7 @@ internal sealed class PlacingSession
         var place = hand.IsSet ? hand.Last : null;
         var bottom = place == null ? 0 : place.Pose.Y + held.Piece.Size.Tilted(place.Pose.Rx, place.Pose.Rz).MinY - scene.Walls.FloorY;
 
-        return new PlacingView(place?.Pose, bottom, hand.CanTurn, hand.CanRaise, _step);
+        return new PlacingView(place?.Pose, bottom, hand.CanTurn, hand.CanRaise, _step, _big, _names);
     }
 
     /// <summary>A button of the panel, while the spot editor is closed.</summary>
@@ -86,7 +96,7 @@ internal sealed class PlacingSession
             case PageCommand.Step step:
                 _step = Nudge.ClampStep(step.Index);
                 break;
-            case PageCommand.Nudge nudge:
+            case PageCommand.Nudge nudge when hand.IsSet:
                 var (x, z) = GameHome.CameraForward();
 
                 hand.Move(nudge.Direction, _step, x, z);
@@ -119,7 +129,22 @@ internal sealed class PlacingSession
         _isDirty = true;
     }
 
-    public void UseKeys(PlacingKeys keys) => _keys = keys;
+    public void UseKeys(PlacingKeys keys)
+    {
+        _keys = keys;
+        _names = keys.Names();
+        Changed?.Invoke();
+    }
+
+    /// <summary>How far one press of the biggest step moves and turns the piece.</summary>
+    public void UseBigStep(BigStep big)
+    {
+        _big = big;
+
+        if (_held?.Hand is { } hand) hand.Big = big;
+
+        Changed?.Invoke();
+    }
 
     public void UseRepeat(double perSecond) => _repeats.PerSecond = perSecond;
 
@@ -194,7 +219,7 @@ internal sealed class PlacingSession
         if (_hasHinted) return;
 
         _hasHinted = true;
-        Toast(string.Format(Text(Texts.Keys.PlaceHint), Label(_keys.Up), Label(_keys.Down), Label(_keys.TurnLeft), Label(_keys.TurnRight), Label(_keys.Ceiling)), ToastKind.Info);
+        Toast(string.Format(Text(Texts.Keys.PlaceHint), _names.Line(GameLanguage.IsChinese())), ToastKind.Info);
     }
 
     private void End()
@@ -216,7 +241,7 @@ internal sealed class PlacingSession
 
         ClickCatcher.ViewFloor = floor;
         held.Scene = PlacingScene.Of(floor, held.Walls.SetOf(floor), held.Walls.WallsOf(floor), held.Standing.TryGetValue(floor, out var pieces) ? pieces : new List<PlacedPiece>(), held.Piece.Size, _ceiling);
-        held.Hand = new PlacingHand(held.Piece, _snapping, _lifts.TryGetValue(floor, out var lift) ? lift : 0);
+        held.Hand = new PlacingHand(held.Piece, _snapping, _lifts.TryGetValue(floor, out var lift) ? lift : 0) { Big = _big };
 
         // A piece moved from a spot made for it starts where it stands, ready to be shifted.
         if (held.Now is { } now && now.Map == floor && now.HomeKey == held.HomeKey) held.Hand.SetDownAt(now.Surface, now.Pose, held.Scene);
@@ -233,17 +258,35 @@ internal sealed class PlacingSession
 
         var isTyping = Typing.IsActive;
 
-        // Holding the key that turns snapping off also makes the steps small, for the last centimeter.
-        var step = _isSnapping() ? _step : 0;
+        // Holding the Place freely key also makes the steps small, for the last centimeter.
+        var step = _isFine() ? 0 : _step;
+
+        // A big turn is one per press. Held down, it would spin the piece.
+        var isTurnRepeating = step != BigStep.Index;
         var isMoved = false;
+
+        Shift(_keys.Left, NudgeDirection.Left);
+        Shift(_keys.Right, NudgeDirection.Right);
+        Shift(_keys.Away, NudgeDirection.Forward);
+        Shift(_keys.Near, NudgeDirection.Back);
 
         if (_repeats.Fires(_keys.Up, isTyping)) isMoved |= hand.Raise(1, step);
         if (_repeats.Fires(_keys.Down, isTyping)) isMoved |= hand.Raise(-1, step);
-        if (_repeats.Fires(_keys.TurnLeft, isTyping)) isMoved |= hand.Turn(-1, step);
-        if (_repeats.Fires(_keys.TurnRight, isTyping)) isMoved |= hand.Turn(1, step);
+        if (_repeats.Fires(_keys.TurnLeft, isTyping, isTurnRepeating)) isMoved |= hand.Turn(-1, step);
+        if (_repeats.Fires(_keys.TurnRight, isTyping, isTurnRepeating)) isMoved |= hand.Turn(1, step);
         if (Hotkey.Fires(_keys.Ceiling != KeyCode.None, () => Input.GetKeyDown(_keys.Ceiling), () => isTyping)) isMoved |= hand.SwitchCeiling();
 
         if (isMoved) Moved(held);
+
+        void Shift(KeyCode key, NudgeDirection direction)
+        {
+            // Without an outline there is no place to start from.
+            if (!_repeats.Fires(key, isTyping) || (!hand.IsSet && !_isOutlined)) return;
+
+            var (x, z) = GameHome.CameraForward();
+
+            isMoved |= hand.Move(direction, step, x, z);
+        }
     }
 
     /// <summary>Draws the outline where a click would put the piece. Only when the mouse, the camera or the piece moved.</summary>
@@ -412,8 +455,6 @@ internal sealed class PlacingSession
         HideOutline();
         _watch.Invalidate();
     }
-
-    private static string Label(KeyCode key) => KeyLabels.Of(key.ToString());
 
     private static string Text(string key) => Texts.Notes[key].Pick(GameLanguage.IsChinese());
 
