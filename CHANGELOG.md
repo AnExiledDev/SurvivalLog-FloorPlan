@@ -2,51 +2,30 @@
 
 ## 0.8.5
 
-- Other mods can now let you place their pieces anywhere with one click. Home Decor's new Decorations screen uses this. The piece stays at the mouse so you can place several, and a right click stops.
-- Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
-- Works with game version 1.3.26018.
-
-## 0.8.3
-
-- **Keys for turning and moving a piece while you place it**: Q and R turn it, and the arrow keys move it. They work right away, before you click to set it down. The panel lists the keys.
-- One press now turns a piece 45 degrees or moves it 25 cm. The new `TurnStep` and `MoveStep` settings change that. The panel still has the 10 cm and 1 cm steps.
-- The height keys are now `[` and `]`. Page Up and Page Down also move the camera if you use the Camera mod.
-- If you already ran 0.8.0 to 0.8.2, your config keeps the old turn and height keys. Change `PlaceTurnLeft`, `PlaceTurnRight`, `PlaceDown` and `PlaceUp` to get the new ones.
-
-## 0.8.2
-
-- **Check floor** only looks at spots you added, moved or changed. Before, it also listed the home's default spots, dozens of them in some homes. A door or stairs that get cut off are still found.
-- **Move and turn a piece before you place it**: when you place furniture without a spot, your first click now sets it down. The panel on the Layout screen then has buttons to move it by 1 cm, 10 cm or 1 m and turn it by 1, 15 or 90 degrees. Click the piece again, or click **Place here**, to place it. You don't have to open the spot editor.
-- When you move a piece you placed without a spot, it starts where it stands, so you can shift it a little without lining it up again.
-- Fixed: the spot that is made when you place furniture without one could stay behind after you moved the furniture, packed it up or called off the placing. It is now always removed, and leftover ones go away when you load your save.
-
-## 0.8.1
-
-- Has both changes from 0.7.3: the **Reset all** button, and the message for spots that Floor Plan can't change.
-
-## 0.8.0
-
-- **Drag spots**: in the spot editor, press on a spot and drag it where you want it. The furniture on it comes along, with an outline as big as the piece itself. Let go to drop it, or press Escape to put it back where it was. A short click still selects the spot. The new `DragToMove` setting turns dragging off.
-- **Place it anywhere**: lamps, wall cabinets and decorations made for it no longer need a furniture spot. While you place or move one, an outline follows the mouse, and it goes on the wall, floor or ceiling you click. It lines up with what is around it. Page Up and Page Down change the height, `[` and `]` turn it, and `\` switches to the ceiling. The keys can be changed, and the new `PlaceAnywhere` setting turns this off.
-- Wall spots you add, move or drag now go along the wall under the mouse, at any height. They line up with other wall spots and can't cover a window.
-- Hold a nudge or turn key and it repeats. One hold is one step for **Undo**. `RepeatSpeed` sets how fast.
-- One drag is one step for **Undo**.
-- `CeilingHeight` sets how high ceiling pieces hang, and `StandDistance` how far from a wall your character stands to use what hangs on it.
+- **Place it anywhere**: lamps, wall cabinets and decorations made for it no longer need a furniture spot. While you place or move one, an outline follows the mouse, and it goes on the wall, floor or ceiling you click. It lines up with what is around it. The new `PlaceAnywhere` setting turns this off.
+- **Move and turn a piece before you place it**: your first click sets it down. Then use the panel's buttons to move it by 1 cm, 10 cm or 1 m and turn it by 1, 15 or 90 degrees. Click the piece again, or click **Place here**, to place it.
+- **Keys while you place a piece**: Q and R turn it, the arrow keys move it, `[` and `]` change the height, and `\` switches to the ceiling. One press turns it 45 degrees or moves it 25 cm. `TurnStep` and `MoveStep` change that, and you can change the keys too.
+- **Drag spots**: in the spot editor, press on a spot and drag it where you want it. The furniture on it comes along, with an outline as big as the piece itself. Let go to drop it, or press Escape to put it back where it was. A short click still selects the spot, and one drag is one step for **Undo**. The new `DragToMove` setting turns dragging off.
 - **Blocked paths**: the editor now checks where people can walk with the game's pathfinding, and counts the objects that are part of the home too. Floor you can walk to is lightly shaded. Floor that is cut off, and furniture nobody can walk up to, shows in red.
-- **Check floor** uses the same check, and also finds doors and stairs you have cut off.
 - **Redo**: a new button next to **Undo** brings back what you undid. It has a key too (`Redo`, unbound).
+- **Check floor** uses the same path check, and also finds doors and stairs you have cut off. It only looks at spots you added, moved or changed.
+- **Put back**: a fixture you moved gets a button that sends it back to where it first stood. A piece someone is using is not moved until they are done with it.
+- Lamps and wall lights get a Move button on the Layout screen. The new `MoveLights` setting turns this off. `MoveFixtures` now covers everything else.
+- Wall spots you add, move or drag now go along the wall under the mouse, at any height. They line up with other wall spots and can't cover a window.
+- Other mods can now let you place their pieces anywhere with one click. The piece stays at the mouse so you can place several, and a right click stops.
+- Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
 - While you add a spot or move one, the turn and nudge buttons and keys act on that spot. Before, they turned or moved the spot you had selected, and saved that change at once.
 - When a spot can't go where you drop it, you keep holding it and the panel says why. Before, you had to press **Move to** again.
 - A spot dropped on top of another one now gets a warning.
 - The panel shows how high the selected spot sits, and whether it is on the floor, a wall or other furniture.
-- **Put back**: a fixture you moved gets a button that sends it back to where it first stood. Each fixture has its own first place, so two of the same never share one. A piece someone is using is not moved until they are done with it.
-- Lamps and wall lights get a Move button on the Layout screen. The new `MoveLights` setting turns this off. `MoveFixtures` now covers everything else.
-- Two new settings, `SnapCatch` and `SnapHold`, set how close a dragged spot has to come before it lines up with something, and how far you have to pull it away again.
-- The click and the box that shows where a spot will land use the same camera, so a spot lands where the box was. The box also follows when the camera moves.
-- Clicks only land on the floor in view. Before, a click could go through to a hidden floor.
+- Hold a nudge or turn key and it repeats. One hold is one step for **Undo**. `RepeatSpeed` sets how fast.
+- `CeilingHeight` sets how high ceiling pieces hang, and `StandDistance` how far from a wall your character stands to use what hangs on it.
+- `SnapCatch` and `SnapHold` set how close a dragged spot has to come before it lines up with something, and how far you have to pull it away again.
+- Fixed: a spot could land beside the box that showed where it would go. The box also follows now when the camera moves.
+- Fixed: a click could go through to a hidden floor. Clicks only land on the floor in view.
 - The layout file is saved a second after your last change, and at once when you click **Done**, leave the Layout screen or quit. A write that fails is tried again.
-- A layout file made by a newer version of Floor Plan is left alone and never written over. Before, it read as empty.
-- Made for Survival Log 1.3.25706.
+- Fixed: a layout file made by a newer version of Floor Plan read as empty. It is now left alone and never written over.
+- Made for Survival Log 1.3.26018.
 
 ## 0.7.3
 
