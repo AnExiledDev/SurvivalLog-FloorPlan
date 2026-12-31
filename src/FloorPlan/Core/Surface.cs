@@ -11,7 +11,10 @@ public enum Surface
     Ceiling,
 }
 
-/// <summary>The surfaces a piece may go on. A piece that may go anywhere has all three.</summary>
+/// <summary>
+/// The surfaces a piece may go on. A piece that may go anywhere has the first three. Top is the top of other furniture,
+/// like a table: a piece there counts as standing on the floor, only higher.
+/// </summary>
 [Flags]
 public enum SurfaceSet
 {
@@ -19,6 +22,7 @@ public enum SurfaceSet
     Floor = 1,
     Wall = 2,
     Ceiling = 4,
+    Top = 8,
     Any = Floor | Wall | Ceiling,
 }
 

@@ -161,6 +161,62 @@ public class SurfaceAimTests
         Assert.Equal(0.25, Aim(At(3, 0), Piece(centered, SurfaceSet.Any), FloorAt(3, -2, 3))!.Pose.Y, 6);
     }
 
+    private const SurfaceSet OnTop = SurfaceSet.Floor | SurfaceSet.Top;
+
+    private static readonly PieceSize Vase = new(-0.1, 0, -0.1, 0.1, 0.3, 0.1);
+    private static readonly PieceSize TableSize = new(-0.6, 0, -0.4, 0.6, 0.8, 0.4);
+    private static readonly PlacedPiece Table = new(new Pose(3, 0, -2, 0, 0, 0), TableSize, false);
+
+    private static SurfaceRay Down(double x, double z) => new(x, 5, z, 0, -1, 0);
+
+    [Fact]
+    public void A_small_piece_goes_on_the_table_under_the_mouse_and_counts_as_a_floor_piece()
+    {
+        var aimed = Aim(Down(3.2, -2.1), Piece(Vase, OnTop, SlotTypes.Small), FloorAt(3.2, -2.1), Scene(around: new[] { Table }))!;
+
+        Assert.Equal(Surface.Floor, aimed.Surface);
+        Assert.Equal(0.8, aimed.TopY!.Value, 6);
+        Assert.Equal((3.2, 0.8, -2.1), (aimed.Pose.X, aimed.Pose.Y, aimed.Pose.Z));
+    }
+
+    [Theory]
+    [InlineData(4, -2, SurfaceSet.Floor | SurfaceSet.Top)]
+    [InlineData(3, -2, SurfaceSet.Floor)]
+    [InlineData(3, -2, SurfaceSet.Any)]
+    public void A_piece_beside_the_table_or_not_made_for_one_stays_on_the_floor(double x, double z, SurfaceSet surfaces)
+    {
+        var aimed = Aim(Down(x, z), Piece(Vase, surfaces, SlotTypes.Small), FloorAt(x, z), Scene(around: new[] { Table }))!;
+
+        Assert.Null(aimed.TopY);
+        Assert.Equal(0, aimed.Pose.Y, 6);
+    }
+
+    [Fact]
+    public void A_turned_table_holds_a_piece_only_where_the_table_really_is()
+    {
+        var turned = Scene(around: new[] { Table with { Pose = Table.Pose with { Ry = 90 } } });
+
+        Assert.Null(Aim(Down(3.5, -2), Piece(Vase, OnTop), FloorAt(3.5, -2), turned)!.TopY);
+        Assert.NotNull(Aim(Down(3, -2.5), Piece(Vase, OnTop), FloorAt(3, -2.5), turned)!.TopY);
+    }
+
+    [Fact]
+    public void A_rug_and_a_ceiling_lamp_hold_nothing()
+    {
+        var rug = Table with { Size = TableSize with { MaxY = 0.02 } };
+        var hanging = new PlacedPiece(new Pose(3, 2.8, -2, 0, 0, 0), Lamp, false);
+
+        Assert.Null(Aim(Down(3, -2), Piece(Vase, OnTop), FloorAt(3, -2), Scene(around: new[] { rug, hanging }))!.TopY);
+    }
+
+    [Fact]
+    public void A_piece_can_stand_on_a_piece_that_stands_on_a_table()
+    {
+        var book = new PlacedPiece(new Pose(3, 0.8, -2, 0, 0, 0), new PieceSize(-0.2, 0, -0.2, 0.2, 0.1, 0.2), false);
+
+        Assert.Equal(0.9, Aim(Down(3, -2), Piece(Vase, OnTop), FloorAt(3, -2), Scene(around: new[] { Table, book }))!.Pose.Y, 6);
+    }
+
     [Theory]
     [InlineData(0, 0, 0, 1, 0, 0, 0, 1, 0)]
     [InlineData(0, 0, 0, 0, 0, 2, 0, 1, 0)]

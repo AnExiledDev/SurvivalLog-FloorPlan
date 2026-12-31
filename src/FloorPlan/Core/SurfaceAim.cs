@@ -69,6 +69,9 @@ public readonly record struct SurfaceGuide((double X, double Y, double Z) From, 
 public sealed record AimResult(Surface Surface, int Map, Pose Pose, IReadOnlyList<SurfaceGuide> Guides, AimProblem Problem, AimHold Hold)
 {
     public bool IsAllowed => Problem == AimProblem.None;
+
+    /// <summary>The height of the furniture top the piece stands on, or null when it stands on none.</summary>
+    public double? TopY { get; init; }
 }
 
 /// <summary>
@@ -85,6 +88,8 @@ public static class SurfaceAim
 
         if (isUp) return floor is { } under ? OnCeiling(under, piece, scene, grip, snap, settings, hold) : null;
 
+        var top = FurnitureTops.Hit(ray, piece, scene);
+
         // With the floor out of reach behind the wall's drawn part, only a wall piece looks for the part above it.
         var wall = piece.Surfaces.Has(Surface.Wall)
             ? scene.Walls.Hit(ray, scene.Map, hold.Face, !piece.Surfaces.Has(Surface.Floor) || floor == null)
@@ -92,6 +97,8 @@ public static class SurfaceAim
 
         // The face in use stays in use even where the floor in front of its raised part is nearer.
         var hit = wall is { Face: { } face } && face == hold.Face ? wall : Surfaces.Choose(floor, wall, piece.Surfaces);
+
+        if (top is { } onTop && (hit is not { } other || onTop.Distance < other.Distance)) return OnTop(onTop, piece, scene, grip, snap, settings, hold);
 
         return hit switch
         {
@@ -247,6 +254,17 @@ public static class SurfaceAim
         var raw = new Pose(hit.Point.X + grip.X, y, hit.Point.Z + grip.Z, 0, Pose.Angle(grip.Turn), 0);
 
         return Flat(Surface.Floor, hit, raw, piece.Size.Footprint, piece.Type != SlotTypes.Tabletop, hit.Point.Y, scene.Blocks, snap, settings, hold);
+    }
+
+    /// <summary>On a table or another piece. The height keys move it up or down from there, to reach a shelf below the top.</summary>
+    private static AimResult OnTop(SurfaceHit hit, AimPiece piece, AimScene scene, AimGrip grip, bool snap, SnapSettings settings, AimHold hold)
+    {
+        var topY = hit.Point.Y;
+        var y = Math.Max(scene.Walls.FloorY, topY + grip.V) - piece.Size.MinY;
+        var raw = new Pose(hit.Point.X + grip.X, y, hit.Point.Z + grip.Z, 0, Pose.Angle(grip.Turn), 0);
+        var placed = Flat(Surface.Floor, hit, raw, piece.Size.Footprint, false, topY, FurnitureTops.Beside(scene, topY), snap, settings, hold);
+
+        return placed with { TopY = topY };
     }
 
     private static AimResult? OnCeiling(SurfaceHit under, AimPiece piece, AimScene scene, AimGrip grip, bool snap, SnapSettings settings, AimHold hold)

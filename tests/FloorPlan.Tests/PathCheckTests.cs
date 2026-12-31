@@ -19,6 +19,15 @@ public class PathCheckTests
     private static readonly PathAnchor Stairs = new("Stairs", new Point3(2, 0, 3.7));
 
     [Fact]
+    public void A_piece_up_on_a_table_blocks_nobody_and_nobody_has_to_reach_it()
+    {
+        var piece = Piece("V", 2, 2, 0.1, 0.1, filled: false);
+
+        Assert.Empty(PathCheck.StandIns(Floor(Hung(piece, Surface.Floor, 0.8))));
+        Assert.Single(PathCheck.StandIns(Floor(Hung(piece, Surface.Floor, 0))));
+    }
+
+    [Fact]
     public void A_piece_against_the_wall_is_used_from_the_one_side_left_open()
     {
         // The piece faces the north wall and has map objects hugging both ends, so only its back is open.

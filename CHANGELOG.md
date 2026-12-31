@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0
+
+- **Put small things on furniture**: decorations made for it can now go on tables, shelves and other furniture. Point at the top of the furniture and click. The height keys (`[` and `]`) lower the piece to a shelf underneath. If you move the furniture later, what stands on it stays where it was.
+- Home Decor's new small pieces use this. No furniture from the game does yet.
+
 ## 0.8.5
 
 - **Place it anywhere**: lamps, wall cabinets and decorations made for it no longer need a furniture spot. While you place or move one, an outline follows the mouse, and it goes on the wall, floor or ceiling you click. It lines up with what is around it. The new `PlaceAnywhere` setting turns this off.

@@ -907,13 +907,26 @@ internal sealed class LiveSpots
     }
 
     /// <summary>
-    /// Where a character stands to use a one-piece spot. On the floor, the copied spot's stand point carried along. On a
+    /// Where a character stands to use a one-piece spot. On the floor, the copied spot's stand point carried along, kept at floor height for a piece on a table. On a
     /// wall, the first point out from the wall that has walkable ground within 0.5 m on the open side. Under a ceiling,
     /// the walkable ground below it. The floor's height is the copied spot's stand point, else the lowest floor spot.
     /// </summary>
     private Pose? StandFor(FreeSpot spot, MapPoints? source, Pose sourceMarker)
     {
-        if (spot.Surface == Surface.Floor) return source is { Action: { } action } ? SpotMath.Follow(sourceMarker, spot.Pose, action) : null;
+        if (spot.Surface == Surface.Floor)
+        {
+            if (source is not { Action: { } action }) return null;
+
+            var carried = SpotMath.Follow(sourceMarker, spot.Pose, action);
+
+            if (!FurnitureTops.IsRaised(carried.Y, action.Y)) return carried;
+
+            // The piece is up on a table, but the character still stands on the floor.
+            carried = carried with { Y = action.Y };
+
+            return Walkable(carried) ?? carried;
+        }
+
         if ((source?.Action?.Y ?? FloorYOf(spot.Map)) is not { } floorY) return null;
 
         if (spot.Surface == Surface.Ceiling)

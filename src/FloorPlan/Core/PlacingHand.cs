@@ -62,8 +62,8 @@ public sealed class PlacingHand
     /// <summary>Whether it can be turned now. On a wall it always faces the room.</summary>
     public bool CanTurn => Last is { Surface: not Surface.Wall };
 
-    /// <summary>Whether it can go up and down now. On the floor it stays on the floor.</summary>
-    public bool CanRaise => Last is { Surface: not Surface.Floor };
+    /// <summary>Whether it can go up and down now. On the floor it stays on the floor; on furniture it can be lowered to a shelf.</summary>
+    public bool CanRaise => Last is { } last && MayRaise(last);
 
     /// <summary>Sets the piece down where the outline is. False when there is no outline.</summary>
     public bool SetDown()
@@ -95,7 +95,12 @@ public sealed class PlacingHand
 
         _scene = scene;
         _grip = new AimGrip(0, 0, 0, 0, surface == Surface.Wall ? 0 : pose.Ry, surface == Surface.Ceiling);
-        Last = new AimResult(surface, scene.Map, pose, Array.Empty<SurfaceGuide>(), AimProblem.None, new AimHold(face, SnapHold.None, FloorHold.None));
+        Last = new AimResult(surface, scene.Map, pose, Array.Empty<SurfaceGuide>(), AimProblem.None, new AimHold(face, SnapHold.None, FloorHold.None))
+        {
+            TopY = surface == Surface.Floor && (Piece.Surfaces & SurfaceSet.Top) != 0 && FurnitureTops.IsRaised(pose.Y + Piece.Size.MinY, scene.Walls.FloorY)
+                ? pose.Y + Piece.Size.MinY
+                : null,
+        };
 
         return IsSet = true;
     }
@@ -134,12 +139,19 @@ public sealed class PlacingHand
 
         if (dy != 0)
         {
-            if (last.Surface == Surface.Floor) return false;
+            if (!MayRaise(last)) return false;
 
-            var before = Lift;
+            if (last.TopY != null)
+            {
+                dy = Math.Max(scene.Walls.FloorY - Piece.Size.MinY, last.Pose.Y + dy) - last.Pose.Y;
+            }
+            else
+            {
+                var before = Lift;
 
-            Lift = Math.Clamp(Lift + dy, -MaxLift, MaxLift);
-            dy = Lift - before;
+                Lift = Math.Clamp(Lift + dy, -MaxLift, MaxLift);
+                dy = Lift - before;
+            }
         }
 
         return Change(last with { Pose = last.Pose with { X = last.Pose.X + dx, Y = last.Pose.Y + dy, Z = last.Pose.Z + dz }, Guides = Array.Empty<SurfaceGuide>() });
@@ -168,8 +180,8 @@ public sealed class PlacingHand
         var aimed = new Aimed(ray, floor, scene);
         var result = At(aimed, snap);
 
-        // What the keys added belongs to the wall or floor it was added on.
-        if (HasOffset && result != null && Last != null && (result.Surface != Last.Surface || result.Hold.Face != Last.Hold.Face))
+        // What the keys added belongs to the wall, floor or furniture it was added on.
+        if (HasOffset && result != null && Last != null && (result.Surface != Last.Surface || result.Hold.Face != Last.Hold.Face || result.TopY != Last.TopY))
         {
             _grip = _grip with { U = 0, V = 0, X = 0, Z = 0 };
             result = At(aimed, snap);
@@ -178,13 +190,20 @@ public sealed class PlacingHand
         return Keep(aimed, result);
     }
 
-    /// <summary>Moves a piece on a wall or ceiling one step up (1) or down (-1). False when it can't: a piece on the floor stays on it.</summary>
+    /// <summary>Moves a piece on a wall, ceiling or furniture one step up (1) or down (-1). False when it can't: a piece on the floor stays on it.</summary>
     public bool Raise(int direction, int step = Nudge.DefaultStep)
     {
         if (IsSet) return Move(direction > 0 ? NudgeDirection.Up : NudgeDirection.Down, step, 0, 1);
-        if (Last is not { Surface: not Surface.Floor } last || _aimed is not { } aimed) return false;
+        if (Last is not { } last || !MayRaise(last) || _aimed is not { } aimed) return false;
 
         var distance = Math.Sign(direction) * Big.MoveFor(step);
+
+        if (last.TopY is { } topY)
+        {
+            _grip = _grip with { V = Math.Max(aimed.Scene.Walls.FloorY - topY, _grip.V + distance) };
+
+            return HoldAt(last, aimed);
+        }
 
         if (last.Surface == Surface.Ceiling)
         {
@@ -254,6 +273,8 @@ public sealed class PlacingHand
         return false;
     }
 
+    private static bool MayRaise(AimResult place) => place.Surface != Surface.Floor || place.TopY != null;
+
     /// <summary>The turn the piece shows. A wall turns the piece itself, so there it is the turn from before.</summary>
     private double TurnNow => Last is { Surface: not Surface.Wall } last ? last.Pose.Ry : _grip.Turn;
 
@@ -262,9 +283,10 @@ public sealed class PlacingHand
     /// <summary>Keeps the piece at that place on the floor plan, with its turn, whatever it had lined up with.</summary>
     private bool HoldAt(AimResult place, Aimed aimed)
     {
-        if (aimed.Floor is not { } floor) return false;
+        // On furniture the mouse is on its top, not on the floor behind it.
+        if ((place.TopY != null ? FurnitureTops.Hit(aimed.Ray, Piece, aimed.Scene) : aimed.Floor) is not { } under) return false;
 
-        _grip = _grip with { X = place.Pose.X - floor.Point.X, Z = place.Pose.Z - floor.Point.Z, Turn = place.Pose.Ry };
+        _grip = _grip with { X = place.Pose.X - under.Point.X, Z = place.Pose.Z - under.Point.Z, Turn = place.Pose.Ry };
 
         return Pin(aimed);
     }

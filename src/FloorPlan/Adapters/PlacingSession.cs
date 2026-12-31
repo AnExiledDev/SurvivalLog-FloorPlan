@@ -482,7 +482,8 @@ internal sealed class PlacingSession
             return;
         }
 
-        var isOverlapping = PlacingHand.Overlaps(place.Pose, held.Piece.Size, scene.Around);
+        // A piece lowered onto a shelf is inside the shelf's box, and is meant to be.
+        var isOverlapping = place.TopY == null && PlacingHand.Overlaps(place.Pose, held.Piece.Size, scene.Around);
 
         if (held.IsHanded)
         {

@@ -179,9 +179,11 @@ public class LightsAndMarksTests
             [70002] = "wall+ceiling",
             [70003] = "sideways",
             [70004] = " Floor + roof ",
+            [70005] = "top",
         }, log.Add);
 
-        Assert.Equal(3, added);
+        Assert.Equal(4, added);
+        Assert.Equal(SurfaceSet.Floor | SurfaceSet.Top, marks.Of(70005));
         Assert.Equal(SurfaceSet.Wall, marks.Of(70001));
         Assert.Equal(SurfaceSet.Wall | SurfaceSet.Ceiling, marks.Of(70002));
         Assert.Null(marks.Of(70003));

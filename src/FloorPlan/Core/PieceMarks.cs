@@ -5,8 +5,9 @@ namespace FloorPlan.Core;
 
 /// <summary>
 /// The surfaces other mods give their own pieces. A mod marks them with a public static class FloorPlanPieces, in any
-/// namespace, whose Pieces() method lists furniture id to "wall", "floor", "ceiling" or "any", or several joined with
-/// a plus, like "wall+ceiling". Both types come with .NET, so neither mod needs the other. An unknown word is skipped,
+/// namespace, whose Pieces() method lists furniture id to "wall", "floor", "ceiling", "top" or "any", or several joined
+/// with a plus, like "wall+ceiling". "top" is the top of other furniture, and goes with "floor". "any" does
+/// not include it. Both types come with .NET, so neither mod needs the other. An unknown word is skipped,
 /// so new words can come later. The first mod to name an id keeps it.
 /// </summary>
 public sealed class PieceMarks
@@ -89,6 +90,8 @@ public sealed class PieceMarks
         "wall" => SurfaceSet.Wall,
         "floor" => SurfaceSet.Floor,
         "ceiling" => SurfaceSet.Ceiling,
+        // A place on furniture is a floor place higher up, so one always comes with the other.
+        "top" => SurfaceSet.Top | SurfaceSet.Floor,
         "any" => SurfaceSet.Any,
         _ => null,
     };

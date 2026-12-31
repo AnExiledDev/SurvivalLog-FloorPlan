@@ -75,7 +75,7 @@ public sealed class PathCheck
 
         foreach (var piece in floor.Pieces)
         {
-            if (!piece.Filled && StandsInTheWay(piece)) standIns.Add(new PathBlocker(piece.Spot, piece.Body));
+            if (!piece.Filled && StandsInTheWay(piece) && !StandsOnFurniture(piece, floor.FloorY)) standIns.Add(new PathBlocker(piece.Spot, piece.Body));
         }
 
         return standIns;
@@ -88,6 +88,10 @@ public sealed class PathCheck
     /// </summary>
     public static bool StandsInTheWay(PathPiece piece) =>
         SurfaceOf(piece) == Surface.Floor && (SlotTypes.StandsOnFloor(piece.Type) || piece.Type == SlotTypes.Wall);
+
+    /// <summary>Whether the piece was placed up on other furniture, where it takes no floor and nobody has to walk up to it.</summary>
+    public static bool StandsOnFurniture(PathPiece piece, double floorY) =>
+        piece.Surface == Surface.Floor && FurnitureTops.IsRaised(piece.Body.Bottom, floorY);
 
     /// <summary>What the piece is placed on: as given, or by its type for one of the game's spots.</summary>
     public static Surface SurfaceOf(PathPiece piece) =>
@@ -299,6 +303,8 @@ public sealed class PathCheck
     private IEnumerable<PathReport?> CheckPiece(PathPiece piece)
     {
         _reached = true;
+
+        if (StandsOnFurniture(piece, _floor.FloorY)) yield break;
 
         // A floor piece hung on a wall or the ceiling is used the way a wall piece is, from the floor below it.
         if (piece.Type == SlotTypes.Wall || (SlotTypes.StandsOnFloor(piece.Type) && SurfaceOf(piece) != Surface.Floor))

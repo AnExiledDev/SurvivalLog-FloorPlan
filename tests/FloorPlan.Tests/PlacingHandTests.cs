@@ -446,6 +446,68 @@ public class PlacingHandTests
         Assert.Equal(Align.Outline(chest.Pose, chest.Size), Assert.Single(scene.Blocks).Area);
         Assert.Equal(3, scene.Around.Count);
     }
+
+    private static readonly PieceSize Vase = new(-0.1, 0, -0.1, 0.1, 0.3, 0.1);
+    private static readonly PlacedPiece Table = new(new Pose(4, 0, -3, 0, 0, 0), new PieceSize(-0.6, 0, -0.4, 0.6, 0.8, 0.4), false);
+
+    private static PlacingHand VaseOnTable(AimScene scene)
+    {
+        var hand = Hold(Vase, SurfaceSet.Floor | SurfaceSet.Top);
+        var (ray, floor) = AtFloor(4, -3);
+
+        hand.Aim(ray, floor, scene, false);
+
+        return hand;
+    }
+
+    [Fact]
+    public void A_piece_on_a_table_does_not_jump_when_the_mouse_is_at_an_angle_and_it_is_turned()
+    {
+        var scene = Scene(Vase, Table);
+        var hand = Hold(Vase, SurfaceSet.Floor | SurfaceSet.Top);
+        var ray = new SurfaceRay(4, 2.8, -5, 0, -1, 1);
+
+        hand.Aim(ray, new SurfaceHit(Surface.Floor, Floors.Ground, (4, 0, -2.2), (0, 1, 0), null, 3.96), scene, false);
+
+        var before = hand.Last!.Pose;
+
+        Assert.True(hand.Turn(1));
+        Assert.NotEqual(before.Ry, hand.Last!.Pose.Ry);
+        Assert.Equal((before.X, before.Y, before.Z), (hand.Last.Pose.X, hand.Last.Pose.Y, hand.Last.Pose.Z));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_height_keys_lower_a_piece_to_a_shelf_and_stop_at_the_floor(bool isSet)
+    {
+        var hand = VaseOnTable(Scene(Vase, Table));
+
+        if (isSet) hand.SetDown();
+
+        Assert.True(hand.CanRaise);
+        Assert.True(hand.Raise(-1));
+        Assert.Equal(0.7, hand.Last!.Pose.Y, 6);
+
+        for (var i = 0; i < 20; i++) hand.Raise(-1);
+
+        Assert.Equal(0, hand.Last!.Pose.Y, 6);
+    }
+
+    [Fact]
+    public void A_piece_standing_on_a_table_is_not_inside_it() =>
+        Assert.False(PlacingHand.Overlaps(VaseOnTable(Scene(Vase, Table)).Last!.Pose, Vase, new[] { Table }));
+
+    [Fact]
+    public void A_piece_picked_up_again_from_a_table_can_still_change_height()
+    {
+        var hand = Hold(Vase, SurfaceSet.Floor | SurfaceSet.Top);
+
+        Assert.True(hand.SetDownAt(Surface.Floor, new Pose(4, 0.8, -3, 0, 0, 0), Scene(Vase, Table)));
+        Assert.True(hand.CanRaise);
+        Assert.True(hand.SetDownAt(Surface.Floor, new Pose(4, 0, -3, 0, 0, 0), Scene(Vase, Table)));
+        Assert.False(hand.CanRaise);
+    }
 }
 
 public class KeyRepeatTests
