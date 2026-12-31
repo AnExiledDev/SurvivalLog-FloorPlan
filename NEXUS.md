@@ -1,5 +1,5 @@
 Name: Floor Plan
-Summary: Add new furniture spots to your home, move or resize the game's spots, and put furniture on any spot. Drag a spot where you want it or click to place it, then nudge it by the centimeter or turn it by the degree. A setting lets you move junk piles, crates and more too. Each home keeps its own layout, and furniture moves with its spot.
+Summary: Add new furniture spots to your home, and drag, turn or resize the ones you have. Place lamps, wall cabinets and some decorations anywhere, without a spot. Put furniture on any spot, and see blocked paths in red. A setting lets you move junk piles, crates and more too. Each home keeps its own layout, and furniture moves with its spot.
 
 Description (BBCode):
 [center][img]https://sldb.core-directive.com/media/save/3-remove-with-care.png[/img]
@@ -13,7 +13,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [list]
 [*][b]Floor Plan panel[/b]: on the right of the Layout screen. [b]Edit spots[/b] opens the editor, [b]Done[/b] closes it.[/*]
 [*][b]A layout for each home[/b]: Wage Slave's, Student's, Warehouse Manager's and Veteran's homes each have their own layout file. The cat has no furniture spots, so the panel doesn't show up there.[/*]
-[*][b]Add a spot[/b]: pick Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed, then click where it goes. A wall spot goes on the wall you point at. It faces the same way as the nearest spot of its type.[/*]
+[*][b]Add a spot[/b]: pick Small, Medium, Large, Wall-Hanging, Central, Tabletop or Bed, then click where it goes. It faces the same way as the nearest spot of its type. A wall spot goes on the wall you point at.[/*]
 [*][b]Every spot is shown[/b]: while the editor is open, every furniture spot has a box, including the ones you haven't unlocked yet, so you can move and resize those too.[/*]
 [*][b]A simple panel[/b]: it only shows the buttons you can use right now. Select a spot to get Move to, its sizes and Delete or Reset. The finer tools are under Fine tune.[/*]
 [*][b]Locked spots[/b]: the panel names the talent that opens a locked spot and what it costs. You can't put another spot on top of a locked one.[/*]
@@ -32,6 +32,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 [*][b]Turn what you hold[/b]: while you add, move or drag a spot, the turn and nudge buttons act on that spot. When it can't go somewhere you keep holding it, and the panel says why.[/*]
 [*][b]Nudge and turn[/b]: arrow buttons move the selected spot left, right, away, near, up or down, as seen from the camera. You pick how far one press goes: 1 cm or 1 degree, 10 cm or 15 degrees, or 1 m or 90 degrees.[/*]
 [*][b]Grid, walk gaps and facing arrow[/b]: a grid of 10 cm squares around the selected spot, red floor where two spots are too close to walk between, and an arrow showing which way the selected spot faces.[/*]
+[*][b]Blocked paths[/b]: a moment after each change, the editor checks where people can walk. Floor you can walk to is lightly shaded. Floor that is cut off, and furniture nobody can walk up to, shows in red.[/*]
 [*][b]Slide until it touches[/b]: slide the selected spot until it goes flush against a wall, or stops 2 cm short of another spot.[/*]
 [*][b]Add beside[/b]: add a copy of the selected spot right next to it or in front of it, turned the same way. Press again to add the next one along.[/*]
 [*][b]Snap[/b]: a spot you click into place turns its back to a nearby wall and goes flush against it, and lines up with the spots near it. A box on the floor shows where it will land. Turn it off with the Snap button, or hold a key to place one freely.[/*]
@@ -111,7 +112,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [list]
 [*][b]户型规划面板[/b]：位于「布局」界面右侧。点「编辑家具槽位」打开编辑器，点「完成」关闭。[/*]
 [*][b]每个家一份布局[/b]：打工仔、大学生、仓库管理员和退伍军人的家各有自己的布局文件。小猫没有家具槽位，所以那里不会显示面板。[/*]
-[*][b]添加家具槽位[/b]：选择小、中、大、挂壁、中央、桌上或床，再点击地面放置。新槽位的朝向与最近的同类槽位一致。[/*]
+[*][b]添加家具槽位[/b]：选择小、中、大、挂壁、中央、桌上或床，再点击要放的位置。新槽位的朝向与最近的同类槽位一致。挂壁槽位会放到你指向的墙上。[/*]
 [*][b]显示全部槽位[/b]：编辑器打开时，每个家具槽位都有方框，包括尚未解锁的槽位，它们同样可以移动和调整大小。[/*]
 [*][b]简洁的面板[/b]：只显示当前用得上的按钮。选中槽位后可用「移到」、尺寸和「删除」或「重置」，更细的工具在「微调」里。[/*]
 [*][b]未解锁的槽位[/b]：面板会写出解锁该槽位的天赋及其花费。其他槽位不能放在未解锁的槽位上。[/*]
@@ -135,6 +136,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 [*][b]对齐到[/b]：选中的槽位采用另一个槽位的朝向并与之对齐。[/*]
 [*][b]检查楼层[/b]：找出你添加或改动过的槽位中重叠、伸进墙里、挡住门口、无法走到跟前或旁边空隙太窄的，并逐个显示。[/*]
 [*][b]网格、通行间隙与朝向箭头[/b]：选中槽位周围的地面显示每格 10 厘米的网格，两个槽位之间过窄无法通行时地面显示为红色，箭头显示选中槽位的朝向。[/*]
+[*][b]被堵住的路[/b]：每次更改后，编辑器很快会检查哪些地方能走到。能走到的地面显示浅色，被隔断的地面和人走不到跟前的家具显示为红色。[/*]
 [*][b]尺寸[/b]：小、中、大槽位可以改成另外两种尺寸。[/*]
 [*][b]删除、重置、撤销和重做[/b]：删除你添加的槽位，把游戏原有的槽位重置为默认位置和尺寸，撤销上一步更改，或重做刚撤销的更改。[/*]
 [*][b]全部重置[/b]：一次把家里所有槽位重置为默认。会先询问你，点「撤销」可以恢复。[/*]
