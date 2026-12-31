@@ -1,0 +1,1127 @@
+{
+  "format": 1,
+  "language": "es-ES",
+  "name": "Español",
+  "author": "Exiled",
+  "machine": true,
+  "entries": {
+    "FloorPlan.Texts.Notes.dragging": {
+      "en": "Drag it where it goes and let go. Esc puts it back.",
+      "zh": "拖到目标位置后松开。按 Esc 放回原处。",
+      "text": "Arrástralo a su sitio y suelta. Esc lo devuelve a donde estaba."
+    },
+    "FloorPlan.Texts.Notes.addedOverlapping": {
+      "en": "Spot added. It overlaps another spot, so their furniture may overlap too.",
+      "zh": "已添加家具槽位。它与另一个家具槽位重叠，上面的家具也可能重叠。",
+      "text": "Espacio añadido. Se superpone a otro, así que sus muebles también pueden superponerse."
+    },
+    "FloorPlan.Texts.Notes.movedOverlapping": {
+      "en": "Spot moved. It overlaps another spot, so their furniture may overlap too.",
+      "zh": "已移动家具槽位。它与另一个家具槽位重叠，上面的家具也可能重叠。",
+      "text": "Espacio movido. Se superpone a otro, así que sus muebles también pueden superponerse."
+    },
+    "FloorPlan.Texts.Notes.nothingToRedo": {
+      "en": "Nothing to redo.",
+      "zh": "没有可重做的操作。",
+      "text": "Nada que rehacer."
+    },
+    "FloorPlan.Texts.Notes.redone": {
+      "en": "Redone.",
+      "zh": "已重做。",
+      "text": "Rehecho."
+    },
+    "FloorPlan.Texts.Notes.handMoved": {
+      "en": "The spot in your hand moved. Click to put it down.",
+      "zh": "手中的家具槽位已移动。点击即可放下。",
+      "text": "El espacio que llevas se movió. Haz clic para soltarlo."
+    },
+    "FloorPlan.Texts.Notes.handTurned": {
+      "en": "The spot in your hand turned. Click to put it down.",
+      "zh": "手中的家具槽位已旋转。点击即可放下。",
+      "text": "El espacio que llevas giró. Haz clic para soltarlo."
+    },
+    "FloorPlan.Texts.Notes.putBack": {
+      "en": "Moved back to where it first stood.",
+      "zh": "已移回最初的位置。",
+      "text": "Devuelto a donde estaba al principio."
+    },
+    "FloorPlan.Texts.Notes.putBackTaken": {
+      "en": "Something else stands where this first stood.",
+      "zh": "原来的位置已经放了别的东西。",
+      "text": "Hay otra cosa donde estaba esto al principio."
+    },
+    "FloorPlan.Texts.Notes.putBackBusy": {
+      "en": "Someone is using it. Try again when they're done.",
+      "zh": "有人正在使用它，等用完再试。",
+      "text": "Alguien lo está usando. Inténtalo cuando termine."
+    },
+    "FloorPlan.Texts.Notes.putBackNoFirst": {
+      "en": "This home has no first place for it.",
+      "zh": "这个家里没有它原来的位置。",
+      "text": "Esta casa no tiene un sitio original para esto."
+    },
+    "FloorPlan.Texts.Notes.putBackFailed": {
+      "en": "It could not be moved back.",
+      "zh": "无法把它移回原处。",
+      "text": "No se pudo devolver a su sitio."
+    },
+    "FloorPlan.Texts.Notes.cantPlace": {
+      "en": "You can't place it there.",
+      "zh": "不能放在那里。",
+      "text": "No puedes colocarlo ahí."
+    },
+    "FloorPlan.Texts.Notes.coversWindow": {
+      "en": "A piece can't cover a window.",
+      "zh": "家具不能挡住窗户。",
+      "text": "Un mueble no puede tapar una ventana."
+    },
+    "FloorPlan.Texts.Notes.tooTall": {
+      "en": "It's too tall for this wall.",
+      "zh": "它太高，这面墙放不下。",
+      "text": "Es demasiado alto para esta pared."
+    },
+    "FloorPlan.Texts.Notes.wallFaces": {
+      "en": "A spot on a wall always faces the room, so it can't be turned.",
+      "zh": "墙上的家具槽位始终朝向房间，无法旋转。",
+      "text": "Un espacio de pared siempre mira hacia la habitación, así que no se puede girar."
+    },
+    "FloorPlan.Texts.Redo": {
+      "en": "Redo",
+      "zh": "重做",
+      "text": "Rehacer"
+    },
+    "FloorPlan.Texts.PutBackButton": {
+      "en": "Put back",
+      "zh": "放回原处",
+      "text": "Devolver a su sitio"
+    },
+    "FloorPlan.Texts.HeightOnFloor": {
+      "en": "Height {0} m, on the floor",
+      "zh": "高度 {0} 米，在地面上",
+      "text": "Altura {0} m, en el suelo"
+    },
+    "FloorPlan.Texts.HeightOnWall": {
+      "en": "Height {0} m, on a wall",
+      "zh": "高度 {0} 米，在墙上",
+      "text": "Altura {0} m, en una pared"
+    },
+    "FloorPlan.Texts.HeightOnFurniture": {
+      "en": "Height {0} m, on other furniture",
+      "zh": "高度 {0} 米，在其他家具上",
+      "text": "Altura {0} m, sobre otro mueble"
+    },
+    "FloorPlan.config.Moving.MoveLights": {
+      "en": "Gives lamps and wall lights a Move button and lets you place them on any wall, floor or ceiling.",
+      "zh": "为灯具和壁灯加上「移动」按钮，可以把它们放到任意墙面、地面或天花板上。",
+      "text": "Da a las lámparas y los apliques de pared un botón «Mover» y te deja colocarlos en cualquier pared, suelo o techo."
+    },
+    "FloorPlan.config.Editor.DragToMove": {
+      "en": "In the spot editor, press on a spot and drag it to move it. It follows the mouse and goes down where you let go. A click without moving still selects it. Set to false to move spots only with the Move button and a click.",
+      "zh": "在家具槽位编辑器中，按住家具槽位拖动即可移动，它会跟着鼠标走，松开时放下。不移动鼠标的单击仍然是选中。设为 false 则只能用「移动」按钮再点击来移动。",
+      "text": "En el editor de espacios, mantén pulsado un espacio y arrástralo para moverlo. Sigue al ratón y se queda donde lo sueltes. Un clic sin mover sigue seleccionándolo. Ponlo en false para mover espacios solo con el botón «Mover» y un clic."
+    },
+    "FloorPlan.config.Editor.SnapCatch": {
+      "en": "While you drag a spot, it lines up with a wall or another spot's edge once it comes this close, in meters.",
+      "zh": "拖动家具槽位时，离墙壁或其他家具槽位的边缘不到这个距离（米）就会自动对齐。",
+      "text": "Mientras arrastras un espacio, se alinea con una pared o con el borde de otro espacio cuando se acerca a esta distancia, en metros."
+    },
+    "FloorPlan.config.Editor.SnapHold": {
+      "en": "While you drag a spot that lined up, it stays lined up until the mouse goes this far past the edge, in meters. Set it a bit higher than SnapCatch.",
+      "zh": "拖动已对齐的家具槽位时，鼠标离开边缘超过这个距离（米）才会脱离对齐。建议比 SnapCatch 稍大。",
+      "text": "Mientras arrastras un espacio que se ha alineado, sigue alineado hasta que el ratón se aleja esta distancia del borde, en metros. Ponlo un poco más alto que SnapCatch."
+    },
+    "FloorPlan.config.Keys.Redo": {
+      "en": "Redoes the last change you undid in the spot editor. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "重做家具槽位编辑器中刚撤销的更改。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Rehace el último cambio que deshiciste en el editor de espacios. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.FixTexts.Relocated": {
+      "en": "{0} piece(s) of furniture moved with their spots.",
+      "zh": "{0} 件家具已随家具槽位移动。",
+      "text": "Muebles movidos con sus espacios: {0}."
+    },
+    "FloorPlan.FixTexts.Displaced": {
+      "en": "Furniture that no longer fits its spot: {0}.",
+      "zh": "不再适合所在家具槽位的家具：{0}。",
+      "text": "Muebles que ya no caben en su espacio: {0}."
+    },
+    "FloorPlan.FixTexts.Kept": {
+      "en": "{0} piece(s) of furniture couldn't be taken out and stayed where they were.",
+      "zh": "{0} 件家具无法取出，留在原位。",
+      "text": "Muebles que no se pudieron sacar y se quedaron donde estaban: {0}."
+    },
+    "FloorPlan.FixTexts.PlaceComma": {
+      "en": ", ",
+      "zh": "，",
+      "text": ", "
+    },
+    "FloorPlan.FixTexts.Places.0": {
+      "en": "{0} into Package Bank",
+      "zh": "{0} 件存入包裹仓库",
+      "text": "{0} a Package Bank"
+    },
+    "FloorPlan.FixTexts.Places.1": {
+      "en": "{0} to the yard",
+      "zh": "{0} 件放到屋外空地",
+      "text": "{0} al patio"
+    },
+    "FloorPlan.FixTexts.Places.2": {
+      "en": "{0} into the shopping bags",
+      "zh": "{0} 件放入购物袋",
+      "text": "{0} a las bolsas de compras"
+    },
+    "FloorPlan.FixTexts.Places.3": {
+      "en": "{0} into your backpack",
+      "zh": "{0} 件放入背包",
+      "text": "{0} a tu mochila"
+    },
+    "FloorPlan.FixTexts.Places.4": {
+      "en": "{0} on the floor by the door",
+      "zh": "{0} 件放在门口地上",
+      "text": "{0} al suelo junto a la puerta"
+    },
+    "FloorPlan.FixTexts.Places.5": {
+      "en": "{0} back where it first stood",
+      "zh": "{0} 件放回最初的位置",
+      "text": "{0} de vuelta a su primer sitio"
+    },
+    "FloorPlan.HomeTexts.WageSlave": {
+      "en": "Wage Slave's home",
+      "zh": "打工仔的家",
+      "text": "Casa del Oficinista"
+    },
+    "FloorPlan.HomeTexts.Student": {
+      "en": "Student's home",
+      "zh": "大学生的家",
+      "text": "Casa de la Universitaria"
+    },
+    "FloorPlan.HomeTexts.WarehouseManager": {
+      "en": "Warehouse Manager's home",
+      "zh": "仓库管理员的家",
+      "text": "Casa del Encargado del almacén"
+    },
+    "FloorPlan.HomeTexts.Veteran": {
+      "en": "Veteran's home",
+      "zh": "退伍军人的家",
+      "text": "Casa del Veterano"
+    },
+    "FloorPlan.Texts.Notes.clickToSelect": {
+      "en": "Click a spot to select it, or add a new one.",
+      "zh": "点击一个家具槽位将其选中，或添加新的家具槽位。",
+      "text": "Haz clic en un espacio para seleccionarlo, o añade uno nuevo."
+    },
+    "FloorPlan.Texts.Notes.notAFloor": {
+      "en": "That is not a floor of your home. Click the floor inside.",
+      "zh": "那里不是家中的地面，请点击屋内地面。",
+      "text": "Eso no es suelo de tu casa. Haz clic en el suelo de dentro."
+    },
+    "FloorPlan.Texts.Notes.selectFirst": {
+      "en": "Select a spot first.",
+      "zh": "请先选中一个家具槽位。",
+      "text": "Selecciona un espacio primero."
+    },
+    "FloorPlan.Texts.Notes.cannotEdit": {
+      "en": "Doors, windows, tower defense spots and extra large spots can't be changed.",
+      "zh": "门、窗、塔防装置槽位和超大槽位无法更改。",
+      "text": "Las puertas, las ventanas, los espacios de defensa y los espacios extragrandes no se pueden cambiar."
+    },
+    "FloorPlan.Texts.Notes.onlySizes": {
+      "en": "Only small, medium and large spots change size.",
+      "zh": "只有小、中、大家具槽位可以更改尺寸。",
+      "text": "Solo los espacios pequeños, medianos y grandes cambian de tamaño."
+    },
+    "FloorPlan.Texts.Notes.selected": {
+      "en": "Spot selected. To move it, click Move to. To nudge or turn it, open Fine tune.",
+      "zh": "已选中家具槽位。要移动它，点「移到」；要微调或旋转它，打开「微调」。",
+      "text": "Espacio seleccionado. Para moverlo, haz clic en «Mover». Para desplazarlo un poco o girarlo, abre «Ajuste fino»."
+    },
+    "FloorPlan.Texts.Notes.added": {
+      "en": "Spot added.",
+      "zh": "已添加家具槽位。",
+      "text": "Espacio añadido."
+    },
+    "FloorPlan.Texts.Notes.moved": {
+      "en": "Spot moved.",
+      "zh": "已移动家具槽位。",
+      "text": "Espacio movido."
+    },
+    "FloorPlan.Texts.Notes.turned": {
+      "en": "Spot turned.",
+      "zh": "已旋转家具槽位。",
+      "text": "Espacio girado."
+    },
+    "FloorPlan.Texts.Notes.resized": {
+      "en": "Size changed.",
+      "zh": "已更改尺寸。",
+      "text": "Tamaño cambiado."
+    },
+    "FloorPlan.Texts.Notes.deleted": {
+      "en": "Spot deleted.",
+      "zh": "已删除家具槽位。",
+      "text": "Espacio eliminado."
+    },
+    "FloorPlan.Texts.Notes.reset": {
+      "en": "Spot reset to default.",
+      "zh": "家具槽位已重置为默认。",
+      "text": "Espacio restablecido."
+    },
+    "FloorPlan.Texts.Notes.nothingToReset": {
+      "en": "This spot has no changes.",
+      "zh": "这个家具槽位没有更改。",
+      "text": "Este espacio no tiene cambios."
+    },
+    "FloorPlan.Texts.Notes.packageBankSpot": {
+      "en": "Package Bank added this spot, so Floor Plan can't change it.",
+      "zh": "这个家具槽位是 Package Bank 添加的，Floor Plan 无法更改。",
+      "text": "Package Bank añadió este espacio, así que Floor Plan no puede cambiarlo."
+    },
+    "FloorPlan.Texts.Notes.unknownSpot": {
+      "en": "Floor Plan can't change this spot.",
+      "zh": "Floor Plan 无法更改这个家具槽位。",
+      "text": "Floor Plan no puede cambiar este espacio."
+    },
+    "FloorPlan.Texts.Notes.resetEverything": {
+      "en": "All spots in this home are back to default. Undo takes it back.",
+      "zh": "这个家的所有家具槽位已重置为默认。点「撤销」可以恢复。",
+      "text": "Todos los espacios de esta casa vuelven a ser los predeterminados. «Deshacer» lo revierte."
+    },
+    "FloorPlan.Texts.Notes.nothingToResetAll": {
+      "en": "No spot in this home has changes.",
+      "zh": "这个家的家具槽位都没有更改。",
+      "text": "Ningún espacio de esta casa tiene cambios."
+    },
+    "FloorPlan.Texts.Notes.undone": {
+      "en": "Undone.",
+      "zh": "已撤销。",
+      "text": "Deshecho."
+    },
+    "FloorPlan.Texts.Notes.nothingToUndo": {
+      "en": "Nothing to undo.",
+      "zh": "没有可撤销的操作。",
+      "text": "Nada que deshacer."
+    },
+    "FloorPlan.Texts.Notes.notSaved": {
+      "en": "Could not save the layout file. See BepInEx/floor-plan.log.",
+      "zh": "无法保存布局文件，详见 BepInEx/floor-plan.log。",
+      "text": "No se pudo guardar el archivo de distribución. Consulta BepInEx/floor-plan.log."
+    },
+    "FloorPlan.Texts.Notes.slid": {
+      "en": "Spot slid until it touched.",
+      "zh": "家具槽位已滑动到贴紧为止。",
+      "text": "Espacio deslizado hasta tocar."
+    },
+    "FloorPlan.Texts.Notes.alreadyTouching": {
+      "en": "The spot already touches something on that side.",
+      "zh": "家具槽位这一侧已经贴紧了。",
+      "text": "El espacio ya toca algo por ese lado."
+    },
+    "FloorPlan.Texts.Notes.nothingAhead": {
+      "en": "There is nothing in that direction for the spot to slide up to.",
+      "zh": "这个方向没有可以贴靠的东西。",
+      "text": "En esa dirección no hay nada hasta lo que deslizar el espacio."
+    },
+    "FloorPlan.Texts.Notes.addedBeside": {
+      "en": "New spot added beside the last one and selected. Press again to add another.",
+      "zh": "已在旁边添加新的家具槽位并选中。再按一次可继续添加。",
+      "text": "Espacio nuevo añadido junto al último y seleccionado. Pulsa de nuevo para añadir otro."
+    },
+    "FloorPlan.Texts.Notes.alignClickSpot": {
+      "en": "Click the spot to line it up with, or Cancel.",
+      "zh": "点击要对齐的家具槽位，或点「取消」。",
+      "text": "Haz clic en el espacio con el que quieres alinearlo, o en «Cancelar»."
+    },
+    "FloorPlan.Texts.Notes.alignClickOther": {
+      "en": "Click a different spot to line it up with.",
+      "zh": "请点击另一个家具槽位来对齐。",
+      "text": "Haz clic en otro espacio distinto para alinearlo."
+    },
+    "FloorPlan.Texts.Notes.aligned": {
+      "en": "Spot lined up. It faces the same way and its edges are in line.",
+      "zh": "家具槽位已对齐，朝向相同，边缘对齐。",
+      "text": "Espacio alineado. Mira hacia el mismo lado y sus bordes están en línea."
+    },
+    "FloorPlan.Texts.Notes.noProblems": {
+      "en": "No problems found on this floor.",
+      "zh": "这一层没有发现问题。",
+      "text": "No se encontraron problemas en esta planta."
+    },
+    "FloorPlan.Texts.Notes.checkFirst": {
+      "en": "Click Check floor first.",
+      "zh": "请先点「检查楼层」。",
+      "text": "Haz clic primero en «Revisar planta»."
+    },
+    "FloorPlan.Texts.Notes.problemShown": {
+      "en": "The spot with the problem is selected.",
+      "zh": "已选中有问题的家具槽位。",
+      "text": "El espacio con el problema está seleccionado."
+    },
+    "FloorPlan.Texts.Notes.snapOn": {
+      "en": "Snap is on: spots you add or move line up with walls and nearby spots.",
+      "zh": "吸附已开启：添加或移动的家具槽位会与墙壁和附近的家具槽位对齐。",
+      "text": "Imán activado: los espacios que añades o mueves se alinean con las paredes y los espacios cercanos."
+    },
+    "FloorPlan.Texts.Notes.snapOff": {
+      "en": "Snap is off: spots go exactly where you click.",
+      "zh": "吸附已关闭：家具槽位会放在点击的位置。",
+      "text": "Imán desactivado: los espacios van justo donde haces clic."
+    },
+    "FloorPlan.Texts.Notes.homeFull": {
+      "en": "This home already has 999 new spots, the most Floor Plan can add. Delete one to add another.",
+      "zh": "这个家新增的家具槽位已达上限 999 个。删除一个后才能再添加。",
+      "text": "Esta casa ya tiene 999 espacios nuevos, el máximo que Floor Plan puede añadir. Elimina uno para añadir otro."
+    },
+    "FloorPlan.Texts.Notes.onLocked": {
+      "en": "That would put the spot on top of a locked spot. Pick another place.",
+      "zh": "这样会与一个未解锁的家具槽位重叠，请换个位置。",
+      "text": "Eso pondría el espacio encima de un espacio bloqueado. Elige otro sitio."
+    },
+    "FloorPlan.Texts.Notes.bought": {
+      "en": "Spot unlocked.",
+      "zh": "家具槽位已解锁。",
+      "text": "Espacio desbloqueado."
+    },
+    "FloorPlan.Texts.Notes.buyFailed": {
+      "en": "The unlock didn't go through. See BepInEx/floor-plan.log.",
+      "zh": "解锁失败，详见 BepInEx/floor-plan.log。",
+      "text": "No se pudo desbloquear. Consulta BepInEx/floor-plan.log."
+    },
+    "FloorPlan.Texts.Notes.boughtStillLocked": {
+      "en": "Talent learned, but the spot is still locked. See BepInEx/floor-plan.log.",
+      "zh": "已学会天赋，但家具槽位仍未解锁，详见 BepInEx/floor-plan.log。",
+      "text": "Talento aprendido, pero el espacio sigue bloqueado. Consulta BepInEx/floor-plan.log."
+    },
+    "FloorPlan.Texts.Notes.notBuyable": {
+      "en": "This spot can't be unlocked right now.",
+      "zh": "这个家具槽位现在无法解锁。",
+      "text": "Este espacio no se puede desbloquear ahora mismo."
+    },
+    "FloorPlan.Texts.Notes.presetPicked": {
+      "en": "Preset picked. Load sets your spots to match it. Update saves your spots into it.",
+      "zh": "已选择预设。点「载入」按预设摆放家具槽位，点「更新」把当前的家具槽位存入预设。",
+      "text": "Preajuste elegido. «Cargar» pone tus espacios como los del preajuste. «Actualizar» guarda tus espacios en él."
+    },
+    "FloorPlan.Texts.Notes.presetLoaded": {
+      "en": "Preset loaded. Undo takes it back.",
+      "zh": "已载入预设。点「撤销」可以恢复。",
+      "text": "Preajuste cargado. «Deshacer» lo revierte."
+    },
+    "FloorPlan.Texts.Notes.presetLoadedSome": {
+      "en": "Preset loaded, but some of its spots were left out because they would sit on a locked spot. Undo takes it back.",
+      "zh": "已载入预设，但部分家具槽位会与未解锁的家具槽位重叠，已略过。点「撤销」可以恢复。",
+      "text": "Preajuste cargado, pero algunos de sus espacios se dejaron fuera porque quedarían sobre un espacio bloqueado. «Deshacer» lo revierte."
+    },
+    "FloorPlan.Texts.Notes.presetCreated": {
+      "en": "Preset saved from your current spots.",
+      "zh": "已用当前的家具槽位保存预设。",
+      "text": "Preajuste guardado con tus espacios actuales."
+    },
+    "FloorPlan.Texts.Notes.presetUpdated": {
+      "en": "Preset updated with your current spots.",
+      "zh": "已用当前的家具槽位更新预设。",
+      "text": "Preajuste actualizado con tus espacios actuales."
+    },
+    "FloorPlan.Texts.Notes.presetNameBad": {
+      "en": "Type a name for the preset, up to 40 letters, without \\ / : * ? \" < > |.",
+      "zh": "请输入预设名称，最多 40 个字，不能包含 \\ / : * ? \" < > |。",
+      "text": "Escribe un nombre para el preajuste, de hasta 40 letras, sin \\ / : * ? \" < > |."
+    },
+    "FloorPlan.Texts.Notes.presetNameTaken": {
+      "en": "There is already a preset with that name. Pick it and click Update to save over it.",
+      "zh": "已有同名预设。选中它后点「更新」即可覆盖。",
+      "text": "Ya hay un preajuste con ese nombre. Elígelo y haz clic en «Actualizar» para sobrescribirlo."
+    },
+    "FloorPlan.Texts.Notes.presetPickFirst": {
+      "en": "Pick a preset first.",
+      "zh": "请先选择一个预设。",
+      "text": "Elige un preajuste primero."
+    },
+    "FloorPlan.Texts.Notes.presetUnreadable": {
+      "en": "Could not read that preset. See BepInEx/floor-plan.log.",
+      "zh": "无法读取这个预设，详见 BepInEx/floor-plan.log。",
+      "text": "No se pudo leer ese preajuste. Consulta BepInEx/floor-plan.log."
+    },
+    "FloorPlan.Texts.Notes.presetNotSaved": {
+      "en": "Could not save the preset. See BepInEx/floor-plan.log.",
+      "zh": "无法保存预设，详见 BepInEx/floor-plan.log。",
+      "text": "No se pudo guardar el preajuste. Consulta BepInEx/floor-plan.log."
+    },
+    "FloorPlan.Texts.Notes.placeHint": {
+      "en": "Click a wall, the floor or the ceiling to set it down, then click it again to place it. {0} Not every piece can go everywhere.",
+      "zh": "点击墙面、地面或天花板放下它，再点一次即可放置。{0}并非每件家具都能放在所有地方。",
+      "text": "Haz clic en una pared, el suelo o el techo para ponerlo ahí, y haz clic en él otra vez para colocarlo. {0} No todos los muebles pueden ir en cualquier sitio."
+    },
+    "FloorPlan.Texts.Notes.placedOverlapping": {
+      "en": "It overlaps other furniture.",
+      "zh": "它与其他家具重叠。",
+      "text": "Se superpone a otros muebles."
+    },
+    "FloorPlan.Texts.Notes.placedNoStand": {
+      "en": "There's nowhere to stand in front of it, so you may not be able to use it.",
+      "zh": "它前面没有可以站的地方，可能无法使用。",
+      "text": "No hay sitio para ponerse delante, así que quizá no puedas usarlo."
+    },
+    "FloorPlan.Texts.Notes.cantReach": {
+      "en": "You couldn't open it there. There's nowhere to stand in front of it.",
+      "zh": "放在那里就打不开了，它前面没有可以站的地方。",
+      "text": "Ahí no podrías abrirlo. No hay sitio para ponerse delante."
+    },
+    "FloorPlan.Texts.Notes.clickToPlace": {
+      "en": "Click where the new spot goes.",
+      "zh": "点击新家具槽位要放的位置。",
+      "text": "Haz clic donde va el espacio nuevo."
+    },
+    "FloorPlan.Texts.Notes.clickToMove": {
+      "en": "Click where the spot goes.",
+      "zh": "点击家具槽位的新位置。",
+      "text": "Haz clic donde va el espacio."
+    },
+    "FloorPlan.Texts.Notes.clickTheFloor": {
+      "en": "Click where it goes, or Cancel.",
+      "zh": "请点击要放的位置，或点「取消」。",
+      "text": "Haz clic donde va, o en «Cancelar»."
+    },
+    "FloorPlan.Texts.ProblemNames.Overlap": {
+      "en": "overlaps another spot",
+      "zh": "与另一个家具槽位重叠",
+      "text": "se superpone a otro espacio"
+    },
+    "FloorPlan.Texts.ProblemNames.InWall": {
+      "en": "reaches into a wall",
+      "zh": "伸进了墙里",
+      "text": "se mete en una pared"
+    },
+    "FloorPlan.Texts.ProblemNames.Doorway": {
+      "en": "stands in a doorway",
+      "zh": "挡住了门口",
+      "text": "está en el paso de una puerta"
+    },
+    "FloorPlan.Texts.ProblemNames.Unreachable": {
+      "en": "can't be walked up to",
+      "zh": "人走不到它跟前",
+      "text": "no tiene forma de acercarse a él"
+    },
+    "FloorPlan.Texts.ProblemNames.CutOff": {
+      "en": "is cut off from the other doors and stairs",
+      "zh": "与其他门和楼梯之间的路被堵住了",
+      "text": "está aislado de las demás puertas y escaleras"
+    },
+    "FloorPlan.Texts.ProblemNames.Narrow": {
+      "en": "has a gap beside it too narrow to walk through",
+      "zh": "旁边的空隙太窄，无法通过",
+      "text": "tiene al lado un hueco demasiado estrecho para pasar"
+    },
+    "FloorPlan.Texts.SlotTypeNames.1": {
+      "en": "Small",
+      "zh": "小",
+      "text": "Pequeño"
+    },
+    "FloorPlan.Texts.SlotTypeNames.2": {
+      "en": "Medium",
+      "zh": "中",
+      "text": "Media"
+    },
+    "FloorPlan.Texts.SlotTypeNames.3": {
+      "en": "Large",
+      "zh": "大",
+      "text": "Grande"
+    },
+    "FloorPlan.Texts.SlotTypeNames.4": {
+      "en": "Wall-Hanging",
+      "zh": "挂壁",
+      "text": "De pared"
+    },
+    "FloorPlan.Texts.SlotTypeNames.5": {
+      "en": "Central",
+      "zh": "中央",
+      "text": "Central"
+    },
+    "FloorPlan.Texts.SlotTypeNames.6": {
+      "en": "Tabletop",
+      "zh": "桌上",
+      "text": "De sobremesa"
+    },
+    "FloorPlan.Texts.SlotTypeNames.7": {
+      "en": "Bed",
+      "zh": "床",
+      "text": "Cama"
+    },
+    "FloorPlan.Texts.SlotTypeNames.8": {
+      "en": "Door",
+      "zh": "门",
+      "text": "Puerta"
+    },
+    "FloorPlan.Texts.SlotTypeNames.9": {
+      "en": "Window",
+      "zh": "窗",
+      "text": "Ventana"
+    },
+    "FloorPlan.Texts.SlotTypeNames.10": {
+      "en": "Tower Defense Device",
+      "zh": "塔防装置",
+      "text": "Dispositivo defensivo"
+    },
+    "FloorPlan.Texts.SlotTypeNames.11": {
+      "en": "Extra Large",
+      "zh": "超大",
+      "text": "Extragrande"
+    },
+    "FloorPlan.Texts.Title": {
+      "en": "Floor Plan",
+      "zh": "户型规划",
+      "text": "Floor Plan"
+    },
+    "FloorPlan.Texts.OpenEditor": {
+      "en": "Edit spots",
+      "zh": "编辑家具槽位",
+      "text": "Editar espacios"
+    },
+    "FloorPlan.Texts.CloseEditor": {
+      "en": "Done",
+      "zh": "完成",
+      "text": "Listo"
+    },
+    "FloorPlan.Texts.UnknownHome": {
+      "en": "Floor Plan doesn't support this character's home.",
+      "zh": "户型规划不支持这个角色的家。",
+      "text": "Floor Plan no es compatible con la casa de este personaje."
+    },
+    "FloorPlan.Texts.AddNew": {
+      "en": "Add a spot",
+      "zh": "添加家具槽位",
+      "text": "Añadir un espacio"
+    },
+    "FloorPlan.Texts.Selection": {
+      "en": "Selected spot",
+      "zh": "选中的家具槽位",
+      "text": "Espacio seleccionado"
+    },
+    "FloorPlan.Texts.NoneSelected": {
+      "en": "None selected",
+      "zh": "未选中",
+      "text": "Ninguno seleccionado"
+    },
+    "FloorPlan.Texts.NewSpot": {
+      "en": "new",
+      "zh": "新增",
+      "text": "nuevo"
+    },
+    "FloorPlan.Texts.ChangedSpot": {
+      "en": "changed",
+      "zh": "已更改",
+      "text": "cambiado"
+    },
+    "FloorPlan.Texts.GameSpot": {
+      "en": "unchanged",
+      "zh": "未更改",
+      "text": "sin cambios"
+    },
+    "FloorPlan.Texts.Where": {
+      "en": "{0}, room {1}",
+      "zh": "{0}，房间 {1}",
+      "text": "{0}, habitación {1}"
+    },
+    "FloorPlan.Texts.Position": {
+      "en": "x {0}  y {1}  z {2}",
+      "zh": "x {0}  y {1}  z {2}",
+      "text": "x {0}  y {1}  z {2}"
+    },
+    "FloorPlan.Texts.Turn.One": {
+      "en": "turned {0} degree",
+      "zh": "旋转 {0} 度",
+      "text": "girado {0} grado"
+    },
+    "FloorPlan.Texts.Turn.Many": {
+      "en": "turned {0} degrees",
+      "zh": "旋转 {0} 度",
+      "text": "girado {0} grados",
+      "counts": {
+        "one": "girado {0} grado",
+        "other": "girado {0} grados"
+      }
+    },
+    "FloorPlan.Texts.Step": {
+      "en": "Step",
+      "zh": "步长",
+      "text": "Paso"
+    },
+    "FloorPlan.Texts.Left": {
+      "en": "Left",
+      "zh": "左",
+      "text": "Izquierda"
+    },
+    "FloorPlan.Texts.Right": {
+      "en": "Right",
+      "zh": "右",
+      "text": "Derecha"
+    },
+    "FloorPlan.Texts.Forward": {
+      "en": "Away",
+      "zh": "远",
+      "text": "Lejos"
+    },
+    "FloorPlan.Texts.Back": {
+      "en": "Near",
+      "zh": "近",
+      "text": "Cerca"
+    },
+    "FloorPlan.Texts.Up": {
+      "en": "Up",
+      "zh": "上",
+      "text": "Arriba"
+    },
+    "FloorPlan.Texts.Down": {
+      "en": "Down",
+      "zh": "下",
+      "text": "Abajo"
+    },
+    "FloorPlan.Texts.TurnLeft": {
+      "en": "Turn left",
+      "zh": "左转",
+      "text": "Girar a la izquierda"
+    },
+    "FloorPlan.Texts.TurnRight": {
+      "en": "Turn right",
+      "zh": "右转",
+      "text": "Girar a la derecha"
+    },
+    "FloorPlan.Texts.MoveTo": {
+      "en": "Move to",
+      "zh": "移到",
+      "text": "Mover"
+    },
+    "FloorPlan.Texts.Cancel": {
+      "en": "Cancel",
+      "zh": "取消",
+      "text": "Cancelar"
+    },
+    "FloorPlan.Texts.Size": {
+      "en": "Size",
+      "zh": "尺寸",
+      "text": "Tamaño"
+    },
+    "FloorPlan.Texts.Delete": {
+      "en": "Delete",
+      "zh": "删除",
+      "text": "Eliminar"
+    },
+    "FloorPlan.Texts.ResetSpot": {
+      "en": "Reset",
+      "zh": "重置",
+      "text": "Restablecer"
+    },
+    "FloorPlan.Texts.ResetAll": {
+      "en": "Reset all",
+      "zh": "全部重置",
+      "text": "Restablecer todo"
+    },
+    "FloorPlan.Texts.ResetAllAsk": {
+      "en": "Reset every spot in this home, on all floors? Spots you added are deleted, and furniture on them is packed up when you click Done. Undo takes it back.",
+      "zh": "要重置这个家所有楼层的家具槽位吗？你添加的家具槽位会被删除，上面的家具会在你点「完成」时打包收走。点「撤销」可以恢复。",
+      "text": "¿Restablecer todos los espacios de esta casa, en todas las plantas? Los espacios que añadiste se eliminan, y los muebles que tengan se empaquetan cuando haces clic en «Listo». «Deshacer» lo revierte."
+    },
+    "FloorPlan.Texts.Undo": {
+      "en": "Undo",
+      "zh": "撤销",
+      "text": "Deshacer"
+    },
+    "FloorPlan.Texts.Deselect": {
+      "en": "Deselect",
+      "zh": "取消选中",
+      "text": "Deseleccionar"
+    },
+    "FloorPlan.Texts.Summary": {
+      "en": "{0} new, {1} changed. Saved to {2}",
+      "zh": "新增 {0} 个，更改 {1} 个。已保存到 {2}",
+      "text": "Nuevos: {0}, cambiados: {1}. Guardado en {2}"
+    },
+    "FloorPlan.Texts.NotLive": {
+      "en": "Changes work in the game right away, and furniture moves with its spot. Furniture that no longer fits its spot is taken out when you click Done or leave Layout.",
+      "zh": "更改会立即在游戏中生效，家具会随家具槽位移动。不再适合所在家具槽位的家具会在点「完成」或离开「布局」界面时取出。",
+      "text": "Los cambios funcionan en el juego al momento, y los muebles se mueven con su espacio. Los muebles que ya no caben en su espacio se sacan cuando haces clic en «Listo» o sales de «Distribución»."
+    },
+    "FloorPlan.Texts.StepHints.One press moves 1 cm (a tenth of a grid square) or turns 1 degree.": {
+      "en": "One press moves 1 cm (a tenth of a grid square) or turns 1 degree.",
+      "zh": "每按一次移动 1 厘米（网格一格的十分之一），或旋转 1 度。",
+      "text": "Cada pulsación mueve 1 cm (una décima de casilla) o gira 1 grado."
+    },
+    "FloorPlan.Texts.StepHints.One press moves 10 cm (one grid square) or turns 15 degrees.": {
+      "en": "One press moves 10 cm (one grid square) or turns 15 degrees.",
+      "zh": "每按一次移动 10 厘米（网格一格），或旋转 15 度。",
+      "text": "Cada pulsación mueve 10 cm (una casilla) o gira 15 grados."
+    },
+    "FloorPlan.Texts.StepHints.One press moves 1 m (ten grid squares) or turns 90 degrees.": {
+      "en": "One press moves 1 m (ten grid squares) or turns 90 degrees.",
+      "zh": "每按一次移动 1 米（网格十格），或旋转 90 度。",
+      "text": "Cada pulsación mueve 1 m (diez casillas) o gira 90 grados."
+    },
+    "FloorPlan.Texts.FineTune": {
+      "en": "Fine tune",
+      "zh": "微调",
+      "text": "Ajuste fino"
+    },
+    "FloorPlan.Texts.PieceTitle": {
+      "en": "Placing furniture",
+      "zh": "放置家具",
+      "text": "Colocar muebles"
+    },
+    "FloorPlan.Texts.PlaceHere": {
+      "en": "Place here",
+      "zh": "放在这里",
+      "text": "Colocar aquí"
+    },
+    "FloorPlan.Texts.PieceFollows": {
+      "en": "Click where you want it. Before you place it, you can move and turn it with the keys or the buttons here.",
+      "zh": "点击想放的位置。放置前可以用按键或这里的按钮移动和旋转它。",
+      "text": "Haz clic donde lo quieras. Antes de colocarlo, puedes moverlo y girarlo con las teclas o con los botones de aquí."
+    },
+    "FloorPlan.Texts.PlacingKeys": {
+      "en": "Move: {0}. Turn: {1}. Height: {2}. Ceiling: {3}.",
+      "zh": "移动：{0}。旋转：{1}。高度：{2}。天花板：{3}。",
+      "text": "Mover: {0}. Girar: {1}. Altura: {2}. Techo: {3}."
+    },
+    "FloorPlan.Texts.ArrowKeys": {
+      "en": "arrow keys",
+      "zh": "方向键",
+      "text": "teclas de flecha"
+    },
+    "FloorPlan.Texts.PlacingStep": {
+      "en": "One press moves {0} cm or turns {1} degrees.",
+      "zh": "每按一次移动 {0} 厘米，或旋转 {1} 度。",
+      "text": "Cada pulsación mueve {0} cm o gira {1} grados."
+    },
+    "FloorPlan.Texts.PieceIsSet": {
+      "en": "Click it again or press Place here to place it. Click somewhere else to move it there.",
+      "zh": "再次点击它，或点「放在这里」即可放置。点击其他位置可把它移到那里。",
+      "text": "Haz clic en él otra vez o pulsa «Colocar aquí» para colocarlo. Haz clic en otro sitio para moverlo allí."
+    },
+    "FloorPlan.Texts.Locked": {
+      "en": "Locked",
+      "zh": "未解锁",
+      "text": "Bloqueado"
+    },
+    "FloorPlan.Texts.LockedNotForSale": {
+      "en": "Locked. No talent opens this spot. If the Layout screen shows a price on it, you can buy it there with Survival Points. If not, it opens when this part of your home opens up.",
+      "zh": "未解锁。没有天赋可以解锁这个家具槽位。如果「布局」界面上显示了它的价格，可以在那里用生存点购买；否则它会随家中这一部分开放而解锁。",
+      "text": "Bloqueado. Ningún talento abre este espacio. Si la pantalla «Distribución» muestra un precio en él, puedes comprarlo allí con Puntos de supervivencia. Si no, se abre cuando se abra esta parte de tu casa."
+    },
+    "FloorPlan.Texts.LockedShownOnly": {
+      "en": "Locked. The talent {0} ({1} Planning Points) opens it. That talent is no longer on the talent screen, but with the BuyInEditor setting on you can learn it here.",
+      "zh": "未解锁。天赋「{0}」（{1} 信念点）可以解锁它。天赋界面上已经没有这个天赋，打开 BuyInEditor 设置后可以在这里学会。",
+      "text": "Bloqueado. Lo abre el talento {0} ({1} puntos de convicción). Ese talento ya no está en la pantalla de talentos, pero con el ajuste BuyInEditor activado puedes aprenderlo aquí."
+    },
+    "FloorPlan.Texts.LockedBuyable": {
+      "en": "Locked. The talent {0} unlocks it.",
+      "zh": "未解锁。天赋「{0}」可以解锁它。",
+      "text": "Bloqueado. Lo desbloquea el talento {0}."
+    },
+    "FloorPlan.Texts.LockedTooFew": {
+      "en": "Locked. The talent {0} costs {1} Planning Points, and you have {2}.",
+      "zh": "未解锁。天赋「{0}」需要 {1} 信念点，你现在有 {2}。",
+      "text": "Bloqueado. El talento {0} cuesta {1} puntos de convicción, y tienes {2}."
+    },
+    "FloorPlan.Texts.LockedNeedsTalents": {
+      "en": "Locked. The talent {0} needs other talents learned first. Unlock this home's other locked spots here first. Spots bought with Survival Points don't count, because buying a spot doesn't learn its talent.",
+      "zh": "未解锁。天赋「{0}」需要先学会其他天赋。请先在这里解锁家中其他未解锁的家具槽位。用生存点购买的家具槽位不算，因为购买不会学会对应的天赋。",
+      "text": "Bloqueado. El talento {0} requiere aprender antes otros talentos. Desbloquea primero aquí los demás espacios bloqueados de esta casa. Los espacios comprados con Puntos de supervivencia no cuentan, porque comprar un espacio no enseña su talento."
+    },
+    "FloorPlan.Texts.LockedOwned": {
+      "en": "Still locked, even though you have the talent {0}.",
+      "zh": "仍未解锁，虽然你已拥有天赋「{0}」。",
+      "text": "Sigue bloqueado, aunque tienes el talento {0}."
+    },
+    "FloorPlan.Texts.BuyFor": {
+      "en": "Unlock for {0} Planning Points",
+      "zh": "花费 {0} 信念点解锁",
+      "text": "Desbloquear por {0} puntos de convicción"
+    },
+    "FloorPlan.Texts.PresetsTitle": {
+      "en": "Presets",
+      "zh": "预设",
+      "text": "Preajustes"
+    },
+    "FloorPlan.Texts.NoPresets": {
+      "en": "No presets for this home yet. Type a name and click Save as new.",
+      "zh": "这个家还没有预设。输入名称后点「另存为新预设」。",
+      "text": "Aún no hay preajustes para esta casa. Escribe un nombre y haz clic en «Guardar como nuevo»."
+    },
+    "FloorPlan.Texts.LoadPreset": {
+      "en": "Load",
+      "zh": "载入",
+      "text": "Cargar"
+    },
+    "FloorPlan.Texts.UpdatePreset": {
+      "en": "Update",
+      "zh": "更新",
+      "text": "Actualizar"
+    },
+    "FloorPlan.Texts.NewPreset": {
+      "en": "Save as new",
+      "zh": "另存为新预设",
+      "text": "Guardar como nuevo"
+    },
+    "FloorPlan.Texts.PresetName": {
+      "en": "Preset name",
+      "zh": "预设名称",
+      "text": "Nombre del preajuste"
+    },
+    "FloorPlan.Texts.PresetHint": {
+      "en": "Presets are saved in {0}",
+      "zh": "预设保存在 {0}",
+      "text": "Los preajustes se guardan en {0}"
+    },
+    "FloorPlan.Texts.SlideTo": {
+      "en": "Slide until it touches",
+      "zh": "滑动到贴紧",
+      "text": "Deslizar hasta tocar"
+    },
+    "FloorPlan.Texts.AddBeside": {
+      "en": "Add beside",
+      "zh": "在旁边添加",
+      "text": "Añadir al lado"
+    },
+    "FloorPlan.Texts.InFront": {
+      "en": "In front",
+      "zh": "前方",
+      "text": "Delante"
+    },
+    "FloorPlan.Texts.LineUp": {
+      "en": "Line up with",
+      "zh": "对齐到",
+      "text": "Alinear con"
+    },
+    "FloorPlan.Texts.CheckFloor": {
+      "en": "Check floor",
+      "zh": "检查楼层",
+      "text": "Revisar planta"
+    },
+    "FloorPlan.Texts.NextProblem": {
+      "en": "Next problem",
+      "zh": "下一个问题",
+      "text": "Siguiente problema"
+    },
+    "FloorPlan.Texts.SnapIsOn": {
+      "en": "Snap: on",
+      "zh": "吸附：开",
+      "text": "Imán: sí"
+    },
+    "FloorPlan.Texts.SnapIsOff": {
+      "en": "Snap: off",
+      "zh": "吸附：关",
+      "text": "Imán: no"
+    },
+    "FloorPlan.Texts.ProblemLine": {
+      "en": "Problem {0} of {1}: this {2} spot {3}.",
+      "zh": "问题 {0}/{1}：这个{2}家具槽位{3}。",
+      "text": "Problema {0} de {1}: este espacio ({2}) {3}."
+    },
+    "FloorPlan.Texts.GapHint.One": {
+      "en": "Red floor between spots is too narrow to walk through (under {0} square). Your character can't reach furniture behind it.",
+      "zh": "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。",
+      "text": "El suelo en rojo entre espacios es demasiado estrecho para pasar (menos de {0} casilla). Tu personaje no puede llegar a los muebles que hay detrás."
+    },
+    "FloorPlan.Texts.GapHint.Many": {
+      "en": "Red floor between spots is too narrow to walk through (under {0} squares). Your character can't reach furniture behind it.",
+      "zh": "家具槽位之间的红色区域太窄，无法通过（不足 {0} 格）。角色无法走到其后的家具。",
+      "text": "El suelo en rojo entre espacios es demasiado estrecho para pasar (menos de {0} casillas). Tu personaje no puede llegar a los muebles que hay detrás.",
+      "counts": {
+        "one": "El suelo en rojo entre espacios es demasiado estrecho para pasar (menos de {0} casilla). Tu personaje no puede llegar a los muebles que hay detrás.",
+        "other": "El suelo en rojo entre espacios es demasiado estrecho para pasar (menos de {0} casillas). Tu personaje no puede llegar a los muebles que hay detrás."
+      }
+    },
+    "FloorPlan.about.Description": {
+      "en": "Adds a spot editor to the game's Layout screen. Add new furniture spots to your home, move the game's spots by the centimeter, and change their size between small, medium and large. You can put furniture on any spot, and a setting lets you move things that have no Move button. Each home keeps its own layout file. Changes work in the game right away, and furniture moves with its spot. Furniture on a spot you delete goes to Package Bank, the yard, the shopping bags, your backpack or the floor by the door.",
+      "zh": "在游戏「布局」界面中加入家具槽位编辑器。可以为家中添加新的家具槽位，按厘米精确移动游戏原有的家具槽位，并在小、中、大之间更改尺寸。家具可以放到任意槽位上，还有一项设置可以移动没有「移动」按钮的物件。每个家各有自己的布局文件。更改立即在游戏中生效，家具会随家具槽位移动。删除槽位后，上面的家具会放入包裹仓库、屋外空地、购物袋、背包或门口地上。",
+      "text": "Añade un editor de espacios a la pantalla «Distribución» del juego. Añade espacios nuevos para muebles en tu casa, mueve los espacios del juego centímetro a centímetro y cambia su tamaño entre pequeño, mediano y grande. Puedes poner muebles en cualquier espacio, y un ajuste te deja mover cosas que no tienen botón «Mover». Cada casa guarda su propio archivo de distribución. Los cambios funcionan en el juego al momento, y los muebles se mueven con su espacio. Los muebles de un espacio que elimines van a Package Bank, al patio, a las bolsas de compras, a tu mochila o al suelo junto a la puerta."
+    },
+    "FloorPlan.config.Editor.Enabled": {
+      "en": "Show the Floor Plan panel on the right of the game's Layout screen. Its Edit spots button opens the spot editor. Set to false to hide the panel.",
+      "zh": "在游戏「布局」界面右侧显示户型规划面板，点「编辑家具槽位」打开家具槽位编辑器。设为 false 则隐藏面板。",
+      "text": "Muestra el panel de Floor Plan a la derecha de la pantalla «Distribución» del juego. Su botón «Editar espacios» abre el editor de espacios. Ponlo en false para ocultar el panel."
+    },
+    "FloorPlan.config.Keys.NudgeLeft": {
+      "en": "Moves the selected spot left, as seen from the camera. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向左移动（以镜头方向为准）。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Mueve el espacio seleccionado a la izquierda, visto desde la cámara. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.NudgeRight": {
+      "en": "Moves the selected spot right, as seen from the camera. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向右移动（以镜头方向为准）。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Mueve el espacio seleccionado a la derecha, visto desde la cámara. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.NudgeAway": {
+      "en": "Moves the selected spot away from the camera. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向远离镜头的方向移动。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Aleja de la cámara el espacio seleccionado. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.NudgeNear": {
+      "en": "Moves the selected spot toward the camera. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向靠近镜头的方向移动。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Acerca a la cámara el espacio seleccionado. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.NudgeUp": {
+      "en": "Moves the selected spot up. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向上移动。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Sube el espacio seleccionado. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.NudgeDown": {
+      "en": "Moves the selected spot down. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向下移动。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Baja el espacio seleccionado. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.TurnLeft": {
+      "en": "Turns the selected spot to the left. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向左旋转。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Gira a la izquierda el espacio seleccionado. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.TurnRight": {
+      "en": "Turns the selected spot to the right. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向右旋转。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Gira a la derecha el espacio seleccionado. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Editor.ShowGrid": {
+      "en": "While a spot is selected in the spot editor, draw a grid on the floor around it. Each square is one 10 cm step, and every fifth line is thicker.",
+      "zh": "在家具槽位编辑器中选中家具槽位时，在其周围的地面上显示网格。每格为一步，即 10 厘米，每隔五条线有一条加粗。",
+      "text": "Mientras hay un espacio seleccionado en el editor de espacios, dibuja una cuadrícula en el suelo a su alrededor. Cada casilla es un paso de 10 cm, y una de cada cinco líneas es más gruesa."
+    },
+    "FloorPlan.config.Editor.MinWalkGap": {
+      "en": "In the spot editor, floor between two spots shows red when the gap is narrower than this, in meters, because your character can't walk through it. 0.5 is five grid squares. Set to 0 to turn the red off.",
+      "zh": "在家具槽位编辑器中，两个家具槽位之间的间隙小于此值（米）时显示为红色，因为角色无法通过。0.5 即网格五格。设为 0 则关闭红色提示。",
+      "text": "En el editor de espacios, el suelo entre dos espacios se ve rojo cuando el hueco es más estrecho que esto, en metros, porque tu personaje no puede pasar por él. 0.5 son cinco casillas de la cuadrícula. Ponlo en 0 para quitar el rojo."
+    },
+    "FloorPlan.config.Keys.Undo": {
+      "en": "Undoes the last change in the spot editor. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "撤销家具槽位编辑器中的上一步更改。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Deshace el último cambio en el editor de espacios. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Editor.Snap": {
+      "en": "In the spot editor, a spot you add or move with a click lines up as it goes down: near a wall it turns its back to the wall and goes flush, and it lines up with the edges of walls and spots near it. A box on the floor shows where it will land. The panel's Snap button changes this too. Set to false to put spots exactly where you click.",
+      "zh": "在家具槽位编辑器中，点击添加或移动的家具槽位放下时会自动对齐：靠近墙壁时背靠墙壁并贴紧，并与附近墙壁和家具槽位的边缘对齐。会显示一个方框标出放置位置。面板上的「吸附」按钮也可切换此项。设为 false 则放在点击的确切位置。",
+      "text": "En el editor de espacios, un espacio que añades o mueves con un clic se alinea al colocarse: cerca de una pared se pone de espaldas a ella y queda pegado, y se alinea con los bordes de las paredes y los espacios cercanos. Un recuadro en el suelo muestra dónde quedará. El botón «Imán» del panel también cambia esto. Ponlo en false para poner los espacios justo donde haces clic."
+    },
+    "FloorPlan.config.Keys.SlideLeft": {
+      "en": "Slides the selected spot left, as seen from the camera, until it touches a wall or another spot. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向左滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Desliza el espacio seleccionado a la izquierda, visto desde la cámara, hasta que toca una pared u otro espacio. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.SlideRight": {
+      "en": "Slides the selected spot right, as seen from the camera, until it touches a wall or another spot. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向右滑动（以镜头方向为准），直到贴紧墙壁或其他家具槽位。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Desliza el espacio seleccionado a la derecha, visto desde la cámara, hasta que toca una pared u otro espacio. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.SlideAway": {
+      "en": "Slides the selected spot away from the camera until it touches a wall or another spot. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向远离镜头的方向滑动，直到贴紧墙壁或其他家具槽位。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Desliza el espacio seleccionado alejándolo de la cámara hasta que toca una pared u otro espacio. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.SlideNear": {
+      "en": "Slides the selected spot toward the camera until it touches a wall or another spot. Works while the spot editor is open on the Layout screen. Unbound by default: the panel has a button for it. Ignored while typing.",
+      "zh": "将选中的家具槽位向靠近镜头的方向滑动，直到贴紧墙壁或其他家具槽位。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上有对应按钮。输入文字时不响应。",
+      "text": "Desliza el espacio seleccionado hacia la cámara hasta que toca una pared u otro espacio. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el panel tiene un botón para ello. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceFreely": {
+      "en": "Hold this key while you click to add or move a spot, and the spot goes exactly where you click, without snapping. Works while the spot editor is open on the Layout screen. Unbound by default: the panel's Snap button turns snapping off. Ignored while typing.",
+      "zh": "添加或移动家具槽位时按住此键再点击，家具槽位会放在点击的确切位置，不自动对齐。仅在「布局」界面打开家具槽位编辑器时有效。默认不绑定：面板上的「吸附」按钮可关闭对齐。输入文字时不响应。",
+      "text": "Mantén pulsada esta tecla mientras haces clic para añadir o mover un espacio, y el espacio va justo donde haces clic, sin imán. Funciona mientras el editor de espacios está abierto en la pantalla «Distribución». Sin asignar de forma predeterminada: el botón «Imán» del panel lo desactiva. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.RepeatSpeed": {
+      "en": "How many times a second a move, turn or height key acts while you hold it. Set to 0 to act once per press. The TurnStep turn is always once per press.",
+      "zh": "按住移动、旋转或高度键时，每秒重复的次数。设为 0 则每按一次只动一步。按 TurnStep 旋转时始终每按一次只转一步。",
+      "text": "Cuántas veces por segundo actúa una tecla de mover, girar o cambiar la altura mientras la mantienes pulsada. Ponlo en 0 para que actúe una vez por pulsación. El giro de TurnStep es siempre una vez por pulsación."
+    },
+    "FloorPlan.config.Keys.PlaceLeft": {
+      "en": "Moves the piece you're placing left, as seen from the camera. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向左移动（以镜头方向为准）。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Mueve a la izquierda el mueble que estás colocando, visto desde la cámara. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceRight": {
+      "en": "Moves the piece you're placing right, as seen from the camera. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向右移动（以镜头方向为准）。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Mueve a la derecha el mueble que estás colocando, visto desde la cámara. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceAway": {
+      "en": "Moves the piece you're placing away from the camera. On a wall it goes up. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向远离镜头的方向移动。在墙上则向上移动。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Aleja de la cámara el mueble que estás colocando. En una pared, sube. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceNear": {
+      "en": "Moves the piece you're placing toward the camera. On a wall it goes down. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向靠近镜头的方向移动。在墙上则向下移动。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Acerca a la cámara el mueble que estás colocando. En una pared, baja. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceUp": {
+      "en": "Moves the piece you're placing up. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向上移动。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Sube el mueble que estás colocando. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceDown": {
+      "en": "Moves the piece you're placing down. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向下移动。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Baja el mueble que estás colocando. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceTurnLeft": {
+      "en": "Turns the piece you're placing to the left. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向左旋转。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Gira a la izquierda el mueble que estás colocando. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceTurnRight": {
+      "en": "Turns the piece you're placing to the right. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "将正在放置的家具向右旋转。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Gira a la derecha el mueble que estás colocando. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Keys.PlaceOnCeiling": {
+      "en": "Switches the piece you're placing between the ceiling and the walls and floor. Works while you place something that can go anywhere. Ignored while typing.",
+      "zh": "让正在放置的家具在天花板与墙面、地面之间切换。仅在放置可以放在任意位置的家具时有效。输入文字时不响应。",
+      "text": "Cambia el mueble que estás colocando entre el techo y las paredes y el suelo. Funciona mientras colocas algo que puede ir en cualquier sitio. Se ignora mientras escribes."
+    },
+    "FloorPlan.config.Unlocks.AllFree": {
+      "en": "Opens every locked furniture spot in your home for free: the spots a talent opens and the spots the game sells for Survival Points. Spots in a part of your home that isn't built yet, like the yard, stay shut until it's built. Turn it off and the spots lock again. Furniture already on them stays.",
+      "zh": "免费开放家中所有未解锁的家具槽位，包括由天赋解锁的槽位和游戏用生存点出售的槽位。院子等还没建好的区域里的槽位，要等建好后才开放。再次关闭后这些槽位恢复锁定，已放在上面的家具保留。",
+      "text": "Abre gratis todos los espacios para muebles bloqueados de tu casa: los que abre un talento y los que el juego vende por Puntos de supervivencia. Los espacios de una parte de tu casa que aún no está construida, como el patio, siguen cerrados hasta que se construya. Si lo desactivas, los espacios se bloquean de nuevo. Los muebles que ya tengan se quedan."
+    },
+    "FloorPlan.config.Unlocks.BuyInEditor": {
+      "en": "In the spot editor, a locked spot you select gets an Unlock button that learns the talent that opens it. Since game version 1.2 these talents are no longer on the talent screen. The button costs the talent's Planning Points, and you have to learn the talents that come before it first. Spots the game sells for Survival Points are still bought on the Layout screen.",
+      "zh": "在家具槽位编辑器中选中未解锁的家具槽位时显示「解锁」按钮，直接为你学会解锁它的天赋。从游戏 1.2 版起，天赋界面上已经没有这些天赋。按钮花费该天赋的信念点，也需要先学会它的前置天赋。游戏用生存点出售的家具槽位仍在「布局」界面购买。",
+      "text": "En el editor de espacios, un espacio bloqueado que selecciones recibe un botón «Desbloquear» que aprende el talento que lo abre. Desde la versión 1.2 del juego, estos talentos ya no están en la pantalla de talentos. El botón cuesta los puntos de convicción del talento, y antes tienes que aprender los talentos previos. Los espacios que el juego vende por Puntos de supervivencia se siguen comprando en la pantalla «Distribución»."
+    },
+    "FloorPlan.config.Moving.AnySpot": {
+      "en": "Lets you put furniture on any spot in your home, even one made for another size or room. While you place or move a piece, every spot is shown. Big furniture on a small spot can stick into walls or block your way. Doors, windows and defenses still need their own spots, and so do the spots on top of other furniture. Turn it off and furniture stays where you put it, except on spots you changed in the spot editor: what doesn't fit those is packed up.",
+      "zh": "家具可以放到家中任意家具槽位上，包括为其他尺寸或房间准备的槽位。放置或移动家具时会显示所有槽位。大型家具放在小型槽位上可能会穿墙或挡路。门、窗和防御设施仍需放在各自的槽位上，其他家具上面的槽位也仍有限制。关闭后家具留在原处，但在家具槽位编辑器中改动过的槽位除外：放不下的家具会被打包拿走。",
+      "text": "Te deja poner muebles en cualquier espacio de tu casa, incluso en uno hecho para otro tamaño u otra habitación. Mientras colocas o mueves un mueble, se muestran todos los espacios. Un mueble grande en un espacio pequeño puede meterse en las paredes o cortarte el paso. Las puertas, las ventanas y las defensas siguen necesitando sus propios espacios, igual que los espacios que están encima de otros muebles. Si lo desactivas, los muebles se quedan donde los pusiste, salvo en los espacios que cambiaste en el editor de espacios: lo que no cabe en ellos se empaqueta."
+    },
+    "FloorPlan.config.Moving.MoveFixtures": {
+      "en": "Also gives every other fixture a Move button. Lamps have their own setting. Fixtures are things like junk piles, oil barrels and crates. Most of them aren't made for any type of spot, so they can go on any of them. Doors, windows, gates, stairs, ladders, basement entrances, the missile truck and the armored RVs stay where they are. Turn it off and the button goes away. What you moved stays where you put it.",
+      "zh": "同时为其他所有固定物件加上「移动」按钮，灯具有单独的设置。固定物件包括杂物堆、油桶和板条箱等。它们大多没有对应的槽位类型，因此可以放到任意类型的槽位上。门、窗、大门、楼梯、梯子、地下室入口、导弹车和装甲房车不能移动。关闭后按钮消失，已移动的物件留在原处。",
+      "text": "También da un botón «Mover» a todos los demás elementos fijos. Las lámparas tienen su propio ajuste. Los elementos fijos son cosas como montones de trastos, bidones y cajas. La mayoría no están hechos para ningún tipo de espacio, así que pueden ir en cualquiera. Las puertas, ventanas, verjas, escaleras, escaleras de mano, entradas al sótano, el camión de misiles y las autocaravanas blindadas se quedan donde están. Si lo desactivas, el botón desaparece. Lo que moviste se queda donde lo pusiste."
+    },
+    "FloorPlan.config.Uninstall.UninstallPrep": {
+      "en": "Turn this on before you remove Floor Plan, then load your save. Your homes go back to the default furniture spots. Furniture on a moved spot goes back with it, and furniture on a spot Floor Plan added, or on a spot it no longer fits, is packed up and taken out, the same as when you delete a spot. Things you moved with MoveFixtures go back to where they first stood, and so do lamps, sinks and other things that aren't made for any type of spot. The spot editor is hidden and AnySpot is off while this is on. Then save the game. Do this for every save you want to keep playing, then quit and remove FloorPlan.dll. Turning this off again brings your layouts back, but the furniture stays where it went. floor-plan.log lists what was moved.",
+      "zh": "移除户型规划模组之前请先打开此项，然后读取存档。家里会恢复成游戏原本的家具槽位。被移动过的家具槽位上的家具会跟着回到原位；放在户型规划新增的家具槽位上、或已放不下的家具，会像删除家具槽位时一样被打包拿走。用 MoveFixtures 移动过的物件会回到最初的位置，没有对应槽位类型的灯具、水槽等也一样。此项打开期间家具槽位编辑器会隐藏，AnySpot 也不起作用。然后存档。每个还要继续玩的存档都要这样做一次，之后退出游戏，再删除 FloorPlan.dll。再关掉此项会恢复你的布局，但家具不会搬回来。移动了哪些家具写在 floor-plan.log 里。",
+      "text": "Activa esto antes de quitar Floor Plan y luego carga tu partida. Tus casas vuelven a los espacios para muebles predeterminados. Los muebles de un espacio movido vuelven con él, y los muebles de un espacio que añadió Floor Plan, o de un espacio en el que ya no caben, se empaquetan y se sacan, igual que cuando eliminas un espacio. Lo que moviste con MoveFixtures vuelve a donde estaba al principio, igual que las lámparas, los lavabos y otras cosas que no están hechas para ningún tipo de espacio. Mientras esto está activado, el editor de espacios se oculta y AnySpot está desactivado. Después guarda la partida. Hazlo con cada partida que quieras seguir jugando, y luego sal del juego y quita FloorPlan.dll. Si vuelves a desactivar esto, recuperas tus distribuciones, pero los muebles se quedan donde acabaron. floor-plan.log indica lo que se movió."
+    },
+    "FloorPlan.config.Placing.PlaceAnywhere": {
+      "en": "Lamps, wall cabinets and decorations made for it can go on any wall, floor or ceiling in your home, without a furniture spot. While you place or move one, an outline follows the mouse and a click sets it down. Click it again to place it. The normal spots still work. Set to false to use only furniture spots. What you already placed stays.",
+      "zh": "灯具、吊柜以及支持此功能的装饰可以放在家中任意墙面、地面或天花板上，不需要家具槽位。放置或移动时，轮廓会跟着鼠标走，点击放下，再点一次即可放置。普通槽位照常可用。设为 false 则只能使用家具槽位，已放好的保持不动。",
+      "text": "Las lámparas, los armarios de pared y las decoraciones hechas para ello pueden ir en cualquier pared, suelo o techo de tu casa, sin un espacio para muebles. Mientras colocas o mueves uno, un contorno sigue al ratón y un clic lo pone ahí. Haz clic en él otra vez para colocarlo. Los espacios normales siguen funcionando. Ponlo en false para usar solo espacios para muebles. Lo que ya colocaste se queda."
+    },
+    "FloorPlan.config.Placing.CeilingHeight": {
+      "en": "How high above the floor a piece hangs when you place it on the ceiling, in meters. The height keys change it for one floor until you quit the game.",
+      "zh": "把家具放到天花板上时离地面的高度（米）。高度键可以单独调整某一层，退出游戏后恢复。",
+      "text": "A qué altura del suelo cuelga un mueble cuando lo colocas en el techo, en metros. Las teclas de altura la cambian para una planta hasta que sales del juego."
+    },
+    "FloorPlan.config.Placing.StandDistance": {
+      "en": "How far from the wall your character stands to use something you hung there, in meters. If that place is blocked, a spot farther out or to the side is used.",
+      "zh": "使用挂在墙上的家具时，角色站在离墙多远的位置（米）。如果那里被挡住，就站得更远一点或靠旁边一点。",
+      "text": "A qué distancia de la pared se pone tu personaje para usar algo que colgaste en ella, en metros. Si ese sitio está bloqueado, se usa uno más alejado o a un lado."
+    },
+    "FloorPlan.config.Placing.MoveStep": {
+      "en": "How far one press moves the piece you're placing, in meters. The panel also has two smaller steps, 1 cm and 10 cm.",
+      "zh": "每按一次，正在放置的家具移动多远（米）。面板上还有 1 厘米和 10 厘米两种更小的步长。",
+      "text": "Cuánto mueve una pulsación el mueble que estás colocando, en metros. El panel también tiene dos pasos más pequeños, de 1 cm y 10 cm."
+    },
+    "FloorPlan.config.Placing.TurnStep": {
+      "en": "How far one press turns the piece you're placing, in degrees. The smaller steps on the panel turn it 1 or 15 degrees.",
+      "zh": "每按一次，正在放置的家具旋转多少度。面板上较小的步长旋转 1 度或 15 度。",
+      "text": "Cuánto gira una pulsación el mueble que estás colocando, en grados. Los pasos más pequeños del panel lo giran 1 o 15 grados."
+    }
+  }
+}

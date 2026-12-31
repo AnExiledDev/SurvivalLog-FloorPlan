@@ -49,7 +49,7 @@ Changes work in the game right away. You build on a new spot like any other, and
 
 Doors, windows, tower defense spots and extra large spots cannot be changed.
 
-Works in English, Chinese, Korean, Japanese, Russian and French. Korean, Japanese, Russian and French are machine translations and need Exiled's Toolkit 0.47.0 or later. The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
+Works in English, Chinese, Korean, Japanese, Russian, French and Spanish. Korean, Japanese, Russian, French and Spanish are machine translations and need Exiled's Toolkit 0.47.0 or later (0.53.1 for Spanish). The game has no French pack, so to get French, pick it in the Toolkit's Language setting.
 
 [size=5]Hotkeys[/size]
 While you place a piece that can go anywhere: Q and R turn it, the arrow keys move it, [ and ] change its height, and \ switches to the ceiling. One press turns it 45 degrees or moves it 25 cm. You can change these in the config.
@@ -147,7 +147,7 @@ Survival Log 里每个家的家具槽位都是固定的。户型规划在游戏�
 
 门、窗、塔防装置槽位和超大槽位无法更改。
 
-支持英文、中文、韩文、日文、俄文和法文。韩文、日文、俄文和法文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
+支持英文、中文、韩文、日文、俄文、法文和西班牙文。韩文、日文、俄文、法文和西班牙文是机器翻译，需要 Exiled's Toolkit 0.47.0 或更高版本（西班牙文需要 0.53.1）。游戏没有法语翻译包，想用法语请在 Toolkit 的「Language」设置中选择。
 
 [size=5]快捷键[/size]
 放置可以放在任意位置的家具时：Q 和 R 旋转，方向键移动，[ 和 ] 调整高度，\ 切换到天花板。每按一次旋转 45 度或移动 25 厘米。可以在配置中更改。

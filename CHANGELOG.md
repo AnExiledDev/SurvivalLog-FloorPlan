@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.8.4
+## 0.8.5
 
 - Other mods can now let you place their pieces anywhere with one click. Home Decor's new Decorations screen uses this. The piece stays at the mouse so you can place several, and a right click stops.
+- Now in Spanish too. This is a machine translation. For Spanish you need Exiled's Toolkit 0.53.1 or later.
 - Works with game version 1.3.26018.
 
 ## 0.8.3
