@@ -22,7 +22,7 @@ namespace FloorPlan;
 public sealed class Plugin : BasePlugin
 {
     private const string Guid = "com.dev.survivallog.floorplan";
-    private const string Version = "0.9.0";
+    private const string Version = "0.9.1";
 
     public override void Load()
     {
@@ -134,7 +134,7 @@ public sealed class Plugin : BasePlugin
 
         foreach (var home in Homes.All) layouts[home.Key] = store.Load(home);
 
-        var live = new LiveSpots(layouts, game.PlayerSelectId, log.Write);
+        var live = new LiveSpots(layouts, game.HomeId, log.Write);
         var fixer = new FurnitureFixer(live, log.Write, log.WriteError, removeSpot: live.RemoveFree);
         var bounds = new PieceBounds(log.Write);
         var paths = new PathSession(live, bounds, log.Write);

@@ -49,6 +49,24 @@ internal sealed class GameHome
     }
 
     /// <summary>
+    /// The home the save is in, or the one it is about to load: the character's PlayerSelect id, or the lighthouse's id.
+    /// 0 before the game has a save.
+    /// </summary>
+    public int HomeId()
+    {
+        try
+        {
+            return GameSingleton.IsCreated<GameSaveManager>() ? ChallengeHomeRules.GetCurrentHomeId() : 0;
+        }
+        catch (Exception ex)
+        {
+            ReportOnce("home check", ex);
+
+            return 0;
+        }
+    }
+
+    /// <summary>
     /// The home's spots as the game made them, before any layout, or null when no scene has a BuildingPos node. Spots
     /// Floor Plan made, and the places and sizes it changed, are read back as the game had them.
     /// </summary>

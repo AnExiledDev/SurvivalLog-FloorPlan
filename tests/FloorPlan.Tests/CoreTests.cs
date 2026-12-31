@@ -3,7 +3,7 @@ using Xunit;
 
 namespace FloorPlan.Tests;
 
-/// <summary>The four homes, their layouts and the layout files they are saved in.</summary>
+/// <summary>The homes, their layouts and the layout files they are saved in.</summary>
 public class LayoutTests
 {
     [Fact]
@@ -13,8 +13,18 @@ public class LayoutTests
         Assert.Equal(Homes.Student, Homes.Find(2));
         Assert.Equal(Homes.WarehouseManager, Homes.Find(3));
         Assert.Equal(Homes.Veteran, Homes.Find(4));
-        Assert.Equal(4, Homes.All.Select(home => home.FileName).Distinct().Count());
-        Assert.Equal(4, Homes.All.Select(home => home.Id).Distinct().Count());
+        Assert.Equal(Homes.All.Length, Homes.All.Select(home => home.FileName).Distinct().Count());
+        Assert.Equal(Homes.All.Length, Homes.All.Select(home => home.Id).Distinct().Count());
+        Assert.Equal(Homes.All.Length, Homes.All.Select(home => home.RowBlock).Distinct().Count());
+    }
+
+    [Fact]
+    public void The_lighthouse_is_a_home_of_its_own_whoever_lives_there()
+    {
+        Assert.Equal(Homes.Lighthouse, Homes.Find(101));
+        Assert.Equal("lighthouse.json", Homes.Lighthouse.FileName);
+        Assert.Equal("Lighthouse", Homes.Lighthouse.Name(false));
+        Assert.Equal("灯塔", Homes.Lighthouse.Name(true));
     }
 
     [Fact]
@@ -247,11 +257,27 @@ public class LayoutTests
     }
 
     [Fact]
+    public void A_changed_spot_in_the_lamp_room_is_kept_in_the_file()
+    {
+        var layout = new FloorLayout(Homes.Lighthouse);
+        var spot = new EditedSpot("BeaconIsland3FPos01", false, SlotTypes.Medium, Floors.LampRoom, 1, new Pose(1, 26, 20, 0, 90, 0));
+
+        layout.Put(spot);
+
+        var read = LayoutFile.Read(LayoutFile.Write(layout));
+
+        Assert.Equal(new[] { spot }, read.Spots.ToArray());
+        Assert.Equal(0, read.Skipped);
+        Assert.Equal("3F", Floors.Label(Floors.LampRoom));
+    }
+
+    [Fact]
     public void The_home_s_floors_are_known_by_their_ground_colliders()
     {
         Assert.Equal(Floors.Ground, Floors.OfGroundBox("GroudBox_F1"));
         Assert.Equal(Floors.Basement, Floors.OfGroundBox("GroudBox_B1"));
         Assert.Equal(Floors.Upstairs, Floors.OfGroundBox("GroudBox_F2"));
+        Assert.Equal(Floors.LampRoom, Floors.OfGroundBox("GroudBox_F3"));
         Assert.Equal(0, Floors.OfGroundBox("Terrain"));
         Assert.Equal(0, Floors.OfGroundBox(null));
     }

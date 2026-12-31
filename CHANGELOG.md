@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1
+
+- **The lighthouse has its own layout**: spots you add or move there stay there, whoever you play. Before, the lighthouse used your character's home layout, so a change in one could show up in the other.
+- If you already added spots at the lighthouse, they are in your character's home layout and you need to add them again at the lighthouse. Furniture standing on them there is packed up, the same as when you delete a spot.
+- You can now move and resize spots in the lamp room.
+
 ## 0.9.0
 
 - **Put small things on furniture**: decorations made for it can now go on tables, shelves and other furniture. Point at the top of the furniture and click. The height keys (`[` and `]`) lower the piece to a shelf underneath. If you move the furniture later, what stands on it stays where it was.

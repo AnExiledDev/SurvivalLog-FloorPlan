@@ -289,11 +289,11 @@ internal sealed class EditorSession
     private void EnterLayout()
     {
         _wasInLayout = true;
-        _home = Homes.Find(_game.PlayerSelectId());
+        _home = Homes.Find(_game.HomeId());
         _isViewDirty = true;
 
         // The cat (PlayerSelect 5) has no furniture spots, so Floor Plan has nothing to show there.
-        if (_home == null) _log($"Layout opened for a character with no home in Floor Plan (PlayerSelect id {_game.PlayerSelectId()}), so the panel stays hidden");
+        if (_home == null) _log($"Layout opened in a home Floor Plan doesn't know (home id {_game.HomeId()}), so the panel stays hidden");
     }
 
     private void LeaveLayout()

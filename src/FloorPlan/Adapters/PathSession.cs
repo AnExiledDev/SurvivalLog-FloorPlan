@@ -242,14 +242,14 @@ internal sealed class PathSession
                 Add(point._EntryNodeName_k__BackingField);
             }
 
-            var survivor = ConfigManager.GetCurrentPlayerSelectId();
+            var home = ChallengeHomeRules.GetCurrentHomeId();
 
             if (config._Config_FloorStair_Dict is { } stairs)
             {
                 foreach (var entry in stairs)
                 {
                     if (entry.Value is not { } row) continue;
-                    if (row._PlayerSelectId_k__BackingField != 0 && row._PlayerSelectId_k__BackingField != survivor) continue;
+                    if (row._PlayerSelectId_k__BackingField != 0 && row._PlayerSelectId_k__BackingField != home) continue;
 
                     Add(row._HubNode_k__BackingField);
                     Add(row._ArriveNode_k__BackingField);

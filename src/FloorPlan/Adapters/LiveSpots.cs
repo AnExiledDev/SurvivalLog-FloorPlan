@@ -34,7 +34,7 @@ internal sealed class LiveSpots
     private static readonly RowPlan NoRows = new(Array.Empty<SlotRow>(), Array.Empty<SlotRow>());
 
     private readonly IReadOnlyDictionary<string, FloorLayout> _layouts;
-    private readonly Func<int> _playerSelectId;
+    private readonly Func<int> _homeId;
     private readonly Action<string> _log;
     private readonly HashSet<string> _reported = new();
 
@@ -59,6 +59,10 @@ internal sealed class LiveSpots
     // The markers of the loaded home, and the spots placed in it.
     private Transform? _root;
     private IntPtr _markersMap;
+
+    // The home those markers are of. The save can name the next home while the old one is still standing: a new game that
+    // moves to the lighthouse does so when the prologue ends.
+    private Home? _loadedHome;
     private readonly Dictionary<string, Transform> _markers = new();
     private readonly Dictionary<string, Pose> _originalMarkers = new();
     private readonly Dictionary<string, GameObject> _clones = new(StringComparer.Ordinal);
@@ -80,10 +84,10 @@ internal sealed class LiveSpots
     private readonly HashSet<string> _laidOutWhileOff = new();
     private readonly Func<bool> _isSettled;
 
-    public LiveSpots(IReadOnlyDictionary<string, FloorLayout> layouts, Func<int> playerSelectId, Action<string> log)
+    public LiveSpots(IReadOnlyDictionary<string, FloorLayout> layouts, Func<int> homeId, Action<string> log)
     {
         _layouts = layouts;
-        _playerSelectId = playerSelectId;
+        _homeId = homeId;
         _log = log;
         _isSettled = IsSettled;
         _boxes = new LayoutBoxes(_screen);
@@ -126,6 +130,9 @@ internal sealed class LiveSpots
 
     /// <summary>Whether a character could stand at a piece placed there. Only a wall can have nowhere to stand in front of it.</summary>
     public bool HasRoomToStand(FreeSpot spot) => spot.Surface != Surface.Wall || StandFor(spot, null, default) != null;
+
+    /// <summary>Whether this is a spot Floor Plan added in another home. See <see cref="LiveRows.IsElsewhere"/>.</summary>
+    public bool IsElsewhere(string name) => LiveRows.IsElsewhere(name, LoadedLayout());
 
     private static bool IsMadeHere(string name) => LiveRows.IsOurs(name) || name.StartsWith(FreeSpotName.Marker, StringComparison.Ordinal);
 
@@ -446,7 +453,7 @@ internal sealed class LiveSpots
 
     private static Config_Map? MapOf(ConfigManager? config) => config?._customCache_k__BackingField?._MapConfig_k__BackingField;
 
-    private string? LoadedHomeKey() => Homes.Find(_playerSelectId())?.Key;
+    private string? LoadedHomeKey() => _loadedHome?.Key;
 
     // ---- rows ----
 
@@ -474,7 +481,7 @@ internal sealed class LiveSpots
                 isChanged = true;
             }
 
-            var wanted = LiveRows.Plan(_isUsingLayouts ? _layouts.Values : Array.Empty<FloorLayout>(), OriginalRow);
+            var wanted = LiveRows.Plan(_isUsingLayouts ? _layouts.Values : Array.Empty<FloorLayout>(), OriginalRow, Homes.Find(_homeId()));
             var diff = LiveChanges.Rows(_written, wanted);
             var skipped = WriteRows(table, diff);
 
@@ -711,7 +718,7 @@ internal sealed class LiveSpots
 
     /// <summary>The layout of the home that is loaded, or null when it has none or the layouts are off.</summary>
     private FloorLayout? LoadedLayout() =>
-        _isUsingLayouts && Homes.Find(_playerSelectId()) is { } home && _layouts.TryGetValue(home.Key, out var layout) ? layout : null;
+        _isUsingLayouts && _loadedHome is { } home && _layouts.TryGetValue(home.Key, out var layout) ? layout : null;
 
     /// <summary>Asked every frame while a home loads, so the game's holder is only looked up when there is one to compare it with.</summary>
     private bool IsRootStale(IntPtr map) => _root == null || HomeMarkers.IsStale(_root.GetInstanceID(), GameHome.SpotRootInUse(), _markersMap == map);
@@ -1082,6 +1089,7 @@ internal sealed class LiveSpots
 
         _rootWait = FirstRootWait;
         _markersMap = map;
+        _loadedHome = Homes.Find(_homeId());
         _reported.RemoveWhere(what => what.StartsWith(NotMoved, StringComparison.Ordinal));
 
         ReadMarkers();

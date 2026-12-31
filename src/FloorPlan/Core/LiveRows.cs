@@ -12,7 +12,7 @@ public sealed record RowPlan(IReadOnlyList<SlotRow> Added, IReadOnlyList<SlotRow
 
 /// <summary>
 /// Turns the layouts of all the homes into rows of the game's MapSlot table. Every home's spots sit in that one
-/// table, so all layouts apply at once whichever home is loaded. A new spot's row id is fixed by its home and number,
+/// table, so the new spots of all layouts are in at once whichever home is loaded. A new spot's row id is fixed by its home and number,
 /// so it is the same every game start, well above the game's ids (the highest is 305288).
 /// </summary>
 public static class LiveRows
@@ -23,9 +23,10 @@ public static class LiveRows
 
     /// <summary>
     /// The rows for the layouts. A changed spot keeps its type unless it moves between sizes; a changed spot the game
-    /// no longer has, a new spot with a name or type Floor Plan did not give it, is left out.
+    /// no longer has, a new spot with a name or type Floor Plan did not give it, is left out. So is a changed spot of a
+    /// home that may not change the game's rows while <paramref name="loaded"/> is the home in use.
     /// </summary>
-    public static RowPlan Plan(IEnumerable<FloorLayout> layouts, Func<string, SlotRow?> original)
+    public static RowPlan Plan(IEnumerable<FloorLayout> layouts, Func<string, SlotRow?> original, Home? loaded = null)
     {
         var added = new List<SlotRow>();
         var changed = new List<SlotRow>();
@@ -41,6 +42,7 @@ public static class LiveRows
                     continue;
                 }
 
+                if (!Homes.MayChangeRows(layout.Home, loaded)) continue;
                 if (original(spot.Name) is not { } row || !SlotTypes.IsEditable(row.Type)) continue;
 
                 var type = SlotTypes.IsSize(row.Type) && SlotTypes.IsSize(spot.Type) ? spot.Type : row.Type;
@@ -61,8 +63,15 @@ public static class LiveRows
         if (!int.TryParse(name.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var number)) return null;
         if (number < 1 || number >= PerHome) return null;
 
-        return FirstId + home.Id * PerHome + number;
+        return FirstId + home.RowBlock * PerHome + number;
     }
+
+    /// <summary>
+    /// Whether a new spot's name is one the loaded home's layout doesn't have: another home's spot, whose row is in the
+    /// table but which has no place here. Furniture can stand on one in a lighthouse save from before the lighthouse had
+    /// its own layout.
+    /// </summary>
+    public static bool IsElsewhere(string name, FloorLayout? loaded) => loaded != null && IsOurs(name) && loaded.Find(name) == null;
 
     /// <summary>Whether a spot name is one Floor Plan made.</summary>
     public static bool IsOurs(string name) => name.StartsWith(FloorLayout.NewNamePrefix, StringComparison.Ordinal);

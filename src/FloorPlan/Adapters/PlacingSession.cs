@@ -277,7 +277,7 @@ internal sealed class PlacingSession
 
     private void TakeUp(WaitingPiece waiting, bool isHanded)
     {
-        if (Homes.Find(_game.PlayerSelectId()) is not { } home || GameSingleton.Existing<ConfigManager>() is not { } config) return;
+        if (Homes.Find(_game.HomeId()) is not { } home || GameSingleton.Existing<ConfigManager>() is not { } config) return;
         if (MovePatches.Row(config, waiting.FurnitureId) is not { } row || _game.ReadSpots(_live) is not { } spots) return;
 
         var type = row._SlotType_k__BackingField;

@@ -87,7 +87,7 @@ internal sealed class FloorDumper
     {
         var clock = Stopwatch.StartNew();
 
-        if (Homes.Find(_game.PlayerSelectId()) is not { } home)
+        if (Homes.Find(_game.HomeId()) is not { } home)
         {
             _log("floor dump: nothing to dump, not in one of the homes");
 

@@ -251,7 +251,7 @@ internal sealed class FurnitureFixer
 
             var configId = furniture.AgentConfigId;
             var type = designs.TryGetValue(configId, out var design) && design != null ? design._SlotType_k__BackingField : 0;
-            var exists = slots.ContainsKey(name);
+            var exists = slots.ContainsKey(name) && !_live.IsElsewhere(name);
             var spotType = game.Config.GetMapSlotTypeByName(name);
             var isRoomAllowed = game.Config.IsFurnitureRoomAllowed(configId, name);
             var isMadeForSpot = type == spotType && game.Config.IsFurnitureAllowedOnSlot(configId, name) && isRoomAllowed;
@@ -647,19 +647,19 @@ internal sealed class FurnitureFixer
         return new HomeFirstPlaces(pieces, FirstPlaces.Match(pieces, distinct), rows.ToDictionary(entry => entry.Key, entry => entry.Value.Row));
     }
 
-    /// <summary>The home's rows, for this survivor or for all of them, by row id.</summary>
+    /// <summary>The rows of the home in use, or of every home, by row id.</summary>
     private static Dictionary<int, (FirstPlaceRow Place, Config_GuidanceFurniture Row)> HomeRows(Game game)
     {
         var found = new Dictionary<int, (FirstPlaceRow, Config_GuidanceFurniture)>();
 
         if (game.Config._Config_GuidanceFurniture_Dict is not { } rows) return found;
 
-        var survivor = ConfigManager.GetCurrentPlayerSelectId();
+        var home = ChallengeHomeRules.GetCurrentHomeId();
 
         foreach (var entry in rows)
         {
             if (entry.Value is not { } row || row._PosPoint_k__BackingField is not { Length: > 0 } point) continue;
-            if (row._PlayerSelectId_k__BackingField != 0 && row._PlayerSelectId_k__BackingField != survivor) continue;
+            if (row._PlayerSelectId_k__BackingField != 0 && row._PlayerSelectId_k__BackingField != home) continue;
             if (!game.Agents.IsHomeMap(row._MapPointID_k__BackingField)) continue;
 
             var isSpot = row._PosType_k__BackingField == (int)PosType.Building;

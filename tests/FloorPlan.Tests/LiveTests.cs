@@ -59,6 +59,57 @@ public class LiveRowsTests
     }
 
     [Fact]
+    public void A_spot_name_the_lighthouse_shares_takes_only_the_loaded_home_s_change()
+    {
+        var wage = new FloorLayout(Homes.WageSlave);
+        var lighthouse = new FloorLayout(Homes.Lighthouse);
+
+        wage.Put(new EditedSpot("HomeBuildingPos12", false, SlotTypes.Large, Floors.Basement, 9, At));
+        wage.Add(SlotTypes.Small, Floors.Ground, 1, At);
+        lighthouse.Put(new EditedSpot("HomeBuildingPos12", false, SlotTypes.Small, Floors.Ground, 2, At));
+        lighthouse.Add(SlotTypes.Small, Floors.LampRoom, 1, At);
+
+        var layouts = new[] { wage, lighthouse };
+        var there = LiveRows.Plan(layouts, Game, Homes.Lighthouse);
+        var home = LiveRows.Plan(layouts, Game, Homes.WageSlave);
+
+        Assert.Equal(new[] { new SlotRow(1012, "HomeBuildingPos12", SlotTypes.Small, Floors.Ground, 2) }, there.Changed);
+        Assert.Equal(new[] { new SlotRow(1012, "HomeBuildingPos12", SlotTypes.Large, Floors.Basement, 9) }, home.Changed);
+        Assert.Equal(home.Changed, LiveRows.Plan(layouts, Game).Changed);
+
+        // New spots have names and ids of their own, so they are in whichever home is loaded.
+        Assert.Equal(new[] { 9_001_001, 9_010_001 }, there.Added.Select(row => row.Id).ToArray());
+        Assert.Equal(there.Added, home.Added);
+    }
+
+    [Fact]
+    public void No_home_s_new_spots_reach_the_one_piece_spots_ids()
+    {
+        foreach (var home in Homes.All)
+        {
+            var last = LiveRows.IdOf(home, FloorLayout.NewNamePrefix + home.Key + "_" + FloorLayout.MaxNumber);
+
+            Assert.NotNull(last);
+            Assert.InRange(last!.Value, LiveRows.FirstId, FreeRows.FirstId - 1);
+        }
+    }
+
+    [Fact]
+    public void Furniture_on_another_home_s_new_spot_has_no_spot_here()
+    {
+        var wage = new FloorLayout(Homes.WageSlave);
+        var lighthouse = new FloorLayout(Homes.Lighthouse);
+        var name = wage.Add(SlotTypes.Small, Floors.Ground, 1, At)!;
+        var own = lighthouse.Add(SlotTypes.Small, Floors.Ground, 1, At)!;
+
+        Assert.True(LiveRows.IsElsewhere(name, lighthouse));
+        Assert.False(LiveRows.IsElsewhere(name, wage));
+        Assert.False(LiveRows.IsElsewhere(own, lighthouse));
+        Assert.False(LiveRows.IsElsewhere("HomeBuildingPos12", lighthouse));
+        Assert.False(LiveRows.IsElsewhere(name, null));
+    }
+
+    [Fact]
     public void Only_sizes_change_type_and_doors_or_vanished_spots_are_never_written()
     {
         var layout = new FloorLayout(Homes.WageSlave);

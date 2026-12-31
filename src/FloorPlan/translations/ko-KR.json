@@ -205,6 +205,11 @@
       "zh": "退伍军人的家",
       "text": "퇴역 군인의 집"
     },
+    "FloorPlan.HomeTexts.Lighthouse": {
+      "en": "Lighthouse",
+      "zh": "灯塔",
+      "text": "등대"
+    },
     "FloorPlan.Texts.Notes.clickToSelect": {
       "en": "Click a spot to select it, or add a new one.",
       "zh": "点击一个家具槽位将其选中，或添加新的家具槽位。",
