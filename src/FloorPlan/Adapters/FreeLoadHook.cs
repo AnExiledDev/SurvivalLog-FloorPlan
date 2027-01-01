@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using ExiledToolkit.Game;
-using FloorPlan.Core;
 using GameCore.HotUpdate;
 using GameCore.HotUpdate.Battle.Logic;
 using Il2CppAgentSaves = Il2CppSystem.Collections.Generic.List<GameCore.HotUpdate.AgentSave>;
@@ -19,10 +18,10 @@ namespace FloorPlan.Adapters;
 internal static class FreeLoadHook
 {
     private static PatchKit? _hooks;
-    private static Action<IReadOnlyList<FreeSpot>>? _useFromSave;
+    private static Action<IReadOnlyList<string?>>? _useFromSave;
 
-    /// <summary><paramref name="useFromSave"/> replaces every spot made for one piece with these, and the spots' rows exist when it returns.</summary>
-    public static void Apply(PatchKit hooks, Action<IReadOnlyList<FreeSpot>> useFromSave)
+    /// <summary><paramref name="useFromSave"/> gets the spot each saved piece stands on. The rows of the spots made for one piece exist when it returns.</summary>
+    public static void Apply(PatchKit hooks, Action<IReadOnlyList<string?>> useFromSave)
     {
         _hooks = hooks;
         _useFromSave = useFromSave;
@@ -38,7 +37,7 @@ internal static class FreeLoadHook
         {
             PendingPlace.Clear();
             FurnitureFixer.Active?.Forget();
-            _useFromSave?.Invoke(Array.Empty<FreeSpot>());
+            _useFromSave?.Invoke(Array.Empty<string?>());
         }
         catch (Exception ex)
         {
@@ -56,7 +55,7 @@ internal static class FreeLoadHook
 
             for (var i = 0; i < __0.Count; i++) names.Add(__0[i]?.SlotPosPoint);
 
-            _useFromSave(SaveSpots.From(names));
+            _useFromSave(names);
         }
         catch (Exception ex)
         {

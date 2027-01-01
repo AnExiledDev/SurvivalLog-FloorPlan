@@ -56,6 +56,10 @@ internal sealed class LiveSpots
     private IntPtr _map;
     private readonly Dictionary<string, MapPoints?> _originalPoints = new();
 
+    // The spots the save's furniture stands on, until the loaded home's layout has been checked against them.
+    private IReadOnlyList<string?> _savedSpots = Array.Empty<string?>();
+    private bool _isSaveLoaded;
+
     // The markers of the loaded home, and the spots placed in it.
     private Transform? _root;
     private IntPtr _markersMap;
@@ -128,6 +132,9 @@ internal sealed class LiveSpots
     /// <summary>How far out from a wall a character stands to use a piece hanging on it, in meters.</summary>
     public double StandDistance { get; set; } = StandPoint.FirstOut;
 
+    /// <summary>Called when a home's layout took in spots from another one, so it gets saved.</summary>
+    public Action<FloorLayout>? Adopted { get; set; }
+
     /// <summary>Whether a character could stand at a piece placed there. Only a wall can have nowhere to stand in front of it.</summary>
     public bool HasRoomToStand(FreeSpot spot) => spot.Surface != Surface.Wall || StandFor(spot, null, default) != null;
 
@@ -162,6 +169,7 @@ internal sealed class LiveSpots
         _rootWait = FirstRootWait;
         _nextRootSearch = 0;
         _root = null;
+        _isSaveLoaded = true;
         _window.Open(Time.unscaledTime);
         Apply();
     }
@@ -285,13 +293,18 @@ internal sealed class LiveSpots
     }
 
     /// <summary>
-    /// Called just before a save's furniture is built: these become the one-piece spots in use, in place of any before.
+    /// Called just before a save's furniture is built, with the spot each piece stands on, and with none when a game starts.
+    /// The one-piece spots among them become the ones in use, in place of any before.
     /// Their rows are in when it returns; their points and markers go in when the home is loaded.
     /// </summary>
-    public void UseFreeFromSave(IReadOnlyList<FreeSpot> spots)
+    public void UseSaved(IReadOnlyList<string?> savedSpots)
     {
+        _savedSpots = savedSpots;
+        _isSaveLoaded = false;
+
         try
         {
+            var spots = SaveSpots.From(savedSpots);
             var wanted = new Dictionary<string, FreeSpot>(StringComparer.Ordinal);
 
             foreach (var spot in spots)
@@ -411,11 +424,10 @@ internal sealed class LiveSpots
         return isAdded;
     }
 
-    /// <summary>Places a new one-piece spot in the loaded home when it belongs there and the home's markers are found.</summary>
+    /// <summary>Places a new one-piece spot in the loaded home when the home's markers are found.</summary>
     private void PlaceFreeNow(ConfigManager config, string name, FreeSpot spot)
     {
         if (MapOf(config) is not { } map || map.Pointer != _map || IsRootStale(_map)) return;
-        if (LoadedHomeKey() != spot.HomeKey) return;
 
         var made = new List<string>(1);
 
@@ -452,8 +464,6 @@ internal sealed class LiveSpots
     private bool IsMapNew() => (MapOf(GameSingleton.Existing<ConfigManager>())?.Pointer ?? IntPtr.Zero) != _map;
 
     private static Config_Map? MapOf(ConfigManager? config) => config?._customCache_k__BackingField?._MapConfig_k__BackingField;
-
-    private string? LoadedHomeKey() => _loadedHome?.Key;
 
     // ---- rows ----
 
@@ -626,6 +636,7 @@ internal sealed class LiveSpots
 
         var layout = LoadedLayout();
 
+        if (layout != null) AdoptStrays(layout);
         if (layout != null && IsMissingMarker()) ReadMarkers();
 
         var made = new List<string>();
@@ -637,6 +648,26 @@ internal sealed class LiveSpots
 
         PlaceFreeOfHome(map, made);
         _boxes.JoinAll(made);
+    }
+
+    /// <summary>
+    /// Brings the spots the save's furniture stands on into this home's layout when they are in another one, so the
+    /// furniture stays. Once per load, and only after it, when the markers are surely the loaded home's.
+    /// </summary>
+    private void AdoptStrays(FloorLayout layout)
+    {
+        if (!_isSaveLoaded) return;
+
+        var strays = LiveRows.Strays(_savedSpots, layout, _layouts.Values);
+
+        _isSaveLoaded = false;
+        _savedSpots = Array.Empty<string?>();
+
+        if (strays.Count == 0) return;
+
+        layout.Adopt(strays);
+        _log($"{strays.Count} spot(s) with furniture on them were in another home's layout and are now in the one for {layout.Home.English} too");
+        Adopted?.Invoke(layout);
     }
 
     /// <summary>Puts back the spots no longer in the layout, and places again the ones that changed. The rest stay as they are.</summary>
@@ -678,14 +709,17 @@ internal sealed class LiveSpots
         }
     }
 
-    /// <summary>Places the loaded home's one-piece spots that are not in it yet.</summary>
+    /// <summary>
+    /// Places the one-piece spots that are not in the home yet. They all come from the loaded save, so the home in a
+    /// spot's name isn't checked: up to 0.8.5 it was the character's own home, wherever they lived.
+    /// </summary>
     private void PlaceFreeOfHome(Config_Map map, List<string> made)
     {
-        if (_freeSpots.Count == 0 || LoadedHomeKey() is not { } home) return;
+        if (_freeSpots.Count == 0) return;
 
         foreach (var (name, spot) in _freeSpots)
         {
-            if (spot.HomeKey != home || _placedFree.Contains(name)) continue;
+            if (_placedFree.Contains(name)) continue;
 
             PlaceFree(map, name, spot, made);
         }

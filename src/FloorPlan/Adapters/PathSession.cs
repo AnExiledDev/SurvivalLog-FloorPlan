@@ -31,7 +31,6 @@ internal sealed class PathSession
     private readonly Dictionary<int, List<PathAnchor>> _anchors = new();
     private readonly HashSet<string> _reported = new();
     private HomeWalls? _walls;
-    private string? _homeKey;
     private NavCopy? _opened;
     private PathFloor? _floor;
 
@@ -61,12 +60,11 @@ internal sealed class PathSession
     /// Opens the check for the editor, before the draft moves anything: reads where the furniture stands and makes the
     /// copy of the home's walkable floor. When the copy can't be made, the check reports it is not available.
     /// </summary>
-    public void Open(HomeWalls walls, string homeKey)
+    public void Open(HomeWalls walls)
     {
         Close();
 
         _walls = walls;
-        _homeKey = homeKey;
 
         try
         {
@@ -134,7 +132,6 @@ internal sealed class PathSession
         _standing.Clear();
         _anchors.Clear();
         _walls = null;
-        _homeKey = null;
         _floor = null;
         Latest = null;
         LatestFloor = null;
@@ -192,10 +189,7 @@ internal sealed class PathSession
 
         foreach (var spot in edited) spots.Add(DraftSpot.From(spot));
 
-        foreach (var (name, free) in _live.FreeSpots)
-        {
-            if (free.HomeKey == _homeKey) spots.Add(DraftSpot.From(name, free));
-        }
+        foreach (var (name, free) in _live.FreeSpots) spots.Add(DraftSpot.From(name, free));
 
         return PathDraft.Build(map, set.FloorY, spots, _standing, StandPoints(spots), set.Drawn, AnchorsOf(map));
     }

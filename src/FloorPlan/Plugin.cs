@@ -144,6 +144,7 @@ public sealed class Plugin : BasePlugin
         var placing = new PlacingSession(game, live, bounds, new Ghosts(log.Write), session.IsSnapping, session.IsPlacingFreely, log.Write);
 
         session.UsePlacing(placing);
+        live.Adopted = session.SaveSoon;
         FloorPlanApi.Session = placing;
 
         log.Write($"===== Floor Plan {Version} started");
@@ -153,7 +154,7 @@ public sealed class Plugin : BasePlugin
         UnlockPatches.Apply(hooks);
         UnlockPatches.Shown = session.LayoutShown;
         MovePatches.Apply(hooks);
-        FreeLoadHook.Apply(hooks, live.UseFreeFromSave);
+        FreeLoadHook.Apply(hooks, live.UseSaved);
         PendingPlace.Apply(hooks);
         FurnitureFixer.Apply(hooks);
         PieceFinder.Start(log.Write);

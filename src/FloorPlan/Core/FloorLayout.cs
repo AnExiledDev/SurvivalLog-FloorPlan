@@ -102,6 +102,19 @@ public sealed class FloorLayout
         HighestNumber = HighestIn(_spots, HighestNumber);
     }
 
+    /// <summary>
+    /// Takes in spots from another home's layout under the names they have. Not an edit: what came before can't be
+    /// undone any more, since that would take them out again.
+    /// </summary>
+    public void Adopt(IEnumerable<EditedSpot> spots)
+    {
+        EndRun();
+        _undo.Clear();
+        _redo.Clear();
+        _spots = new List<EditedSpot>(_spots);
+        _spots.AddRange(spots);
+    }
+
     /// <summary>The next edit starts a new undo step, whatever it is.</summary>
     public void EndRun() => _run = null;
 

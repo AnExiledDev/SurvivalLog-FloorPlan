@@ -29,6 +29,7 @@ public static class LiveRows
     public static RowPlan Plan(IEnumerable<FloorLayout> layouts, Func<string, SlotRow?> original, Home? loaded = null)
     {
         var added = new List<SlotRow>();
+        var indexOf = new Dictionary<int, int>();
         var changed = new List<SlotRow>();
 
         foreach (var layout in layouts)
@@ -37,7 +38,13 @@ public static class LiveRows
             {
                 if (spot.IsNew)
                 {
-                    if (SlotTypes.IsEditable(spot.Type) && IdOf(layout.Home, spot.Name) is { } id) added.Add(new SlotRow(id, spot.Name, spot.Type, spot.Map, spot.Room));
+                    if (!SlotTypes.IsEditable(spot.Type) || IdOf(spot.Name) is not { } id) continue;
+
+                    var made = new SlotRow(id, spot.Name, spot.Type, spot.Map, spot.Room);
+
+                    // A spot brought over from another layout is in both, under one id. The loaded home's own copy counts.
+                    if (indexOf.TryAdd(id, added.Count)) added.Add(made);
+                    else if (layout.Home == loaded) added[indexOf[id]] = made;
 
                     continue;
                 }
@@ -66,10 +73,46 @@ public static class LiveRows
         return FirstId + home.RowBlock * PerHome + number;
     }
 
+    /// <summary>The row id of a new spot of any home, or null for any other name.</summary>
+    public static int? IdOf(string name)
+    {
+        foreach (var home in Homes.All)
+        {
+            if (IdOf(home, name) is { } id) return id;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The added spots a save's furniture stands on that are in another home's layout and not in the loaded one. Up to
+    /// 0.8.5 the layout went by the character, so spots added in a home they moved into are in their own home's layout.
+    /// </summary>
+    public static List<EditedSpot> Strays(IEnumerable<string?> savedSpots, FloorLayout loaded, IEnumerable<FloorLayout> layouts)
+    {
+        var strays = new List<EditedSpot>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var name in savedSpots)
+        {
+            if (name == null || !IsElsewhere(name, loaded) || !seen.Add(name)) continue;
+
+            foreach (var layout in layouts)
+            {
+                if (layout.Find(name) is not { IsNew: true } spot) continue;
+
+                strays.Add(spot);
+
+                break;
+            }
+        }
+
+        return strays;
+    }
+
     /// <summary>
     /// Whether a new spot's name is one the loaded home's layout doesn't have: another home's spot, whose row is in the
-    /// table but which has no place here. Furniture can stand on one in a lighthouse save from before the lighthouse had
-    /// its own layout.
+    /// table but which has no place here. <see cref="Strays"/> brings over the ones a save's furniture stands on.
     /// </summary>
     public static bool IsElsewhere(string name, FloorLayout? loaded) => loaded != null && IsOurs(name) && loaded.Find(name) == null;
 

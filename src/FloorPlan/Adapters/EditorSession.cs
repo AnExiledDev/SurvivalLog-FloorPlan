@@ -518,7 +518,7 @@ internal sealed class EditorSession
 
         // Before anything moves: the path check compares the draft with the home as it is now.
         _shownPaths = null;
-        _paths.Open(walls, home.Key);
+        _paths.Open(walls);
         _editor = new Editor(layout, spots, new Surroundings(_ghosts.FootprintOf, walls.WallsOf) { WallSetOf = walls.SetOf }, _locks.IsLocked) { Snapping = _snapping };
         _drag = new DragControl(_editor) { IsEnabled = _isDragOn };
         _presetNames = _presets.Names(home);
@@ -724,6 +724,9 @@ internal sealed class EditorSession
     {
         if (_repeats.Fires(key, IsTyping()) && _wasInLayout && _editor is { } editor) Apply(editor.Turn(direction, isRepeat: !Input.GetKeyDown(key)));
     }
+
+    /// <summary>Saves a layout that changed outside the editor.</summary>
+    public void SaveSoon(FloorLayout layout) => _store.SaveSoon(layout, Time.unscaledTimeAsDouble);
 
     private void Apply(Outcome outcome)
     {

@@ -110,6 +110,71 @@ public class LiveRowsTests
     }
 
     [Fact]
+    public void Furniture_on_spots_from_before_the_home_had_its_own_layout_keeps_them()
+    {
+        var wage = new FloorLayout(Homes.WageSlave);
+        var veteran = new FloorLayout(Homes.Veteran);
+        var used = wage.Add(SlotTypes.Large, Floors.Ground, 4, At)!;
+        var unused = wage.Add(SlotTypes.Small, Floors.Ground, 1, At)!;
+        var own = veteran.Add(SlotTypes.Small, Floors.Ground, 1, At)!;
+        var layouts = new[] { wage, veteran };
+        var saved = new[] { used, null, used, own, "HomeBuildingPos12", "FloorPlan_student_05" };
+
+        var strays = LiveRows.Strays(saved, veteran, layouts);
+
+        Assert.Equal(new[] { wage.Find(used)! }, strays);
+
+        veteran.Adopt(strays);
+
+        Assert.False(LiveRows.IsElsewhere(used, veteran));
+        Assert.True(LiveRows.IsElsewhere(unused, veteran));
+        Assert.Empty(LiveRows.Strays(saved, veteran, layouts));
+        Assert.Empty(LiveRows.Strays(saved, wage, new[] { wage }));
+
+        // A spot in two layouts is one row.
+        var ids = LiveRows.Plan(layouts, Game, Homes.Veteran).Added.Select(row => row.Id).ToArray();
+
+        Assert.Equal(new[] { 9_001_001, 9_001_002, 9_004_001 }, ids);
+    }
+
+    [Fact]
+    public void An_adopted_spot_follows_the_loaded_home_and_outlives_the_layout_it_came_from()
+    {
+        var wage = new FloorLayout(Homes.WageSlave);
+        var lighthouse = new FloorLayout(Homes.Lighthouse);
+        var name = wage.Add(SlotTypes.Large, Floors.Ground, 4, At)!;
+
+        lighthouse.Adopt(new[] { wage.Find(name)! });
+        lighthouse.Put(wage.Find(name)! with { Type = SlotTypes.Small });
+
+        var layouts = new[] { wage, lighthouse };
+
+        Assert.Equal(SlotTypes.Small, Assert.Single(LiveRows.Plan(layouts, Game, Homes.Lighthouse).Added).Type);
+        Assert.Equal(SlotTypes.Large, Assert.Single(LiveRows.Plan(layouts, Game, Homes.WageSlave).Added).Type);
+
+        wage.Remove(name);
+
+        Assert.Equal(9_001_001, Assert.Single(LiveRows.Plan(layouts, Game, Homes.Lighthouse).Added).Id);
+
+        // And it is still there after the file is written and read back.
+        Assert.Equal(name, Assert.Single(LayoutFile.Read(LayoutFile.Write(lighthouse)).Spots).Name);
+    }
+
+    [Fact]
+    public void Undo_never_takes_an_adopted_spot_out()
+    {
+        var wage = new FloorLayout(Homes.WageSlave);
+        var lighthouse = new FloorLayout(Homes.Lighthouse);
+        var name = wage.Add(SlotTypes.Large, Floors.Ground, 4, At)!;
+
+        lighthouse.Add(SlotTypes.Small, Floors.Ground, 1, At);
+        lighthouse.Adopt(new[] { wage.Find(name)! });
+
+        Assert.False(lighthouse.Undo());
+        Assert.NotNull(lighthouse.Find(name));
+    }
+
+    [Fact]
     public void Only_sizes_change_type_and_doors_or_vanished_spots_are_never_written()
     {
         var layout = new FloorLayout(Homes.WageSlave);
