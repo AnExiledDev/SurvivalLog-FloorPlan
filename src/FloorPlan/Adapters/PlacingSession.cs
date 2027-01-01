@@ -357,7 +357,8 @@ internal sealed class PlacingSession
         if (_repeats.Fires(_keys.Down, isTyping)) isMoved |= hand.Raise(-1, step);
         if (_repeats.Fires(_keys.TurnLeft, isTyping, isTurnRepeating)) isMoved |= hand.Turn(-1, step);
         if (_repeats.Fires(_keys.TurnRight, isTyping, isTurnRepeating)) isMoved |= hand.Turn(1, step);
-        if (Hotkey.Fires(_keys.Ceiling != KeyCode.None, () => Input.GetKeyDown(_keys.Ceiling), () => isTyping)) isMoved |= hand.SwitchCeiling();
+        // The Hotkey rule written out: a lambda here would capture isTyping, and that costs an allocation every frame.
+        if (_keys.Ceiling != KeyCode.None && Input.GetKeyDown(_keys.Ceiling) && !isTyping) isMoved |= hand.SwitchCeiling();
 
         if (isMoved) Moved(held);
 

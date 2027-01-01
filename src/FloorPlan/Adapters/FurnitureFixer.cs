@@ -196,7 +196,20 @@ internal sealed class FurnitureFixer
                 return;
             }
 
-            if (PendingPlace.Aims() is not { } aims || game.Agents.GetAllFurnitures() is not { } all) return;
+            if (PendingPlace.Aims() is not { } aims) return;
+
+            var here = _live.FreeSpotsHere();
+
+            // The spots can be in another home. With none here there is nothing to sweep, so the furniture isn't read.
+            if (here.Count == 0)
+            {
+                _empty.Clear();
+                _nextLook = null;
+
+                return;
+            }
+
+            if (game.Agents.GetAllFurnitures() is not { } all) return;
 
             var used = new HashSet<string>(StringComparer.Ordinal);
 
@@ -206,7 +219,7 @@ internal sealed class FurnitureFixer
                 if (furniture != null && AgentTools.GetAgentComponent<SlotComponent>(furniture)?._SlotName_k__BackingField is { } name) used.Add(name);
             }
 
-            foreach (var name in _empty.Sweep(_live.FreeSpotsHere(), Time.unscaledTimeAsDouble, used.Contains, aims.Has, remove))
+            foreach (var name in _empty.Sweep(here, Time.unscaledTimeAsDouble, used.Contains, aims.Has, remove))
                 _log($"spot {name} has no piece left, so it was removed");
 
             _nextLook = _empty.NextLook;

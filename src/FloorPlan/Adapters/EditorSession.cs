@@ -703,7 +703,11 @@ internal sealed class EditorSession
         else _ghosts.HideOutline();
     }
 
-    private static bool Pressed(KeyCode key) => Hotkey.Fires(key != KeyCode.None, () => Input.GetKeyDown(key), IsTyping);
+    /// <summary>
+    /// The Hotkey rule written out. This runs for several keys every frame the editor is open, and a lambda capturing
+    /// the key would allocate each time.
+    /// </summary>
+    private static bool Pressed(KeyCode key) => key != KeyCode.None && Input.GetKeyDown(key) && !IsTyping();
 
     /// <summary>Moves the selected spot when the key is pressed, and again and again while it is held.</summary>
     private void RepeatNudge(KeyCode key, NudgeDirection direction)
