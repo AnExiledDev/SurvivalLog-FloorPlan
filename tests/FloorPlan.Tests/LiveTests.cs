@@ -138,6 +138,62 @@ public class LiveRowsTests
     }
 
     [Fact]
+    public void A_game_spot_takes_only_the_change_from_the_loaded_home_s_own_layout()
+    {
+        var wage = new FloorLayout(Homes.WageSlave);
+        var veteran = new FloorLayout(Homes.Veteran);
+
+        // Made in 0.8.5 by a Veteran living in the Wage Slave's home.
+        veteran.Put(new EditedSpot("HomeBuildingPos12", false, SlotTypes.Large, Floors.Basement, 9, At));
+
+        var layouts = new[] { wage, veteran };
+
+        Assert.Empty(LiveRows.Plan(layouts, Game, Homes.WageSlave).Changed);
+
+        wage.Put(new EditedSpot("HomeBuildingPos12", false, SlotTypes.Small, Floors.Ground, 2, At));
+
+        Assert.Equal(new[] { new SlotRow(1012, "HomeBuildingPos12", SlotTypes.Small, Floors.Ground, 2) }, LiveRows.Plan(layouts, Game, Homes.WageSlave).Changed);
+    }
+
+    [Fact]
+    public void A_save_s_spots_are_given_out_once_and_only_after_it_is_loaded()
+    {
+        var saved = new SavedSpots();
+
+        saved.Read(new[] { "FloorPlan_veteran_03" });
+
+        Assert.Empty(saved.Take());
+
+        saved.Loaded();
+
+        Assert.Equal(new[] { "FloorPlan_veteran_03" }, saved.Take());
+        Assert.Empty(saved.Take());
+    }
+
+    [Fact]
+    public void A_save_s_spots_never_reach_the_next_game()
+    {
+        var saved = new SavedSpots();
+
+        saved.Read(new[] { "FloorPlan_veteran_03" });
+        saved.Loaded();
+        saved.Read(Array.Empty<string?>());
+        saved.Loaded();
+
+        Assert.Empty(saved.Take());
+
+        saved.Read(new[] { "FloorPlan_veteran_03" });
+        saved.Loaded();
+        saved.Read(new[] { "FloorPlan_student_01" });
+
+        Assert.Empty(saved.Take());
+
+        saved.Loaded();
+
+        Assert.Equal(new[] { "FloorPlan_student_01" }, saved.Take());
+    }
+
+    [Fact]
     public void An_adopted_spot_follows_the_loaded_home_and_outlives_the_layout_it_came_from()
     {
         var wage = new FloorLayout(Homes.WageSlave);

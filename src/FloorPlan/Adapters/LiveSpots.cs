@@ -57,8 +57,7 @@ internal sealed class LiveSpots
     private readonly Dictionary<string, MapPoints?> _originalPoints = new();
 
     // The spots the save's furniture stands on, until the loaded home's layout has been checked against them.
-    private IReadOnlyList<string?> _savedSpots = Array.Empty<string?>();
-    private bool _isSaveLoaded;
+    private readonly SavedSpots _savedSpots = new();
 
     // The markers of the loaded home, and the spots placed in it.
     private Transform? _root;
@@ -169,7 +168,7 @@ internal sealed class LiveSpots
         _rootWait = FirstRootWait;
         _nextRootSearch = 0;
         _root = null;
-        _isSaveLoaded = true;
+        _savedSpots.Loaded();
         _window.Open(Time.unscaledTime);
         Apply();
     }
@@ -198,6 +197,8 @@ internal sealed class LiveSpots
 
         if (!isUsing)
         {
+            _savedSpots.Drop();
+
             foreach (var layout in _layouts.Values)
             {
                 foreach (var spot in layout.Spots) _laidOutWhileOff.Add(spot.Name);
@@ -299,8 +300,7 @@ internal sealed class LiveSpots
     /// </summary>
     public void UseSaved(IReadOnlyList<string?> savedSpots)
     {
-        _savedSpots = savedSpots;
-        _isSaveLoaded = false;
+        _savedSpots.Read(savedSpots);
 
         try
         {
@@ -637,6 +637,8 @@ internal sealed class LiveSpots
         var layout = LoadedLayout();
 
         if (layout != null) AdoptStrays(layout);
+        else if (!_isUsingLayouts) _savedSpots.Drop();
+
         if (layout != null && IsMissingMarker()) ReadMarkers();
 
         var made = new List<string>();
@@ -656,12 +658,7 @@ internal sealed class LiveSpots
     /// </summary>
     private void AdoptStrays(FloorLayout layout)
     {
-        if (!_isSaveLoaded) return;
-
-        var strays = LiveRows.Strays(_savedSpots, layout, _layouts.Values);
-
-        _isSaveLoaded = false;
-        _savedSpots = Array.Empty<string?>();
+        var strays = LiveRows.Strays(_savedSpots.Take(), layout, _layouts.Values);
 
         if (strays.Count == 0) return;
 

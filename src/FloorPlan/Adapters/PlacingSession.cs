@@ -317,7 +317,7 @@ internal sealed class PlacingSession
         held.Hand = new PlacingHand(held.Piece, _snapping, _lifts.TryGetValue(floor, out var lift) ? lift : 0, StartOf(held)) { Big = _big };
 
         // A piece moved from a spot made for it starts where it stands, ready to be shifted.
-        if (held.Now is { } now && now.Map == floor && now.HomeKey == held.HomeKey) held.Hand.SetDownAt(now.Surface, now.Pose, held.Scene);
+        if (held.Now is { } now && now.Map == floor) held.Hand.SetDownAt(now.Surface, now.Pose, held.Scene);
 
         _watch.Invalidate();
         Changed?.Invoke();

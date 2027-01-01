@@ -37,11 +37,12 @@ public static class Homes
     public static readonly Home[] All = { WageSlave, Student, WarehouseManager, Veteran, Lighthouse };
 
     /// <summary>
-    /// Whether a layout's changes to the game's spots belong in the spot table while the given home is loaded. The
-    /// lighthouse has spots with the same names as spots in the Wage Slave's home, and each name has one row, so the
-    /// lighthouse's changes go in only there and the other homes' only elsewhere.
+    /// Whether a layout's changes to the game's spots belong in the spot table while the given home is loaded: only that
+    /// home's own. Up to 0.8.5 the layout went by the character, so a layout can hold changes to another home's spots, and
+    /// the lighthouse has spots with the same names as spots in the Wage Slave's home. Each name has one row. With no home
+    /// known yet, every layout but the lighthouse's goes in.
     /// </summary>
-    public static bool MayChangeRows(Home layoutHome, Home? loaded) => (layoutHome == Lighthouse) == (loaded == Lighthouse);
+    public static bool MayChangeRows(Home layoutHome, Home? loaded) => loaded == null ? layoutHome != Lighthouse : layoutHome == loaded;
 
     /// <summary>The home of that id, or null for one with no home here (the cat, or a character added later).</summary>
     public static Home? Find(int homeId)
