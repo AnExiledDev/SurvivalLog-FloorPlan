@@ -6,7 +6,7 @@
 - Small pieces from Home Decor, Mood Lighting and New Year's Party use this. No furniture from the game does yet.
 - **The lighthouse has its own layout**: spots you add or move there stay there, whoever you play. Before, the lighthouse used your character's home layout, so a change in one could show up in the other.
 - With Home Picker, each home now uses its own layout too, whoever lives there.
-- **If you already changed spots** at the lighthouse or in a Home Picker home: spots you added there stay if furniture is standing on them. Empty ones need to be added again. The game's spots you moved or resized there go back to the place and size the game gave them, and furniture that no longer fits is packed up.
+- **If you already changed spots** at the lighthouse or in a Home Picker home: spots you added there stay if furniture is standing on them. Empty ones need to be added again. The game's spots you moved or resized there go back to where the game put them, at their normal size, and furniture that no longer fits is packed up.
 - You can now move and resize spots in the lamp room.
 - Floor Plan does a little less work while you edit spots or place a piece.
 
